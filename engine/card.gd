@@ -57,6 +57,19 @@ func key() -> String:
 	return "%d/%d/%d" % [rank, suit, copy]
 
 
+## Network/JSON representation.
+func to_dict() -> Dictionary:
+	if printed_joker:
+		return {"j": true, "c": copy}
+	return {"r": rank, "s": suit, "c": copy}
+
+
+static func from_dict(d: Dictionary) -> Card:
+	if d.get("j", false):
+		return Card.joker(int(d.get("c", 0)))
+	return Card.make(int(d["r"]), int(d["s"]), int(d.get("c", 0)))
+
+
 ## True when two cards are the very same physical card.
 func same_card(other: Card) -> bool:
 	if printed_joker or other.printed_joker:

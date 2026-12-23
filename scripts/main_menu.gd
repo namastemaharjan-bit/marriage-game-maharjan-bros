@@ -49,8 +49,9 @@ func _ready() -> void:
 	v.add_child(play)
 
 	var online := Button.new()
-	online.text = "Online multiplayer (coming soon)"
+	online.text = "Online multiplayer"
 	online.custom_minimum_size = Vector2(320, 64)
 	online.add_theme_font_size_override("font_size", 24)
-	online.disabled = true
+	online.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file("res://scenes/lobby.tscn"))
 	v.add_child(online)
