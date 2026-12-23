@@ -74,19 +74,20 @@ static func is_doublee(cards: Array) -> bool:
 		and cards[0].copy != cards[1].copy
 
 
-static func is_wild(card: Card, wild_ranks: Array) -> bool:
-	return card.printed_joker or wild_ranks.has(card.rank)
+static func is_wild(card: Card, maal: Maal) -> bool:
+	if card.printed_joker:
+		return true
+	return maal != null and maal.is_wild(card)
 
 
 ## Sequence of 3 with wild cards filling the gaps. Only valid once the player
-## has seen the maal. [param wild_ranks] are the ranks that are wild for the
-## player (tiplu rank, poplu, jhiplu, alter, ...).
-static func is_dirty_sequence(cards: Array, wild_ranks: Array) -> bool:
+## has seen the maal.
+static func is_dirty_sequence(cards: Array, maal: Maal) -> bool:
 	if cards.size() != 3:
 		return false
 	var real_cards: Array = []
 	for c: Card in cards:
-		if not is_wild(c, wild_ranks):
+		if not is_wild(c, maal):
 			real_cards.append(c)
 	if real_cards.is_empty():
 		return true
@@ -120,7 +121,7 @@ static func is_dirty_sequence(cards: Array, wild_ranks: Array) -> bool:
 
 
 ## Classifies a meld. [param seen] gates wild-card melds.
-static func kind(cards: Array, wild_ranks: Array, seen: bool) -> Kind:
+static func kind(cards: Array, maal: Maal, seen: bool) -> Kind:
 	if cards.size() == 2:
 		return Kind.DUBLEE if is_doublee(cards) else Kind.INVALID
 	if cards.size() != 3:
@@ -131,7 +132,7 @@ static func kind(cards: Array, wild_ranks: Array, seen: bool) -> Kind:
 		return Kind.PURE_SEQUENCE
 	if is_trial(cards):
 		return Kind.TRIAL
-	if seen and is_dirty_sequence(cards, wild_ranks):
+	if seen and is_dirty_sequence(cards, maal):
 		return Kind.DIRTY_SEQUENCE
 	return Kind.INVALID
 

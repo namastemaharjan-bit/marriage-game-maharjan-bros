@@ -50,6 +50,13 @@ func _to_string() -> String:
 	return "%s%s#%d" % [rank_name(), suit_symbol(), copy]
 
 
+## Stable unique key for dictionaries and memoisation.
+func key() -> String:
+	if printed_joker:
+		return "J%d" % copy
+	return "%d/%d/%d" % [rank, suit, copy]
+
+
 ## True when two cards are the very same physical card.
 func same_card(other: Card) -> bool:
 	if printed_joker or other.printed_joker:

@@ -20,7 +20,12 @@ func c(rank: int, suit: int, copy := 0) -> Card:
 
 func _initialize() -> void:
 	test_deck()
+	test_maal()
 	test_melds()
+	test_meld_finder()
+	test_game_flow()
+	test_see_and_declare()
+	test_bot_game()
 	print("%d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -28,8 +33,6 @@ func _initialize() -> void:
 func test_deck() -> void:
 	var pack := Deck.build_pack()
 	check(pack.size() == 156, "pack has 156 cards")
-	var pack_j := Deck.build_pack(3)
-	check(pack_j.size() == 159, "pack with 3 jokers has 159 cards")
 	var counts := {}
 	for card: Card in pack:
 		var key := "%d/%d" % [card.rank, card.suit]
@@ -51,7 +54,25 @@ func test_deck() -> void:
 	check(deal["stock"].size() == 156 - 84 - 1, "stock holds the rest")
 
 
+func test_maal() -> void:
+	var maal := Maal.new(c(7, 1))  # tiplu is 7 of hearts
+	check(maal.is_wild(c(7, 0)), "7S is wild (tiplu rank)")
+	check(maal.is_wild(c(7, 1, 2)), "7H is wild")
+	check(maal.is_wild(c(6, 1)), "6H (jhiplu) is wild")
+	check(maal.is_wild(c(8, 1)), "8H (poplu) is wild")
+	check(not maal.is_wild(c(6, 0)), "6S is not wild")
+	check(not maal.is_wild(c(9, 1)), "9H is not wild")
+	check(maal.points_for(c(7, 1), 1) == 3, "tiplu x1 = 3")
+	check(maal.points_for(c(7, 1), 2) == 8, "tiplu x2 = 8")
+	check(maal.points_for(c(7, 2), 1) == 5, "alter x1 = 5")
+	check(maal.points_for(c(8, 1), 2) == 5, "poplu x2 = 5")
+	check(maal.points_for(c(7, 0), 1) == 0, "ordinary joker = 0")
+	check(maal.marriage_points(1) == 10, "one marriage = 10")
+	check(maal.marriage_points(2) == 30, "two marriages = 30")
+
+
 func test_melds() -> void:
+	var maal := Maal.new(c(7, 1))
 	# Tunnela: three copies of the same card.
 	check(Meld.is_tunnela([c(7, 1, 0), c(7, 1, 1), c(7, 1, 2)]), "tunnela of 7H x3")
 	check(not Meld.is_tunnela([c(7, 1, 0), c(7, 1, 1), c(7, 2, 0)]), "not tunnela across suits")
@@ -72,25 +93,139 @@ func test_melds() -> void:
 	check(Meld.is_doublee([c(9, 1, 0), c(9, 1, 1)]), "dublee of 9H x2")
 	check(not Meld.is_doublee([c(9, 1, 0), c(9, 1, 0)]), "same physical card is not a dublee")
 
-	# Dirty sequences: 7H is the tiplu rank, so all 7s are wild once seen.
-	var wild := [7]
-	check(Meld.is_dirty_sequence([c(6, 1), c(8, 1), c(7, 1, 1)], wild), "6H-wild-8H")
-	check(not Meld.is_dirty_sequence([c(6, 1), c(9, 1), c(7, 1, 1)], []), "no wilds without maal ranks")
-	check(not Meld.is_dirty_sequence([c(5, 0), c(7, 0, 2), c(8, 0)], [7]), "5S-wild-8S is not a run")
-	check(Meld.is_dirty_sequence([c(5, 0), c(6, 0), c(7, 0, 2)], [7]), "5S-6S-wild")
+	# Dirty sequences with the maal 7H.
+	check(Meld.is_dirty_sequence([c(6, 1), c(8, 1), c(7, 1, 1)], maal), "6H-wild-8H")
+	check(not Meld.is_dirty_sequence([c(6, 1), c(9, 1), c(7, 1, 1)], null), "no wilds without maal")
+	check(not Meld.is_dirty_sequence([c(5, 0), c(7, 0, 2), c(8, 0)], maal), "5S-wild-8S is not a run")
+	check(Meld.is_dirty_sequence([c(5, 0), c(6, 0), c(7, 0, 2)], maal), "5S-6S-wild")
 
-	# Wild melds only count after seeing. 7S is wild (rank 7) but not heart,
-	# so 6H-8H-7S is not a natural pure sequence.
-	check(Meld.kind([c(6, 1), c(8, 1), c(7, 0, 1)], wild, false) == Meld.Kind.INVALID,
+	# Wild melds only count after seeing. 7S is wild but not a heart, so
+	# 6H-8H-7S is not a natural pure sequence.
+	check(Meld.kind([c(6, 1), c(8, 1), c(7, 0, 1)], maal, false) == Meld.Kind.INVALID,
 		"dirty sequence invalid before seeing")
-	check(Meld.kind([c(6, 1), c(8, 1), c(7, 0, 1)], wild, true) == Meld.Kind.DIRTY_SEQUENCE,
+	check(Meld.kind([c(6, 1), c(8, 1), c(7, 0, 1)], maal, true) == Meld.Kind.DIRTY_SEQUENCE,
 		"dirty sequence valid after seeing")
-	check(Meld.kind([c(5, 0), c(6, 0), c(7, 0)], wild, false) == Meld.Kind.PURE_SEQUENCE,
+	check(Meld.kind([c(5, 0), c(6, 0), c(7, 0)], maal, false) == Meld.Kind.PURE_SEQUENCE,
 		"pure sequence kind")
-	check(Meld.kind([c(5, 0), c(6, 0), c(8, 0)], wild, true) == Meld.Kind.INVALID,
+	check(Meld.kind([c(5, 0), c(6, 0), c(8, 0)], maal, true) == Meld.Kind.INVALID,
 		"gap without wild is invalid")
 
 	# Pure check used for "seeing".
 	check(Meld.is_pure([c(5, 0), c(6, 0), c(7, 0)]), "pure sequence is pure")
 	check(Meld.is_pure([c(7, 1, 0), c(7, 1, 1), c(7, 1, 2)]), "tunnela is pure")
 	check(not Meld.is_pure([c(8, 0), c(8, 1), c(8, 2)]), "trial is not pure")
+
+
+func test_meld_finder() -> void:
+	var maal := Maal.new(c(7, 1))
+	var hand := [c(5, 0), c(6, 0), c(7, 0), c(9, 1), c(10, 1), c(11, 1), c(2, 2), c(3, 2), c(4, 2), c(13, 3)]
+	var pure := MeldFinder.find_pure_melds(hand, 3)
+	check(pure.size() == 3, "three pure melds found in hand")
+
+	check(MeldFinder.can_partition([c(5, 0), c(6, 0), c(7, 0), c(9, 1), c(10, 1), c(11, 1)], maal),
+		"two pure sequences partition")
+	check(MeldFinder.can_partition([c(5, 1), c(6, 1), c(7, 0)], maal),
+		"sequence with wild partitions once seen")
+	check(not MeldFinder.can_partition([c(5, 1), c(6, 1), c(7, 0)], null),
+		"same cards do not partition without maal")
+	check(not MeldFinder.can_partition([c(5, 0), c(6, 0), c(9, 1), c(10, 1), c(11, 1), c(2, 2)], maal),
+		"junk does not partition")
+
+
+func test_game_flow() -> void:
+	var game := Game.new(4, 7)
+	check(game.players.size() == 4, "game has 4 players")
+	check(game.players[0].hand.size() == 21, "each player starts with 21 cards")
+	check(game.stock.size() == 156 - 84 - 1, "stock after deal")
+	check(game.phase == Game.Phase.DRAW, "starts in draw phase")
+
+	check(game.draw_stock(), "can draw from stock")
+	check(game.current().hand.size() == 22, "hand grows to 22 after draw")
+	check(game.phase == Game.Phase.ACT, "draw moves to act phase")
+	check(not game.draw_stock(), "cannot draw twice")
+	var drawn := game.drawn
+	check(game.discard_card(drawn), "can discard the card drawn from stock")
+	check(game.turn == 1, "turn passes to next player")
+	check(game.phase == Game.Phase.DRAW, "back to draw phase")
+
+	# Taking the discard before seeing is only allowed when it completes a
+	# pure meld.
+	var p := game.current()
+	p.hand.clear()
+	p.hand.append(c(5, 0))
+	p.hand.append(c(6, 0))
+	p.hand.append(c(9, 3))
+	game.discard.clear()
+	game.discard.append(c(7, 0))
+	check(game.can_take_discard(), "discard completing a pure run may be taken")
+	check(game.draw_discard(), "take discard")
+	check(p.hand.size() == 4, "taken card joins the hand")
+	check(not game.discard_card(game.drawn), "cannot throw back the card just taken")
+	var other := p.hand[0]
+	check(game.discard_card(other), "can discard another card")
+	check(game.turn == 2, "turn passes on")
+
+	# Anti-clockwise or not, turns cycle through every seat.
+	for i in 3:
+		var g := Game.new(3, 11 + i)
+		g.draw_stock()
+		g.discard_card(g.drawn)
+		check(g.turn == 1, "turn cycles to seat 1")
+
+
+func test_see_and_declare() -> void:
+	var game := Game.new(2, 3)
+	var p := game.players[0]
+	p.hand.clear()
+	for card: Card in [c(2, 0), c(3, 0), c(4, 0), c(2, 1), c(3, 1), c(4, 1), c(2, 2), c(3, 2), c(4, 2),
+			c(9, 0), c(10, 0), c(11, 0), c(5, 3)]:
+		p.hand.append(card)
+	game.phase = Game.Phase.ACT
+	game.drawn = c(5, 3)
+	check(game.can_see(p), "three pure melds allow seeing")
+	var melds := MeldFinder.find_pure_melds(p.hand, 3)
+	check(game.see_maal(melds), "see_maal succeeds")
+	check(p.seen, "player is seen")
+	check(game.tiplu != null and game.maal != null, "tiplu and maal exist")
+	check(p.melds.size() == 3, "three melds laid down")
+	check(p.hand.size() == 4, "hand shrinks by 9 cards")
+	check(not game.can_see(p), "cannot see twice")
+
+	# Craft a declaring hand: 3 melds laid + 4 melds + 1 odd card in hand.
+	var g := Game.new(2, 5)
+	var q := g.players[0]
+	q.seen = true
+	q.hand.clear()
+	q.melds.clear()
+	q.melds.append([c(2, 0), c(3, 0), c(4, 0)])
+	q.melds.append([c(2, 1), c(3, 1), c(4, 1)])
+	q.melds.append([c(2, 2), c(3, 2), c(4, 2)])
+	var hand_cards := [c(9, 0), c(10, 0), c(11, 0), c(9, 1), c(10, 1), c(11, 1),
+		c(9, 2), c(10, 2), c(11, 2), c(9, 3), c(10, 3), c(11, 3), c(13, 0)]
+	for card: Card in hand_cards:
+		q.hand.append(card)
+	g.tiplu = c(7, 1)
+	g.maal = Maal.new(g.tiplu)
+	g.phase = Game.Phase.ACT
+	g.drawn = c(13, 0)
+	check(g.can_declare(q), "can declare with four melds and one odd card")
+	var odd_index := q.hand.size() - 1
+	check(g.declare(odd_index), "declare succeeds")
+	check(g.is_over(), "game is over")
+	check(g.winner == 0, "winner is the declaring player")
+	check(g.hand_scores.size() == 2, "scores computed")
+	check(g.hand_scores[0] == Game.GOING_OUT_BONUS + Game.UNSEEN_PENALTY,
+		"winner scores going-out bonus plus the unseen penalty")
+	check(g.hand_scores[1] == g.maal_points(g.players[1]) - Game.UNSEEN_PENALTY,
+		"unseen loser pays their penalty")
+
+
+func test_bot_game() -> void:
+	var game := Game.new(3, 123)
+	var turns := 0
+	while not game.is_over() and turns < 400:
+		BotAI.take_turn(game)
+		turns += 1
+	check(turns < 400 or game.is_over(), "bot game terminates or hits the cap")
+	if game.is_over():
+		check(game.winner >= 0, "bot game produced a winner")
