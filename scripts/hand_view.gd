@@ -14,6 +14,7 @@ var selectable := true
 
 func set_cards(cards: Array, keep_selected: Card = null) -> void:
 	for v in views:
+		remove_child(v)
 		v.queue_free()
 	views.clear()
 	for c: Card in cards:
