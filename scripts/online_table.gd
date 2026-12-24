@@ -13,6 +13,8 @@ var maal_info_label: Label
 var discard_view: CardView
 var discard_count_label: Label
 var stock_pile: StockPile
+var discard_history_box: HFlowContainer
+var discard_history_label: Label
 var meld_box: HFlowContainer
 var message_label: Label
 var hand_view: HandView
@@ -123,6 +125,14 @@ func _build_ui() -> void:
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root_box.add_child(message_label)
+
+	discard_history_label = _make_label("", 20)
+	root_box.add_child(discard_history_label)
+	discard_history_box = HFlowContainer.new()
+	discard_history_box.custom_minimum_size = Vector2(0, 78)
+	discard_history_box.add_theme_constant_override("h_separation", 4)
+	discard_history_box.add_theme_constant_override("v_separation", 4)
+	root_box.add_child(discard_history_box)
 
 	root_box.add_child(_make_label(tr("table.your_melds"), 24))
 	meld_box = HFlowContainer.new()
@@ -242,6 +252,11 @@ func _apply_state(v: Dictionary) -> void:
 	else:
 		discard_view.set_card(Card.from_dict(v["discard_top"]))
 	discard_count_label.text = tr("table.discard") % discard_count
+
+	_clear(discard_history_box)
+	for d: Dictionary in v.get("discards", []):
+		discard_history_box.add_child(CardView.mini(Card.from_dict(d)))
+	discard_history_label.text = tr("table.discard_history") % discard_count
 
 	if v.has("tiplu"):
 		tiplu_view.set_card(Card.from_dict(v["tiplu"]))

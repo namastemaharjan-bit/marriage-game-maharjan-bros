@@ -199,6 +199,10 @@ func state_view(code: String, seat: int) -> Dictionary:
 			"melds": p.melds.size(),
 		})
 	var me := game.players[seat]
+	var discards := []
+	var dstart := maxi(0, game.discard.size() - 12)
+	for i in range(dstart, game.discard.size()):
+		discards.append(game.discard[i].to_dict())
 	var view := {
 		"seat": seat,
 		"code": code,
@@ -210,6 +214,7 @@ func state_view(code: String, seat: int) -> Dictionary:
 		"stock": game.stock.size(),
 		"discard_top": game.discard.back().to_dict() if not game.discard.is_empty() else null,
 		"discard_count": game.discard.size(),
+		"discards": discards,
 		"over": game.is_over(),
 		"winner": game.winner,
 		"hand_scores": game.hand_scores,

@@ -86,3 +86,4 @@ table.show_dialog_title	कुन समूह देखाउने?	Which meld
 table.no_pure	शुद्ध समूह भेटिएन।	No pure melds found.
 table.see_hint	माल हेर्न सकिन्छ – "देखाउनुहोस्" थिच्नुहोस्।	You can see the maal – press Show.
 table.need_more	माल हेर्न अझै %d शुद्ध समूह चाहिन्छ।	%d more pure melds needed to see the maal.
+table.discard_history	फालिएका कार्ड (%d)	Discarded (%d)
