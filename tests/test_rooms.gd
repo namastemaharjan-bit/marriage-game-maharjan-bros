@@ -29,10 +29,12 @@ func _initialize() -> void:
 	check(rm.join_room(code, "Eve").has("error"), "cannot join a started room")
 
 	var view := rm.state_view(code, 0)
-	check(view["hand"].size() == 21, "viewer sees their own 21 cards")
+	check(view["hand"].size() + 3 * int(view["players"][0]["melds"]) == 21,
+		"viewer's hand plus shown melds is 21 cards")
 	check(view["players"].size() == 3, "three players are listed")
 	check(not view["players"][1].has("hand"), "other hands are redacted")
-	check(view["players"][1]["count"] == 21, "other hand counts are visible")
+	check(view["players"][1]["count"] + 3 * int(view["players"][1]["melds"]) == 21,
+		"other hand counts are visible")
 	check(view["can_draw"], "seat 0 starts able to draw")
 	check(view["tiplu"] == null if view.has("tiplu") else true, "tiplu hidden before seeing")
 
