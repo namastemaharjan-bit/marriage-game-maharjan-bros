@@ -141,6 +141,7 @@ func _process(_delta: float) -> bool:
 		check(order_before == order_after, "dropping between cards does not reorder the hand")
 		check(mover.position.is_equal_approx(onto.position),
 			"the card stays exactly where it was dropped")
+		check(mover.z_index > onto.z_index, "the last placed card is on top")
 
 		hv.clear_free_positions()
 		hv.layout_cards()

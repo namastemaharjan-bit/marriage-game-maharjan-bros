@@ -21,6 +21,9 @@ var _drag_index := -1
 ## Cards the player placed by hand: card key -> position. Cleared by
 ## [method clear_free_positions].
 var _free_positions := {}
+## Stacking order of manual placements: card key -> z rank.
+var _free_z := {}
+var _z_counter := 0
 
 
 func set_cards(cards: Array, keep_selected: Card = null) -> void:
@@ -30,6 +33,7 @@ func set_cards(cards: Array, keep_selected: Card = null) -> void:
 	for k: String in _free_positions.keys():
 		if not present.has(k):
 			_free_positions.erase(k)
+			_free_z.erase(k)
 	for v in views:
 		remove_child(v)
 		v.queue_free()
@@ -76,7 +80,7 @@ func _on_card_pressed(view: CardView) -> void:
 
 func _on_drag_started(view: CardView) -> void:
 	_drag_index = views.find(view)
-	view.z_index = 1000
+	view.z_index = 5000
 
 
 func _on_drag_moved(view: CardView, relative: Vector2) -> void:
@@ -92,8 +96,12 @@ func _on_drag_ended(view: CardView) -> void:
 	if not inside:
 		card_dropped_outside.emit(view, view.global_position + CardView.CARD_SIZE / 2.0)
 	elif view.card != null:
-		# Exact placement in the hand: the card stays where it was dropped.
-		_free_positions[view.card.key()] = _clamp_to_table(view.position)
+		# Exact placement in the hand: the card stays where it was dropped,
+		# and the most recently placed card is on top.
+		var key := view.card.key()
+		_free_positions[key] = _clamp_to_table(view.position)
+		_z_counter += 1
+		_free_z[key] = _z_counter
 	_drag_index = -1
 	layout_cards()
 
@@ -179,6 +187,7 @@ func _nearest_free_spot(pos: Vector2, exclude_key: String) -> Vector2:
 ## Drops every manual placement, e.g. after sorting.
 func clear_free_positions() -> void:
 	_free_positions.clear()
+	_free_z.clear()
 
 
 func _notification(what: int) -> void:
@@ -230,14 +239,19 @@ func layout_cards() -> void:
 
 
 ## Cards further right (and lower rows) are drawn on top, so a hand
-## arranged by the player reads left to right.
+## arranged by the player reads left to right. Cards the player placed by
+## hand sit above the fan, newest on top.
 func _order_by_position() -> void:
 	var order: Array = []
 	for v in views:
 		if v.selected:
+			v.z_index = 5000
 			continue
 		order.append([v.position.y * 10000.0 + v.position.x, v])
 	order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	for rank in order.size():
 		var v: CardView = order[rank][1]
 		v.z_index = rank
+	for v in views:
+		if v.card != null and _free_z.has(v.card.key()):
+			v.z_index = 1000 + int(_free_z[v.card.key()])
