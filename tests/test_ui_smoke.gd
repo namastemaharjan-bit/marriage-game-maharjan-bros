@@ -113,6 +113,17 @@ func _process(_delta: float) -> bool:
 		hv._on_drag_ended(far)
 		check(dropped["view"] == far, "dropping outside the hand is reported")
 
+		# A card dropped in the middle of the table stays there.
+		hv.position = Vector2(16, 1500)
+		var middle_card: CardView = hv.views[0]
+		var middle_target := Vector2(300, -200)
+		hv._on_drag_started(middle_card)
+		hv._on_drag_moved(middle_card, middle_target - middle_card.position)
+		hv._on_drag_ended(middle_card)
+		hv.layout_cards()
+		check(middle_card.position.is_equal_approx(middle_target),
+			"a card can be placed in the middle of the table")
+
 		# Dropping a card on the discard pile throws it.
 		table.game.turn = 0
 		table.game.phase = Game.Phase.ACT

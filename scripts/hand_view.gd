@@ -140,6 +140,23 @@ func _effective_position(v: CardView) -> Vector2:
 	return v.position
 
 
+## Places a card freely (e.g. when it was dropped above the hand, in the
+## middle of the table). Positions are kept per card until sorted.
+func place_free(view: CardView, local_pos: Vector2) -> void:
+	if view.card == null or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var viewport := get_viewport_rect().size
+	var min_x := 8.0 - global_position.x
+	var max_x := viewport.x - global_position.x - CardView.CARD_SIZE.x - 8.0
+	var min_y := 8.0 - global_position.y
+	var max_y := size.y - CardView.CARD_SIZE.y
+	var p := Vector2(
+		clampf(local_pos.x, minf(min_x, 0.0), maxf(max_x, 0.0)),
+		clampf(local_pos.y, minf(min_y, 0.0), maxf(max_y, 0.0)))
+	_free_positions[view.card.key()] = p
+	layout_cards()
+
+
 ## Drops every manual placement, e.g. after sorting.
 func clear_free_positions() -> void:
 	_free_positions.clear()

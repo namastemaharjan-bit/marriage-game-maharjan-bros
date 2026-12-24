@@ -344,16 +344,18 @@ func _on_card_confirmed(view_card: CardView) -> void:
 	_on_discard()
 
 
-## Dragging a card onto the discard pile throws it.
+## Dragging a card onto the discard pile throws it; anywhere else on the
+## table keeps it where it was dropped.
 func _on_card_dropped_outside(view_card: CardView, at: Vector2) -> void:
 	if view_card.card == null:
 		return
-	if int(view.get("turn", -1)) != int(view.get("seat", 0)) \
-			or int(view.get("phase", 0)) != Game.Phase.ACT or bool(view.get("over", false)):
-		return
-	if discard_view.get_global_rect().grow(60).has_point(at):
+	var my_turn := int(view.get("turn", -1)) == int(view.get("seat", 0)) \
+		and int(view.get("phase", 0)) == Game.Phase.ACT and not bool(view.get("over", false))
+	if my_turn and discard_view.get_global_rect().grow(60).has_point(at):
 		_selected_card = view_card.card
 		_on_discard()
+	else:
+		hand_view.place_free(view_card, view_card.position)
 
 
 func _send_action(action: String, extra := {}) -> void:
