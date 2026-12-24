@@ -6,7 +6,7 @@ extends Control
 var net: NetClient
 var view: Dictionary = {}
 
-var opponents_box: HBoxContainer
+var opponents_layer: SeatLayer
 var tiplu_view: CardView
 var tiplu_label: Label
 var maal_info_label: Label
@@ -79,10 +79,8 @@ func _build_ui() -> void:
 	header.add_child(leave)
 	root_box.add_child(header)
 
-	opponents_box = HBoxContainer.new()
-	opponents_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	opponents_box.add_theme_constant_override("separation", 10)
-	root_box.add_child(opponents_box)
+	opponents_layer = SeatLayer.new()
+	root_box.add_child(opponents_layer)
 
 	var table_area := CenterContainer.new()
 	table_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -230,11 +228,12 @@ func _apply_state(v: Dictionary) -> void:
 	_last_hand_size = hand_size
 	_last_discard_count = discard_count
 
-	_clear(opponents_box)
+	var panels: Array = []
 	for i in players.size():
 		if i == seat:
 			continue
-		opponents_box.add_child(_opponent_panel(players[i], i == int(v.get("turn", -1))))
+		panels.append(_opponent_panel(players[i], i == int(v.get("turn", -1))))
+	opponents_layer.set_panels(panels)
 
 	stock_pile.set_count(int(v.get("stock", 0)))
 	if v.get("discard_top") == null:
@@ -298,7 +297,7 @@ func _apply_state(v: Dictionary) -> void:
 
 func _opponent_panel(p: Dictionary, is_turn: bool) -> Control:
 	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.custom_minimum_size = Vector2(230, 0)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.16, 0.1)
 	style.set_corner_radius_all(8)

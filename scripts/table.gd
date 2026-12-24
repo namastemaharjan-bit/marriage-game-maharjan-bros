@@ -5,7 +5,7 @@ extends Control
 var game: Game
 var player_count := 4
 
-var opponents_box: HBoxContainer
+var opponents_layer: SeatLayer
 var tiplu_view: CardView
 var tiplu_label: Label
 var maal_info_label: Label
@@ -53,10 +53,8 @@ func _build_ui() -> void:
 	root_box.add_theme_constant_override("separation", 10)
 	margin.add_child(root_box)
 
-	opponents_box = HBoxContainer.new()
-	opponents_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	opponents_box.add_theme_constant_override("separation", 10)
-	root_box.add_child(opponents_box)
+	opponents_layer = SeatLayer.new()
+	root_box.add_child(opponents_layer)
 
 	# The stock, discard and tiplu sit in the middle of the table.
 	var table_area := CenterContainer.new()
@@ -231,9 +229,10 @@ func _clear(box: Node) -> void:
 func _refresh() -> void:
 	if game == null:
 		return
-	_clear(opponents_box)
+	var panels: Array = []
 	for i in range(1, game.players.size()):
-		opponents_box.add_child(_opponent_panel(game.players[i], i == game.turn))
+		panels.append(_opponent_panel(game.players[i], i == game.turn))
+	opponents_layer.set_panels(panels)
 
 	stock_pile.set_count(game.stock.size())
 	if game.discard.is_empty():
@@ -292,7 +291,7 @@ func _refresh() -> void:
 
 func _opponent_panel(p: Player, is_turn: bool) -> Control:
 	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.custom_minimum_size = Vector2(230, 0)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.16, 0.1)
 	style.set_corner_radius_all(8)
@@ -305,7 +304,9 @@ func _opponent_panel(p: Player, is_turn: bool) -> Control:
 	panel.add_theme_stylebox_override("panel", style)
 
 	var v := VBoxContainer.new()
-	v.add_child(_make_label(p.name, 22))
+	var name_label := _make_label(p.name, 22)
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	v.add_child(name_label)
 	v.add_child(_make_label(tr("table.cards") % p.hand.size(), 20))
 	var status: Label
 	if p.seen:
