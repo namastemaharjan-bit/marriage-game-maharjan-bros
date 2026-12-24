@@ -58,6 +58,7 @@ static func sign_up(username: String, password: String, confirm := "", email := 
 		"active": false,
 		"code": _new_code(),
 		"coins": WELCOME_COINS,
+		"welcome_granted": true,
 	})
 	var err := cfg.save(file_path)
 	if err != OK:
@@ -97,6 +98,12 @@ static func login(identifier: String, password: String) -> String:
 		return "auth.err_password"
 	if not bool(record.get("active", true)):
 		return "auth.err_not_active"
+	# Accounts from before the coin system get the welcome coins once.
+	if not bool(record.get("welcome_granted", false)):
+		record["coins"] = int(record.get("coins", 0)) + WELCOME_COINS
+		record["welcome_granted"] = true
+		cfg.set_value("users", username, record)
+		cfg.save(file_path)
 	return ""
 
 
