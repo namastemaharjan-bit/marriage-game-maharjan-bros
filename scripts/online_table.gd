@@ -98,14 +98,28 @@ func _build_ui() -> void:
 	root_box.add_child(header)
 
 
-	var table_area := CenterContainer.new()
-	table_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root_box.add_child(table_area)
+	# A spacer keeps the message, melds and hand at the bottom; the stock,
+	# discard and maal are centred over the table separately.
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root_box.add_child(spacer)
+
+	var pile_layer := Control.new()
+	pile_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pile_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(pile_layer)
 
 	var middle := HBoxContainer.new()
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
 	middle.add_theme_constant_override("separation", 36)
-	table_area.add_child(middle)
+	pile_layer.add_child(middle)
+	middle.anchor_left = 0.5
+	middle.anchor_right = 0.5
+	middle.anchor_top = 0.42
+	middle.anchor_bottom = 0.42
+	middle.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	middle.grow_vertical = Control.GROW_DIRECTION_BOTH
 
 	var tiplu_col := VBoxContainer.new()
 	tiplu_view = CardView.new(null, true)
