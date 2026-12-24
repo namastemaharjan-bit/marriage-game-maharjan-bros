@@ -49,7 +49,13 @@ static func sign_up(username: String, password: String, confirm := "", email := 
 	if _find_by_email(cfg, email) != "":
 		return "auth.err_exists"
 	var salt := Crypto.new().generate_random_bytes(8).hex_encode()
-	cfg.set_value("users", username, {"salt": salt, "hash": _hash(password, salt), "email": email})
+	cfg.set_value("users", username, {
+		"salt": salt,
+		"hash": _hash(password, salt),
+		"email": email,
+		"active": false,
+		"code": _new_code(),
+	})
 	var err := cfg.save(file_path)
 	if err != OK:
 		return "auth.err_save"
@@ -86,6 +92,46 @@ static func login(identifier: String, password: String) -> String:
 	var record: Dictionary = cfg.get_value("users", username)
 	if str(record.get("hash", "")) != _hash(password, str(record.get("salt", ""))):
 		return "auth.err_password"
+	if not bool(record.get("active", true)):
+		return "auth.err_not_active"
+	return ""
+
+
+static func _new_code() -> String:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	return "%06d" % rng.randi_range(0, 999999)
+
+
+## The unactivated account for an identifier: {username, email, code} or {}.
+static func pending_activation(identifier: String) -> Dictionary:
+	var cfg := _load()
+	var username := identifier.strip_edges().to_lower()
+	if username.contains("@"):
+		username = _find_by_email(cfg, username)
+	if username == "" or not cfg.has_section_key("users", username):
+		return {}
+	var record: Dictionary = cfg.get_value("users", username)
+	return {"username": username, "email": record.get("email", ""), "code": str(record.get("code", ""))}
+
+
+## Activates an account with its code. Returns "" on success or an error key.
+static func activate(identifier: String, code: String) -> String:
+	var cfg := _load()
+	var username := identifier.strip_edges().to_lower()
+	if username.contains("@"):
+		username = _find_by_email(cfg, username)
+	if username == "" or not cfg.has_section_key("users", username):
+		return "auth.err_no_user"
+	var record: Dictionary = cfg.get_value("users", username)
+	if bool(record.get("active", true)):
+		return ""
+	if str(record.get("code", "")) != code.strip_edges():
+		return "auth.err_code"
+	record["active"] = true
+	record.erase("code")
+	cfg.set_value("users", username, record)
+	cfg.save(file_path)
 	return ""
 
 

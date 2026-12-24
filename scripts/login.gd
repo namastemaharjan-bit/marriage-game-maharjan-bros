@@ -5,12 +5,15 @@ extends Control
 const MENU_SCENE := "res://scenes/main.tscn"
 
 var signup_mode := false
+var activation_mode := false
+var pending_identifier := ""
 
 var title_label: Label
 var username_edit: LineEdit
 var password_edit: LineEdit
 var confirm_edit: LineEdit
 var email_edit: LineEdit
+var activation_edit: LineEdit
 var remember_check: CheckButton
 var primary_button: Button
 var switch_button: Button
@@ -70,6 +73,10 @@ func _ready() -> void:
 	confirm_edit.custom_minimum_size = Vector2(0, 64)
 	v.add_child(confirm_edit)
 
+	activation_edit = LineEdit.new()
+	activation_edit.custom_minimum_size = Vector2(0, 64)
+	v.add_child(activation_edit)
+
 	remember_check = CheckButton.new()
 	v.add_child(remember_check)
 
@@ -105,16 +112,24 @@ func _ready() -> void:
 
 func _apply_mode() -> void:
 	title_label.text = tr("auth.signup_title") if signup_mode else tr("auth.login_title")
+	if activation_mode:
+		title_label.text = tr("auth.activate")
 	username_edit.placeholder_text = tr("auth.username") if signup_mode else tr("auth.identifier")
 	password_edit.placeholder_text = tr("auth.password")
 	email_edit.placeholder_text = tr("auth.email")
-	email_edit.visible = signup_mode
 	confirm_edit.placeholder_text = tr("auth.confirm")
-	confirm_edit.visible = signup_mode
+	activation_edit.placeholder_text = tr("auth.code")
+	username_edit.visible = not activation_mode
+	password_edit.visible = not activation_mode
+	email_edit.visible = signup_mode and not activation_mode
+	confirm_edit.visible = signup_mode and not activation_mode
+	activation_edit.visible = activation_mode
 	remember_check.text = tr("auth.remember")
-	remember_check.visible = not signup_mode
-	primary_button.text = tr("auth.signup") if signup_mode else tr("auth.login")
+	remember_check.visible = not signup_mode and not activation_mode
+	primary_button.text = tr("auth.activate") if activation_mode \
+		else (tr("auth.signup") if signup_mode else tr("auth.login"))
 	switch_button.text = tr("auth.to_login") if signup_mode else tr("auth.to_signup")
+	switch_button.visible = not activation_mode
 	error_label.text = ""
 
 
@@ -124,20 +139,39 @@ func _on_switch() -> void:
 
 
 func _on_primary() -> void:
+	if activation_mode:
+		var act_err := Accounts.activate(pending_identifier, activation_edit.text)
+		if act_err != "":
+			error_label.text = tr(act_err)
+			return
+		activation_mode = false
+		_apply_mode()
+		error_label.text = tr("auth.activated")
+		return
 	var username := username_edit.text
 	var password := password_edit.text
-	var err := ""
 	if signup_mode:
-		err = Accounts.sign_up(username, password, confirm_edit.text, email_edit.text)
-	else:
-		err = Accounts.login(username, password)
-	if err != "":
-		error_label.text = tr(err)
+		var err := Accounts.sign_up(username, password, confirm_edit.text, email_edit.text)
+		if err != "":
+			error_label.text = tr(err)
+			return
+		var pending := Accounts.pending_activation(username)
+		signup_mode = false
+		_apply_mode()
+		error_label.text = (tr("auth.created") % str(pending.get("code", ""))) + "\n" + tr("auth.email_note")
 		return
-	if not signup_mode and remember_check.button_pressed:
+	var login_err := Accounts.login(username, password)
+	if login_err == "auth.err_not_active":
+		pending_identifier = username
+		activation_mode = true
+		_apply_mode()
+		error_label.text = tr("auth.err_not_active")
+		return
+	if login_err != "":
+		error_label.text = tr(login_err)
+		return
+	if remember_check.button_pressed:
 		Accounts.remember(username)
-	elif signup_mode:
-		Accounts.forget()
 	Session.username = Accounts._clean(username)
 	Session.player_name = Session.username.capitalize()
 	Audio.play("tap")

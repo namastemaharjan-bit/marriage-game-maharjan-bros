@@ -5,6 +5,7 @@ extends SceneTree
 
 const SCENES := {
 	"login": "res://scenes/login.tscn",
+	"signup": "res://scenes/login.tscn",
 	"menu": "res://scenes/main.tscn",
 	"table": "res://scenes/table.tscn",
 	"table_seen": "res://scenes/table.tscn",
@@ -32,6 +33,9 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	frames += 1
+	if scene_name == "signup" and frames == 6:
+		var login := root.get_child(root.get_child_count() - 1)
+		login._on_switch()
 	if scene_name == "lobby_room" and frames == 6:
 		var lobby := root.get_child(root.get_child_count() - 1)
 		lobby._server_url = "ws://10.0.0.22:9080"
