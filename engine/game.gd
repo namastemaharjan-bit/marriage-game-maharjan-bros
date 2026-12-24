@@ -29,6 +29,8 @@ var drawn_from_discard := false
 var winner := -1
 var hand_scores: Array[int] = []
 var log_lines: Array[String] = []
+## Discards made in the current round (one turn each).
+var round_turns := 0
 
 
 func _init(player_count := 4, seed_value := -1) -> void:
@@ -130,6 +132,13 @@ func discard_card(card: Card) -> bool:
 	p.hand.remove_at(idx)
 	discard.append(card)
 	p.last_thrown = card
+	# Keep each player's throws for one round; a new round clears them.
+	if round_turns >= players.size():
+		for pl: Player in players:
+			pl.thrown.clear()
+		round_turns = 0
+	p.thrown.append(card)
+	round_turns += 1
 	drawn = null
 	_advance_turn()
 	return true

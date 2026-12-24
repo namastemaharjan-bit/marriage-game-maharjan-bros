@@ -316,6 +316,8 @@ func _apply_state(v: Dictionary) -> void:
 
 
 func _opponent_panel(p: Dictionary, is_turn: bool) -> Control:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(200, 0)
 	var style := StyleBoxFlat.new()
@@ -339,12 +341,18 @@ func _opponent_panel(p: Dictionary, is_turn: bool) -> Control:
 	status.add_theme_color_override("font_color",
 		Color(1.0, 0.85, 0.3) if bool(p["seen"]) else Color(0.7, 0.7, 0.7))
 	box.add_child(status)
-	if p.get("last_thrown") != null:
-		var thrown := CardView.mini(Card.from_dict(p["last_thrown"]))
-		thrown.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		box.add_child(thrown)
 	panel.add_child(box)
-	return panel
+	column.add_child(panel)
+	# The cards thrown this round sit just below the seat.
+	var thrown_cards: Array = p.get("thrown", [])
+	if not thrown_cards.is_empty():
+		var strip := HBoxContainer.new()
+		strip.alignment = BoxContainer.ALIGNMENT_CENTER
+		strip.add_theme_constant_override("separation", 2)
+		for d: Dictionary in thrown_cards:
+			strip.add_child(CardView.mini(Card.from_dict(d)))
+		column.add_child(strip)
+	return column
 
 
 func _on_card_clicked(view_card: CardView) -> void:

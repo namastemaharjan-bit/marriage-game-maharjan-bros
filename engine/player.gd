@@ -14,6 +14,8 @@ var pending_shows: Array = []
 var bonus_points := 0
 ## The card this player threw most recently (shown beside their seat).
 var last_thrown: Card = null
+## Cards thrown in the current round, shown beside the seat.
+var thrown: Array[Card] = []
 var seen := false
 var finished := false
 var score := 0

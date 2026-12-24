@@ -245,6 +245,9 @@ func state_view(code: String, seat: int) -> Dictionary:
 	var players := []
 	for i in game.players.size():
 		var p := game.players[i]
+		var thrown := []
+		for card: Card in p.thrown:
+			thrown.append(card.to_dict())
 		players.append({
 			"name": p.name,
 			"count": p.hand.size(),
@@ -252,6 +255,7 @@ func state_view(code: String, seat: int) -> Dictionary:
 			"score": p.score,
 			"melds": p.melds.size(),
 			"last_thrown": p.last_thrown.to_dict() if p.last_thrown != null else null,
+			"thrown": thrown,
 		})
 	var me := game.players[seat]
 	var view := {

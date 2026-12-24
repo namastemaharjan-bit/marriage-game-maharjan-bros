@@ -177,6 +177,8 @@ func test_game_flow() -> void:
 	check(game.discard_card(drawn), "can discard the card drawn from stock")
 	check(game.players[0].last_thrown != null and game.players[0].last_thrown.same_card(drawn),
 		"the player's last thrown card is remembered")
+	check(game.players[0].thrown.size() == 1 and game.players[0].thrown[0].same_card(drawn),
+		"the round's thrown cards are kept")
 	check(game.turn == 1, "turn passes to next player")
 	check(game.phase == Game.Phase.DRAW, "back to draw phase")
 

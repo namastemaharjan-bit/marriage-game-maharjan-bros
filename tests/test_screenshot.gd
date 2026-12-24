@@ -46,6 +46,15 @@ func _process(_delta: float) -> bool:
 		lobby._server_url = "ws://10.0.0.22:9080"
 		lobby._room = {"code": "AB7K", "seats": ["Kaji", "Sita"], "max": 4, "started": false, "host": 0, "you": 0}
 		lobby._show_room()
+	if scene_name == "table" and frames == 6:
+		# Give the bots a thrown card so the seat strips are visible.
+		var table := root.get_child(root.get_child_count() - 1)
+		for i in range(1, table.game.players.size()):
+			var pl = table.game.players[i]
+			var card: Card = pl.hand.pop_back()
+			pl.thrown.append(card)
+			pl.last_thrown = card
+		table._refresh()
 	if scene_name == "table_seen" and frames == 6:
 		var table := root.get_child(root.get_child_count() - 1)
 		table.game.tiplu = Card.make(7, Card.Suit.HEARTS, 0)
