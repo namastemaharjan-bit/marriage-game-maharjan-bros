@@ -56,6 +56,15 @@ func _build_ui() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 
+	var quick_button := Button.new()
+	quick_button.text = tr("lobby.quick")
+	quick_button.custom_minimum_size = Vector2(0, 80)
+	quick_button.add_theme_font_size_override("font_size", 34)
+	quick_button.pressed.connect(func() -> void:
+		Session.clear_token()
+		_connect_then({"t": "quick"}))
+	v.add_child(quick_button)
+
 	name_edit = LineEdit.new()
 	name_edit.placeholder_text = tr("lobby.name")
 	name_edit.text = Session.player_name
@@ -70,14 +79,6 @@ func _build_ui() -> void:
 		server_edit.text = str(prefs.get_value("net", "server", server_edit.text))
 	server_edit.custom_minimum_size = Vector2(0, 60)
 	v.add_child(server_edit)
-
-	var quick_button := Button.new()
-	quick_button.text = tr("lobby.quick")
-	quick_button.custom_minimum_size = Vector2(0, 64)
-	quick_button.pressed.connect(func() -> void:
-		Session.clear_token()
-		_connect_then({"t": "quick"}))
-	v.add_child(quick_button)
 
 	if Session.load_token() != "":
 		var reconnect_button := Button.new()
