@@ -120,8 +120,8 @@ func _build_ui() -> void:
 	buttons_row.add_theme_constant_override("separation", 12)
 	root_box.add_child(buttons_row)
 
-	see_button = _make_button(tr("table.show"))
-	see_button.pressed.connect(_on_show)
+	see_button = _make_button(tr("table.see"))
+	see_button.pressed.connect(_on_see_or_show)
 	buttons_row.add_child(see_button)
 
 	declare_button = _make_button(tr("table.declare"))
@@ -325,10 +325,22 @@ func _update_buttons() -> void:
 	var human := game.players[0]
 	var my_turn := not game.is_over() and game.current() == human
 	var on_turn := my_turn and (game.phase == Game.Phase.DRAW or game.phase == Game.Phase.ACT)
-	var can_show := on_turn and not MeldFinder.find_pure_melds(human.hand, 1).is_empty()
-	see_button.disabled = not can_show
+	var has_pure := not MeldFinder.find_pure_melds(human.hand, 1).is_empty()
+	see_button.disabled = not (on_turn and (game.can_see(human) or has_pure))
 	declare_button.disabled = not (my_turn and game.can_declare(human))
 	discard_button.disabled = not (my_turn and game.phase == Game.Phase.ACT and _selected_card != null)
+
+
+## Sees the maal when three pure melds are there, otherwise lets the player
+## lay down whichever pure melds they have.
+func _on_see_or_show() -> void:
+	var human := game.players[0]
+	if game.is_over() or game.current() != human:
+		return
+	if game.can_see(human):
+		_on_see()
+	else:
+		_on_show()
 
 
 ## Lets the player pick which pure melds to lay on the table.
