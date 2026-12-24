@@ -23,10 +23,12 @@ var voice_button: Button
 var rematch_button: Button
 var room_label: Label
 var results_dialog: AcceptDialog
+var maal_dialog: AcceptDialog
 var voice_chat: VoiceChat
 
 var _selected_card: Card = null
 var _results_shown := false
+var _maal_shown := false
 var _last_hand_size := 0
 var _last_discard_count := 0
 
@@ -168,6 +170,9 @@ func _build_ui() -> void:
 	results_dialog.ok_button_text = tr("online.close")
 	add_child(results_dialog)
 
+	maal_dialog = AcceptDialog.new()
+	add_child(maal_dialog)
+
 
 func _make_label(text: String, font_size: int) -> Label:
 	var l := Label.new()
@@ -248,10 +253,14 @@ func _apply_state(v: Dictionary) -> void:
 			"%s%s" % [Card.RANK_NAMES[maal.jhiplu_rank() - 1], Card.SUIT_SYMBOLS[t.suit]],
 			"%s%s" % [Card.RANK_NAMES[t.rank - 1], Card.SUIT_SYMBOLS[maal.alter_suit()]],
 		]
+		if not _maal_shown:
+			_maal_shown = true
+			_show_maal_dialog(t, maal)
 	else:
 		tiplu_view.set_face_down(true)
 		tiplu_label.text = tr("table.tiplu_hidden")
 		maal_info_label.text = ""
+		_maal_shown = false
 
 	_clear(meld_box)
 	for m: Array in v.get("melds", []):
@@ -368,6 +377,19 @@ func _on_voice() -> void:
 		voice_button.text = tr("voice.mic_on")
 	else:
 		message_label.text = tr("voice.permission_denied")
+
+
+func _show_maal_dialog(t: Card, m: Maal) -> void:
+	maal_dialog.title = tr("table.maal_seen")
+	maal_dialog.dialog_text = (tr("table.maal_dialog") % [
+		"%s%s" % [t.rank_name(), Card.SUIT_SYMBOLS[t.suit]],
+		m.wild_cards_list(),
+		"%s%s: 3/8/12" % [t.rank_name(), Card.SUIT_SYMBOLS[t.suit]],
+		"%s%s: 2/5/10" % [Card.RANK_NAMES[m.poplu_rank() - 1], Card.SUIT_SYMBOLS[t.suit]],
+		"%s%s: 2/5/10" % [Card.RANK_NAMES[m.jhiplu_rank() - 1], Card.SUIT_SYMBOLS[t.suit]],
+		"%s%s: 5/15/25" % [t.rank_name(), Card.SUIT_SYMBOLS[m.alter_suit()]],
+	]).replace("\\n", "\n")
+	maal_dialog.popup_centered()
 
 
 func _show_results(v: Dictionary) -> void:

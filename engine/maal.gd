@@ -77,3 +77,13 @@ func marriage_points(marriages: int) -> int:
 	if marriages <= 0:
 		return 0
 	return 30 if marriages >= 2 else 10
+
+
+## "7♠ 7♥ 7♦ 7♣ 6♥ 8♥" - every card that is wild once this maal is known.
+func wild_cards_list() -> String:
+	var names: Array[String] = []
+	for suit in 4:
+		names.append("%s%s" % [Card.RANK_NAMES[tiplu.rank - 1], Card.SUIT_SYMBOLS[suit]])
+	names.append("%s%s" % [Card.RANK_NAMES[jhiplu_rank() - 1], Card.SUIT_SYMBOLS[tiplu.suit]])
+	names.append("%s%s" % [Card.RANK_NAMES[poplu_rank() - 1], Card.SUIT_SYMBOLS[tiplu.suit]])
+	return " ".join(names)

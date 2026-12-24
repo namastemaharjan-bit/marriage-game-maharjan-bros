@@ -19,6 +19,7 @@ var see_button: Button
 var declare_button: Button
 var discard_button: Button
 var results_dialog: AcceptDialog
+var maal_dialog: AcceptDialog
 
 var _selected_card: Card = null
 var _bots_running := false
@@ -134,6 +135,9 @@ func _build_ui() -> void:
 	results_dialog = AcceptDialog.new()
 	results_dialog.confirmed.connect(_on_new_hand)
 	add_child(results_dialog)
+
+	maal_dialog = AcceptDialog.new()
+	add_child(maal_dialog)
 
 
 func _make_label(text: String, font_size: int) -> Label:
@@ -320,6 +324,25 @@ func _on_see() -> void:
 	if game.see_maal(pure):
 		Audio.play("see")
 		_refresh()
+		_show_maal_dialog()
+
+
+## Explains the tiplu and which cards are now wild and worth points.
+func _show_maal_dialog() -> void:
+	if game.tiplu == null or game.maal == null:
+		return
+	var t := game.tiplu
+	var m := game.maal
+	maal_dialog.title = tr("table.maal_seen")
+	maal_dialog.dialog_text = (tr("table.maal_dialog") % [
+		"%s%s" % [t.rank_name(), Card.SUIT_SYMBOLS[t.suit]],
+		m.wild_cards_list(),
+		"%s%s: 3/8/12" % [t.rank_name(), Card.SUIT_SYMBOLS[t.suit]],
+		"%s%s: 2/5/10" % [Card.RANK_NAMES[m.poplu_rank() - 1], Card.SUIT_SYMBOLS[t.suit]],
+		"%s%s: 2/5/10" % [Card.RANK_NAMES[m.jhiplu_rank() - 1], Card.SUIT_SYMBOLS[t.suit]],
+		"%s%s: 5/15/25" % [t.rank_name(), Card.SUIT_SYMBOLS[m.alter_suit()]],
+	]).replace("\\n", "\n")
+	maal_dialog.popup_centered()
 
 
 func _on_declare() -> void:

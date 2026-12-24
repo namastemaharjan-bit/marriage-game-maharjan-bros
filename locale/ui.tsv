@@ -74,3 +74,5 @@ voice.mic_off	माइक: बन्द	Mic: off
 voice.mic_on	माइक: खुला	Mic: on
 voice.permission_denied	माइक अनुमति दिइएन।	Microphone permission denied.
 table.maal_info	पोप्लु %s · झिप्लु %s · अल्टर %s	Poplu %s · Jhiplu %s · Alter %s
+table.maal_seen	माल हेरियो	Maal seen
+table.maal_dialog	तिप्लु: %s\n\nजोकर कार्ड (जुनसुकै ठाउँमा चल्ने): %s\n\nअंक: तिप्लु %s, पोप्लु %s, झिप्लु %s, अल्टर %s	Tiplu: %s\n\nWild cards (play anywhere): %s\n\nPoints: tiplu %s, poplu %s, jhiplu %s, alter %s

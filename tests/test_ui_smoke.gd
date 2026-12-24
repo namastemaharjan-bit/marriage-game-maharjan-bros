@@ -15,6 +15,10 @@ func check(cond: bool, label: String) -> void:
 		printerr("FAIL: " + label)
 
 
+func c(rank: int, suit: int, copy := 0) -> Card:
+	return Card.make(rank, suit, copy)
+
+
 ## Runs on the first frame, when the tree is live and _ready has fired.
 func _process(_delta: float) -> bool:
 	if _ran:
@@ -51,6 +55,21 @@ func _process(_delta: float) -> bool:
 		table._selected_card = card
 		table._on_discard()
 		check(table.game.turn == 1, "discarding hands the turn to a bot")
+
+		# Seeing the maal from the table UI.
+		var p: Player = table.game.players[0]
+		p.hand.clear()
+		for card2: Card in [c(2, 0), c(3, 0), c(4, 0), c(2, 1), c(3, 1), c(4, 1),
+				c(2, 2), c(3, 2), c(4, 2), c(9, 0), c(10, 0), c(11, 0), c(5, 3)]:
+			p.hand.append(card2)
+		table.game.turn = 0
+		table.game.phase = Game.Phase.ACT
+		table.game.drawn = c(5, 3)
+		table._on_see()
+		check(p.seen, "seeing lays down three melds")
+		check(table.game.tiplu != null, "tiplu is revealed after seeing")
+		check(table.maal_info_label.text != "", "maal details are shown")
+		check(table.maal_dialog.dialog_text != "", "maal dialog explains the wild cards")
 
 	print("%d checks, %d failures" % [checks, failures])
 	return true
