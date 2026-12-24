@@ -86,3 +86,9 @@ table.show_dialog_title	कुन समूह देखाउने?	Which meld
 table.no_pure	शुद्ध समूह भेटिएन।	No pure melds found.
 table.see_hint	माल हेर्न सकिन्छ – "देखाउनुहोस्" थिच्नुहोस्।	You can see the maal – press Show.
 table.need_more	माल हेर्न अझै %d शुद्ध समूह चाहिन्छ।	%d more pure melds needed to see the maal.
+lobby.invite_text	मसँग Marriage खेल्न आउनुहोस्! सर्भर: %s कोठा: %s	Come play Marriage with me! Server: %s Room: %s
+lobby.qr_hint	साथीले QR स्क्यान गरेर जोडिन सक्छन्।	Friends can scan the QR to join.
+lobby.copy	कोड कपी	Copy code
+lobby.copied	कपी भयो।	Copied.
+lobby.email	इमेल	Email
+lobby.phone	फोन	Phone

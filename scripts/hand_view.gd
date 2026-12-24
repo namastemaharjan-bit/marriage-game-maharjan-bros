@@ -82,7 +82,7 @@ func _on_card_pressed(view: CardView) -> void:
 
 func _on_drag_started(view: CardView) -> void:
 	_drag_index = views.find(view)
-	view.z_index = 5000
+	view.z_index = 4000
 
 
 func _on_drag_moved(view: CardView, relative: Vector2) -> void:
@@ -277,7 +277,7 @@ func _order_by_position() -> void:
 	var order: Array = []
 	for v in views:
 		if v.selected:
-			v.z_index = 5000
+			v.z_index = 4000
 			continue
 		order.append([v.position.y * 10000.0 + v.position.x, v])
 	order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
@@ -286,4 +286,4 @@ func _order_by_position() -> void:
 		v.z_index = rank
 	for v in views:
 		if v.card != null and _free_z.has(v.card.key()):
-			v.z_index = 1000 + int(_free_z[v.card.key()])
+			v.z_index = 1000 + mini(3000, int(_free_z[v.card.key()]))

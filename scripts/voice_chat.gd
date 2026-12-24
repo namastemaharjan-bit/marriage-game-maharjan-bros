@@ -69,6 +69,13 @@ func set_mic(on: bool) -> bool:
 	return true
 
 
+## Asks for the microphone permission (Android) before the mic is used.
+func ensure_permission() -> bool:
+	if OS.get_name() != "Android":
+		return true
+	return OS.request_permission("android.permission.RECORD_AUDIO")
+
+
 func toggle_mic() -> bool:
 	return set_mic(not mic_on)
 

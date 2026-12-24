@@ -8,6 +8,7 @@ const SCENES := {
 	"table": "res://scenes/table.tscn",
 	"table_seen": "res://scenes/table.tscn",
 	"lobby": "res://scenes/lobby.tscn",
+	"lobby_room": "res://scenes/lobby.tscn",
 	"rules": "res://scenes/rules.tscn",
 }
 
@@ -29,6 +30,11 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	frames += 1
+	if scene_name == "lobby_room" and frames == 6:
+		var lobby := root.get_child(root.get_child_count() - 1)
+		lobby._server_url = "ws://10.0.0.22:9080"
+		lobby._room = {"code": "AB7K", "seats": ["Kaji", "Sita"], "max": 4, "started": false, "host": 0, "you": 0}
+		lobby._show_room()
 	if scene_name == "table_seen" and frames == 6:
 		var table := root.get_child(root.get_child_count() - 1)
 		table.game.tiplu = Card.make(7, Card.Suit.HEARTS, 0)

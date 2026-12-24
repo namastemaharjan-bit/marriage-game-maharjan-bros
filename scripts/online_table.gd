@@ -47,6 +47,8 @@ func _ready() -> void:
 	voice_chat = VoiceChat.new()
 	voice_chat.net = net
 	add_child(voice_chat)
+	if not voice_chat.ensure_permission():
+		message_label.text = tr("voice.permission_denied")
 
 
 func _process(_delta: float) -> void:
@@ -77,6 +79,9 @@ func _build_ui() -> void:
 	room_label = _make_label("", 24)
 	room_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(room_label)
+	voice_button = _make_button(tr("voice.mic_off"))
+	voice_button.pressed.connect(_on_voice)
+	header.add_child(voice_button)
 	var leave := _make_button(tr("online.leave"))
 	leave.pressed.connect(_on_leave)
 	header.add_child(leave)
@@ -157,10 +162,6 @@ func _build_ui() -> void:
 	discard_button = _make_button(tr("table.discard_selected"))
 	discard_button.pressed.connect(_on_discard)
 	buttons_row.add_child(discard_button)
-
-	voice_button = _make_button(tr("voice.mic_off"))
-	voice_button.pressed.connect(_on_voice)
-	buttons_row.add_child(voice_button)
 
 	rematch_button = _make_button(tr("online.rematch"))
 	rematch_button.visible = false

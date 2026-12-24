@@ -15,6 +15,9 @@ var seats_label: Label
 var start_button: Button
 var code_label: Label
 var _room: Dictionary = {}
+var _server_url := ""
+var qr_view: QRView
+var invite_label: Label
 
 
 func _ready() -> void:
@@ -110,6 +113,34 @@ func _build_ui() -> void:
 	seats_label.add_theme_font_size_override("font_size", 24)
 	room_box.add_child(seats_label)
 
+	qr_view = QRView.new()
+	qr_view.custom_minimum_size = Vector2(260, 260)
+	qr_view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	room_box.add_child(qr_view)
+
+	var qr_hint := Label.new()
+	qr_hint.text = tr("lobby.qr_hint")
+	qr_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	qr_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	room_box.add_child(qr_hint)
+
+	invite_label = Label.new()
+	invite_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	invite_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	invite_label.add_theme_font_size_override("font_size", 18)
+	room_box.add_child(invite_label)
+
+	var share_row := HBoxContainer.new()
+	share_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	share_row.add_theme_constant_override("separation", 10)
+	room_box.add_child(share_row)
+	for spec in [["lobby.copy", "_on_copy_invite"], ["lobby.email", "_on_email_invite"], ["lobby.phone", "_on_phone_invite"]]:
+		var share_button := Button.new()
+		share_button.text = tr(spec[0])
+		share_button.custom_minimum_size = Vector2(150, 52)
+		share_button.pressed.connect(Callable(self, spec[1]))
+		share_row.add_child(share_button)
+
 	start_button = Button.new()
 	start_button.text = tr("lobby.start")
 	start_button.custom_minimum_size = Vector2(0, 64)
@@ -150,6 +181,7 @@ func _connect_then(action: Dictionary) -> void:
 	var url := server_edit.text.strip_edges()
 	if not url.begins_with("ws://") and not url.begins_with("wss://"):
 		url = "ws://" + url
+	_server_url = url
 	var err := net.connect_to_url(url)
 	if err != OK:
 		status_label.text = tr("lobby.invalid_server")
@@ -201,3 +233,24 @@ func _show_room() -> void:
 	start_button.visible = int(_room["you"]) == int(_room["host"])
 	start_button.disabled = seats.size() < RoomManager.MIN_PLAYERS
 	status_label.text = tr("lobby.share")
+	var invite_text := _invite_text()
+	invite_label.text = invite_text
+	qr_view.set_text(invite_text)
+
+
+func _invite_text() -> String:
+	return tr("lobby.invite_text") % [_server_url, str(_room.get("code", ""))]
+
+
+func _on_copy_invite() -> void:
+	DisplayServer.clipboard_set(_invite_text())
+	status_label.text = tr("lobby.copied")
+
+
+func _on_email_invite() -> void:
+	OS.shell_open("mailto:?subject=%s&body=%s" % [
+		"Marriage".uri_encode(), _invite_text().uri_encode()])
+
+
+func _on_phone_invite() -> void:
+	OS.shell_open("sms:?body=" + _invite_text().uri_encode())
