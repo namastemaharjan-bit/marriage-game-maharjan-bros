@@ -71,17 +71,26 @@ def make_back():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([0, 0, W - 1, H - 1], RADIUS, fill=(16, 62, 34, 255), outline=(8, 40, 20, 255), width=3)
-    d.rounded_rectangle([10, 10, W - 11, H - 11], RADIUS - 8, outline=(212, 178, 82, 255), width=3)
-    # diamond lattice
-    step = 26
-    for y in range(14, H - 14, step):
-        for x in range(14, W - 14, step):
+    # double frame
+    d.rounded_rectangle([8, 8, W - 9, H - 9], RADIUS - 6, outline=(212, 178, 82, 255), width=2)
+    d.rounded_rectangle([14, 14, W - 15, H - 15], RADIUS - 10, outline=(150, 120, 60, 255), width=1)
+    # diamond lattice inside the frame
+    step = 24
+    for y in range(20, H - 20, step):
+        for x in range(20, W - 20, step):
             if (x + y) % (2 * step) == 0:
-                d.polygon([(x, y - 5), (x + 5, y), (x, y + 5), (x - 5, y)], fill=(190, 160, 80, 255))
-    d.ellipse([W / 2 - 34, H / 2 - 34, W / 2 + 34, H / 2 + 34], fill=(16, 62, 34, 255), outline=(212, 178, 82, 255), width=3)
-    f = font(40, bold=True)
-    w = d.textlength("M", font=f)
-    d.text(((W - w) / 2, H / 2 - 26), "M", font=f, fill=(212, 178, 82, 255))
+                d.polygon([(x, y - 4), (x + 4, y), (x, y + 4), (x - 4, y)], fill=(190, 160, 80, 200))
+    # central rosette medallion (no letters)
+    cx, cy = W / 2, H / 2
+    d.ellipse([cx - 40, cy - 40, cx + 40, cy + 40], fill=(16, 62, 34, 255), outline=(212, 178, 82, 255), width=3)
+    d.ellipse([cx - 30, cy - 30, cx + 30, cy + 30], outline=(150, 120, 60, 255), width=1)
+    for r, colour in ((24, (212, 178, 82, 255)), (14, (190, 160, 80, 255)), (5, (212, 178, 82, 255))):
+        d.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], outline=colour, width=2)
+    d.polygon([(cx, cy - 8), (cx + 8, cy), (cx, cy + 8), (cx - 8, cy)], fill=(212, 178, 82, 255))
+    # corner flourishes
+    for ox, oy in ((20, 20), (W - 20, 20), (20, H - 20), (W - 20, H - 20)):
+        for r in (10, 5):
+            d.ellipse([ox - r, oy - r, ox + r, oy + r], outline=(190, 160, 80, 255), width=1)
     return img
 
 
