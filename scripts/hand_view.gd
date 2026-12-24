@@ -9,9 +9,8 @@ signal card_clicked(view: CardView)
 signal card_confirmed(view: CardView)
 ## A card was dropped outside the hand; [param at] is its global centre.
 signal card_dropped_outside(view: CardView, at: Vector2)
-## A card was dropped between the others and should slot into the hand.
+## A card was dropped between the others: the hand should take that order.
 signal card_reordered(from_index: int, to_index: int)
-
 const MAX_STEP := 64.0
 const MIN_STEP := 38.0
 const SELECT_LIFT := 40.0

@@ -57,6 +57,7 @@ func _build_ui() -> void:
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "top", "right", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 12)
 	margin.add_theme_constant_override("margin_bottom", 20)
@@ -69,6 +70,7 @@ func _build_ui() -> void:
 	add_child(opponents_layer)
 
 	var root_box := VBoxContainer.new()
+	root_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root_box.add_theme_constant_override("separation", 10)
 	margin.add_child(root_box)
 

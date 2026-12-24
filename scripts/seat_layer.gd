@@ -21,7 +21,7 @@ func set_panels(panels: Array) -> void:
 	for i in panels.size():
 		var panel: Control = panels[i]
 		add_child(panel)
-		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ignore_input(panel)
 		var spot: Vector2 = spots[i]
 		panel.anchor_left = spot.x
 		panel.anchor_right = spot.x
@@ -29,3 +29,11 @@ func set_panels(panels: Array) -> void:
 		panel.anchor_bottom = spot.y
 		panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		panel.grow_vertical = Control.GROW_DIRECTION_END
+
+
+## Seats are display-only: they must never swallow taps meant for the table.
+func _ignore_input(node: Node) -> void:
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children():
+		_ignore_input(child)
