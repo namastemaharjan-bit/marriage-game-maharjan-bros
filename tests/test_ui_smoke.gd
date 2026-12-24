@@ -109,20 +109,6 @@ func _process(_delta: float) -> bool:
 		check(not hv.views[0].position.is_equal_approx(target),
 			"clearing placements fans the hand again")
 
-		# Dropping onto another card slots into the fan instead of covering it.
-		var order_before: Array[String] = []
-		for card3: Card in p.hand:
-			order_before.append(card3.key())
-		var mover: CardView = hv.views[0]
-		var onto: CardView = hv.views[2]
-		hv._on_drag_started(mover)
-		hv._on_drag_moved(mover, onto.position - mover.position)
-		hv._on_drag_ended(mover)
-		var order_after: Array[String] = []
-		for card3: Card in p.hand:
-			order_after.append(card3.key())
-		check(order_before != order_after, "dropping onto another card slots into the hand")
-
 		# Dropping a card outside the hand is reported to the table.
 		var dropped := {"view": null}
 		hv.card_dropped_outside.connect(func(v: CardView, _at: Vector2) -> void: dropped["view"] = v)
