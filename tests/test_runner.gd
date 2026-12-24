@@ -437,3 +437,10 @@ func test_voice() -> void:
 	check(peak > 0.2 and peak <= 0.55, "signal level survives the roundtrip (peak %.2f)" % peak)
 	check(Voice.downsample(PackedVector2Array(), rate).is_empty(), "empty input gives empty output")
 	check(is_equal_approx(Voice.packet_seconds(pcm), 0.1), "packet duration is computed")
+
+	var loud := PackedByteArray()
+	loud.resize(16)
+	loud.encode_s16(0, 2000)
+	loud.encode_s16(8, -300)
+	check(VoiceChat._peak(loud) == 2000, "the voice noise gate reads the peak")
+	check(VoiceChat._peak(PackedByteArray()) == 0, "an empty packet has no peak")

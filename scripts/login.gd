@@ -41,54 +41,54 @@ func _ready() -> void:
 	add_child(center)
 
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
-	v.custom_minimum_size = Vector2(480, 0)
+	v.add_theme_constant_override("separation", 16)
+	v.custom_minimum_size = Vector2(560, 0)
 	center.add_child(v)
 
 	var game_title := Label.new()
 	game_title.text = "Marriage"
-	game_title.add_theme_font_size_override("font_size", 80)
+	game_title.add_theme_font_size_override("font_size", 100)
 	game_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(game_title)
 
 	title_label = Label.new()
-	title_label.add_theme_font_size_override("font_size", 40)
+	title_label.add_theme_font_size_override("font_size", 52)
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title_label)
 
 	username_edit = LineEdit.new()
-	username_edit.custom_minimum_size = Vector2(0, 64)
+	username_edit.custom_minimum_size = Vector2(0, 76)
 	v.add_child(username_edit)
 
 	password_edit = LineEdit.new()
 	password_edit.secret = true
-	password_edit.custom_minimum_size = Vector2(0, 64)
+	password_edit.custom_minimum_size = Vector2(0, 76)
 	v.add_child(password_edit)
 
 	email_edit = LineEdit.new()
-	email_edit.custom_minimum_size = Vector2(0, 64)
+	email_edit.custom_minimum_size = Vector2(0, 76)
 	v.add_child(email_edit)
 
 	confirm_edit = LineEdit.new()
 	confirm_edit.secret = true
-	confirm_edit.custom_minimum_size = Vector2(0, 64)
+	confirm_edit.custom_minimum_size = Vector2(0, 76)
 	v.add_child(confirm_edit)
 
 	activation_edit = LineEdit.new()
-	activation_edit.custom_minimum_size = Vector2(0, 64)
+	activation_edit.custom_minimum_size = Vector2(0, 76)
 	v.add_child(activation_edit)
 
 	remember_check = CheckButton.new()
 	v.add_child(remember_check)
 
 	primary_button = Button.new()
-	primary_button.custom_minimum_size = Vector2(0, 72)
-	primary_button.add_theme_font_size_override("font_size", 30)
+	primary_button.custom_minimum_size = Vector2(0, 88)
+	primary_button.add_theme_font_size_override("font_size", 36)
 	primary_button.pressed.connect(_on_primary)
 	v.add_child(primary_button)
 
 	switch_button = Button.new()
-	switch_button.custom_minimum_size = Vector2(0, 60)
+	switch_button.custom_minimum_size = Vector2(0, 68)
 	switch_button.pressed.connect(_on_switch)
 	v.add_child(switch_button)
 
@@ -100,12 +100,14 @@ func _ready() -> void:
 
 	var language := Button.new()
 	language.text = tr("menu.language")
-	language.custom_minimum_size = Vector2(0, 52)
+	language.custom_minimum_size = Vector2(0, 60)
 	language.pressed.connect(func() -> void:
 		Locale.toggle()
 		get_tree().reload_current_scene())
 	v.add_child(language)
 
+	for field: LineEdit in [username_edit, password_edit, email_edit, confirm_edit, activation_edit]:
+		field.add_theme_font_size_override("font_size", 32)
 	password_edit.text_submitted.connect(func(_t: String) -> void: _on_primary())
 	confirm_edit.text_submitted.connect(func(_t: String) -> void: _on_primary())
 	_apply_mode()

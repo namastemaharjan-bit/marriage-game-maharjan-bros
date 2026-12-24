@@ -10,6 +10,8 @@ signal mic_changed(on: bool)
 const CAPTURE_BUS := "VoiceCapture"
 ## 50 ms of 16 kHz mono 16-bit audio per packet.
 const PACKET_BYTES := Voice.SAMPLE_RATE / 20 * 2
+## Packets quieter than this (16-bit peak) are treated as background noise.
+const NOISE_GATE := 400
 
 var net: NetClient
 var mic_on := false
@@ -35,6 +37,15 @@ func _setup_capture() -> void:
 		AudioServer.set_bus_name(bus, CAPTURE_BUS)
 	if AudioServer.get_bus_effect(bus, 0) == null:
 		AudioServer.add_bus_effect(bus, AudioEffectCapture.new())
+	# Cut low rumble and handling noise before it is sent.
+	var has_high_pass := false
+	for i in AudioServer.get_bus_effect_count(bus):
+		if AudioServer.get_bus_effect(bus, i) is AudioEffectFilter:
+			has_high_pass = true
+	if not has_high_pass:
+		var high_pass := AudioEffectHighPassFilter.new()
+		high_pass.cutoff_hz = 180.0
+		AudioServer.add_bus_effect(bus, high_pass)
 	_capture = AudioServer.get_bus_effect(bus, 0) as AudioEffectCapture
 	_mic_player = AudioStreamPlayer.new()
 	_mic_player.stream = AudioStreamMicrophone.new()
@@ -89,13 +100,26 @@ func _process(_delta: float) -> void:
 	while _pending.size() >= PACKET_BYTES:
 		var packet := _pending.slice(0, PACKET_BYTES)
 		_pending = _pending.slice(PACKET_BYTES)
+		# Noise gate: skip packets that are only background noise.
+		if _peak(packet) < NOISE_GATE:
+			continue
 		net.send({"t": "voice", "data": Marshalls.raw_to_base64(packet)})
 
 
+## Highest absolute sample value in 16-bit PCM.
+static func _peak(pcm: PackedByteArray) -> int:
+	var peak := 0
+	var n := pcm.size() / 2
+	for i in range(0, n, 4):  # every 4th sample is enough
+		peak = maxi(peak, absi(pcm.decode_s16(i * 2)))
+	return peak
+
+
 ## Plays a received PCM packet. Late packets are dropped rather than queued,
-## so the voice never lags behind the game.
+## so the voice never lags behind the game. Playback pauses while your own
+## mic is on, which stops the speaker feeding back into the microphone.
 func play_pcm(pcm: PackedByteArray) -> void:
-	if not speaker_on or _playback == null or pcm.is_empty():
+	if not speaker_on or mic_on or _playback == null or pcm.is_empty():
 		return
 	var frames := Voice.pcm_to_frames(pcm)
 	if frames.size() > _playback.get_frames_available():
