@@ -34,7 +34,7 @@ driver/enable_input=true
 
 window/size/viewport_width=720
 window/size/viewport_height=1280
-window/handheld/orientation=1
+window/handheld/orientation=4
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
