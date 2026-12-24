@@ -21,6 +21,9 @@ var discard_button: Button
 var results_dialog: AcceptDialog
 var maal_dialog: AcceptDialog
 var show_dialog: ConfirmationDialog
+var show_chooser: ConfirmationDialog
+var show_chooser_box: VBoxContainer
+var show_pending: Array = []
 
 var _selected_card: Card = null
 var _bots_running := false
@@ -116,8 +119,8 @@ func _build_ui() -> void:
 	buttons_row.add_theme_constant_override("separation", 12)
 	root_box.add_child(buttons_row)
 
-	see_button = _make_button(tr("table.see"))
-	see_button.pressed.connect(_on_see)
+	see_button = _make_button(tr("table.show"))
+	see_button.pressed.connect(_on_show)
 	buttons_row.add_child(see_button)
 
 	declare_button = _make_button(tr("table.declare"))
@@ -144,6 +147,14 @@ func _build_ui() -> void:
 	show_dialog.confirmed.connect(_on_show_confirmed)
 	show_dialog.canceled.connect(_on_show_kept)
 	add_child(show_dialog)
+
+	show_chooser = ConfirmationDialog.new()
+	show_chooser.title = tr("table.show_dialog_title")
+	show_chooser.confirmed.connect(_on_show_chooser_confirmed)
+	show_chooser_box = VBoxContainer.new()
+	show_chooser_box.add_theme_constant_override("separation", 6)
+	show_chooser.add_child(show_chooser_box)
+	add_child(show_chooser)
 
 
 func _make_label(text: String, font_size: int) -> Label:
@@ -304,9 +315,53 @@ func _opponent_panel(p: Player, is_turn: bool) -> Control:
 func _update_buttons() -> void:
 	var human := game.players[0]
 	var my_turn := not game.is_over() and game.current() == human
-	see_button.disabled = not (my_turn and game.can_see(human))
+	var can_show := my_turn and game.phase == Game.Phase.ACT \
+		and not MeldFinder.find_pure_melds(human.hand, 1).is_empty()
+	see_button.disabled = not can_show
 	declare_button.disabled = not (my_turn and game.can_declare(human))
 	discard_button.disabled = not (my_turn and game.phase == Game.Phase.ACT and _selected_card != null)
+
+
+## Lets the player pick which pure melds to lay on the table.
+func _on_show() -> void:
+	var human := game.players[0]
+	if game.is_over() or game.current() != human or game.phase != Game.Phase.ACT:
+		return
+	var found := MeldFinder.find_pure_melds(human.hand, Game.PURE_MELDS_TO_SEE)
+	if found.is_empty():
+		message_label.text = tr("table.no_pure")
+		return
+	show_pending = found
+	for child in show_chooser_box.get_children():
+		show_chooser_box.remove_child(child)
+		child.queue_free()
+	for i in found.size():
+		var names: Array[String] = []
+		for card: Card in found[i]:
+			names.append("%s%s" % [card.rank_name(), Card.SUIT_SYMBOLS[card.suit]])
+		var cb := CheckBox.new()
+		cb.text = " ".join(names)
+		cb.button_pressed = true
+		cb.set_meta("meld_index", i)
+		show_chooser_box.add_child(cb)
+	show_chooser.popup_centered()
+
+
+func _on_show_chooser_confirmed() -> void:
+	var selected: Array = []
+	for child in show_chooser_box.get_children():
+		if child is CheckBox and child.button_pressed:
+			selected.append(show_pending[int(child.get_meta("meld_index"))])
+	if selected.is_empty():
+		return
+	if game.show_pure_melds(selected):
+		Audio.play("deal")
+		var human := game.players[0]
+		if not human.seen and game.pure_melds_needed(human) == 0:
+			if game.see_maal([]):
+				Audio.play("see")
+				_show_maal_dialog()
+		_refresh()
 
 
 func _on_card_clicked(view: CardView) -> void:

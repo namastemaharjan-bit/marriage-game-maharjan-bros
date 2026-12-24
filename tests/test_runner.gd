@@ -28,6 +28,7 @@ func _initialize() -> void:
 	test_bot_game()
 	test_card_names()
 	test_start_shows()
+	test_show_melds()
 	test_voice()
 	print("%d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
@@ -282,6 +283,32 @@ func test_card_names() -> void:
 	check(c(12, 1).nepali_name() == "रानी", "queen is रानी")
 	check(c(13, 3).nepali_name() == "राजा", "king is राजा")
 	check(Card.joker(0).nepali_name() == "जोकर", "joker is जोकर")
+
+
+func test_show_melds() -> void:
+	# The search must find every pure meld, not just the first ones.
+	var shared: Array[Card] = [c(2, 1, 0), c(3, 1, 0), c(4, 1, 0), c(3, 1, 1), c(4, 1, 1),
+		c(5, 1, 0), c(4, 1, 2), c(5, 1, 1), c(6, 1, 0)]
+	var found := MeldFinder.find_pure_melds(shared, 3)
+	check(found.size() == 3, "the search finds three overlapping sequences")
+
+	# Showing pure melds lays them down without seeing.
+	var game := Game.new(2, 21)
+	var p := game.players[0]
+	p.hand.clear()
+	p.melds.clear()
+	for card: Card in [c(9, 0), c(10, 0), c(11, 0), c(3, 3), c(4, 3), c(5, 3), c(12, 2)]:
+		p.hand.append(card)
+	game.phase = Game.Phase.ACT
+	game.drawn = c(12, 2)
+	check(not p.seen, "player has not seen yet")
+	check(game.show_pure_melds([[c(9, 0), c(10, 0), c(11, 0)]]), "showing a pure meld succeeds")
+	check(p.melds.size() == 1 and p.hand.size() == 4, "the shown meld leaves the hand")
+	check(not p.seen, "showing one meld does not reveal the maal")
+	check(not game.show_pure_melds([[c(9, 0), c(10, 0), c(11, 0)]]), "cards cannot be shown twice")
+	check(game.show_pure_melds([[c(3, 3), c(4, 3), c(5, 3)]]), "showing the second pure meld succeeds")
+	check(game.pure_melds_needed(p) == 1, "one more pure meld is needed to see")
+	check(not game.show_pure_melds([[c(9, 0), c(10, 1), c(11, 2)]]), "mixed suits are not a pure meld")
 
 
 func test_start_shows() -> void:

@@ -218,6 +218,34 @@ func keep_shows(player_index: int) -> void:
 	players[player_index].pending_shows.clear()
 
 
+## Lays pure melds from the hand on the table (before or after seeing).
+func show_pure_melds(melds: Array) -> bool:
+	if phase != Phase.ACT:
+		return false
+	var p := current()
+	var to_remove: Array[Card] = []
+	for m: Array in melds:
+		if m.size() != 3 or not Meld.is_pure(m):
+			return false
+		for card: Card in m:
+			if _index_of(p.hand, card) == -1:
+				return false
+			for already: Card in to_remove:
+				if already.same_card(card):
+					return false
+			to_remove.append(card)
+	for card: Card in to_remove:
+		var idx := _index_of(p.hand, card)
+		if idx == -1:
+			return false
+		p.hand.remove_at(idx)
+	for m: Array in melds:
+		var meld: Array[Card] = []
+		meld.assign(m)
+		p.melds.append(meld)
+	return true
+
+
 ## How many more pure melds a player needs to see the maal.
 func pure_melds_needed(p: Player) -> int:
 	return maxi(0, PURE_MELDS_TO_SEE - _pure_laid(p))

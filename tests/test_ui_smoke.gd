@@ -71,18 +71,29 @@ func _process(_delta: float) -> bool:
 		check(table.maal_info_label.text != "", "maal details are shown")
 		check(table.maal_dialog.dialog_text != "", "maal dialog explains the wild cards")
 
+		# The show dialog lets the player pick which melds to lay.
+		table._on_show()
+		check(table.show_chooser_box.get_child_count() > 0, "the show dialog lists pure melds")
+		var melds_before_show: int = p.melds.size()
+		table._on_show_chooser_confirmed()
+		check(p.melds.size() > melds_before_show, "showing from the dialog lays melds")
+
 		# Start groups can be shown for points.
 		p.pending_shows = [[c(6, 1, 0), c(6, 1, 1), c(6, 1, 2)]]
 		for card4: Card in p.pending_shows[0]:
 			p.hand.append(card4)
-		var melds_before: int = p.melds.size()
+		var melds_before_start: int = p.melds.size()
 		table._offer_start_shows()
 		check(table.show_dialog.dialog_text != "", "the start-group dialog explains the option")
 		table._on_show_confirmed()
-		check(p.melds.size() == melds_before + 1, "showing a start group lays it down")
+		check(p.melds.size() == melds_before_start + 1, "showing a start group lays it down")
 		check(p.bonus_points >= Game.START_SHOW_POINTS, "showing a start group scores")
 
 		# Dragging a card inside the hand places it freely.
+		p.hand.clear()
+		for card5: Card in [c(2, 0), c(5, 1), c(9, 2), c(13, 3)]:
+			p.hand.append(card5)
+		table._refresh()
 		var hv: HandView = table.hand_view
 		hv.size = Vector2(1048, 330)
 		hv.position = Vector2(16, 1500)
@@ -99,14 +110,14 @@ func _process(_delta: float) -> bool:
 			"a dropped card stays where it was placed")
 
 		# Dropping onto an occupied spot settles nearby without covering.
-		var second: CardView = hv.views[1]
+		var second: CardView = hv.views[mini(1, hv.views.size() - 1)]
 		hv._on_drag_started(second)
 		hv._on_drag_moved(second, target - second.position)
 		hv._on_drag_ended(second)
 		hv.layout_cards()
 		var covers := false
 		for i in hv.views.size():
-			if i == 1:
+			if hv.views[i] == second:
 				continue
 			if Rect2(second.position, CardView.CARD_SIZE).intersects(
 					Rect2(hv.views[i].position, CardView.CARD_SIZE)):

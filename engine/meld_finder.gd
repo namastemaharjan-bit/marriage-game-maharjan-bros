@@ -13,29 +13,37 @@ static func _cards_key(cards: Array) -> String:
 	return ",".join(keys)
 
 
-## Finds up to [param max_count] disjoint pure melds in [param cards].
+## Finds up to [param max_count] disjoint pure melds in [param cards],
+## searching for the best combination (not just the first one found).
 static func find_pure_melds(cards: Array, max_count: int) -> Array:
-	var found: Array = []
-	var remaining: Array = cards.duplicate()
-	var changed := true
-	while found.size() < max_count and changed:
-		changed = false
-		for i in remaining.size():
-			for j in range(i + 1, remaining.size()):
-				for k in range(j + 1, remaining.size()):
-					var m := [remaining[i], remaining[j], remaining[k]]
-					if Meld.is_pure(m):
-						found.append(m)
-						remaining.remove_at(k)
-						remaining.remove_at(j)
-						remaining.remove_at(i)
-						changed = true
-						break
-				if changed:
-					break
-			if changed:
-				break
-	return found
+	var best: Array = []
+	_search_pure(cards, [], best, max_count, [20000])
+	return best
+
+
+static func _search_pure(cards: Array, chosen: Array, best: Array, max_count: int, budget: Array) -> void:
+	if chosen.size() > best.size():
+		best.clear()
+		best.append_array(chosen)
+	if best.size() >= max_count or cards.size() < 3 or budget[0] <= 0:
+		return
+	budget[0] -= 1
+	var first: Card = cards[0]
+	var rest: Array = cards.slice(1)
+	for i in rest.size():
+		for j in range(i + 1, rest.size()):
+			if Meld.is_pure([first, rest[i], rest[j]]):
+				var remaining: Array = []
+				for k in rest.size():
+					if k != i and k != j:
+						remaining.append(rest[k])
+				chosen.append([first, rest[i], rest[j]])
+				_search_pure(remaining, chosen, best, max_count, budget)
+				chosen.pop_back()
+				if best.size() >= max_count:
+					return
+	# The first card may also stay out of every meld.
+	_search_pure(rest, chosen, best, max_count, budget)
 
 
 ## True when every card in [param cards] can be grouped into melds.
