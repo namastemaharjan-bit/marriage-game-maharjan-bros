@@ -149,3 +149,4 @@ table.practice	अभ्यास	Practice
 table.your_coins	तपाईंको सिक्का: %d	Your coins: %d
 table.player_points	अंक %d	Points %d
 table.player_coins	सिक्का %d	Coins %d
+table.coins_lost	−%d सिक्का (जम्मा %d)	−%d coins (total %d)

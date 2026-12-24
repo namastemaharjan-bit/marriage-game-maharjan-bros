@@ -18,6 +18,7 @@ const START_SHOW_POINTS := 5
 ## on top of a base reward for winning.
 const COINS_PER_MAAL := 2
 const WIN_BASE_COINS := 10
+const LOSS_BASE_COINS := 10
 ## The start-of-hand "show a same-rank triple" option. Turned off for now.
 const START_SHOWS_ENABLED := false
 
@@ -433,3 +434,10 @@ static func win_coins(maal_total: int, coins_per_maal := COINS_PER_MAAL) -> int:
 	if coins_per_maal <= 0:
 		return 0
 	return WIN_BASE_COINS + maxi(0, maal_total) * coins_per_maal
+
+
+## Coins paid for losing a hand: the same rule, from your own maal.
+static func loss_coins(maal_total: int, coins_per_maal := COINS_PER_MAAL) -> int:
+	if coins_per_maal <= 0:
+		return 0
+	return LOSS_BASE_COINS + maxi(0, maal_total) * coins_per_maal

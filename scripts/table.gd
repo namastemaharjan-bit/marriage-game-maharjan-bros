@@ -643,6 +643,12 @@ func _show_results() -> void:
 		var balance := Accounts.add_coins(Session.username, reward)
 		text += tr("table.coins_won") % [reward, balance] + "\n"
 		text += tr("table.coins_breakdown") % [Game.WIN_BASE_COINS, maal_total, Session.coins_per_maal] + "\n\n"
+	elif Session.username != "" and Session.coins_per_maal > 0:
+		var my_maal := int(game.maal_breakdown(game.players[0])["total"]) + game.players[0].bonus_points
+		var loss := Game.loss_coins(my_maal, Session.coins_per_maal)
+		var balance := Accounts.add_coins(Session.username, -loss)
+		text += tr("table.coins_lost") % [loss, balance] + "\n"
+		text += tr("table.coins_breakdown") % [Game.LOSS_BASE_COINS, my_maal, Session.coins_per_maal] + "\n\n"
 	text += _calculation_text()
 	results_dialog.dialog_text = text
 	results_dialog.ok_button_text = tr("table.new_hand")
