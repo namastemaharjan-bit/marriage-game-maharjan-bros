@@ -47,11 +47,11 @@ func create_room(host_name: String, max_players := 4) -> Dictionary:
 	return room
 
 
-func join_room(code: String, player_name: String) -> Dictionary:
+func join_room(code: String, player_name: String, allow_running := false) -> Dictionary:
 	if not rooms.has(code):
 		return {"error": "No room with that code."}
 	var room: Dictionary = rooms[code]
-	if room["game"] != null and not (room["game"] as Game).is_over():
+	if room["game"] != null and not (room["game"] as Game).is_over() and not allow_running:
 		return {"error": "That game has already started."}
 	if room["seats"].size() >= room["max"]:
 		return {"error": "That table is full."}
@@ -75,18 +75,21 @@ func find_token(token: String) -> Dictionary:
 ## Quick play: join a waiting public room (or one whose game just ended), or
 ## open a new one. Public rooms start on their own.
 func quick_join(player_name: String, now: float) -> Dictionary:
-	for code: String in rooms:
-		var room: Dictionary = rooms[code]
-		if not room["public"] or room["seats"].size() >= room["max"]:
-			continue
-		var joinable: bool = room["game"] == null or (room["game"] as Game).is_over()
-		if not joinable:
-			continue
-		var joined := join_room(code, player_name)
-		if not joined.has("error"):
-			if joined["game"] == null and float(joined["auto_start"]) < 0.0:
-				joined["auto_start"] = now + 5.0
-			return joined
+	# Prefer a room that is waiting or just finished, then any public room
+	# (a player may wait at a running table for the next game).
+	for pass_index in 2:
+		for code: String in rooms:
+			var room: Dictionary = rooms[code]
+			if not room["public"] or room["seats"].size() >= room["max"]:
+				continue
+			var running: bool = room["game"] != null and not (room["game"] as Game).is_over()
+			if pass_index == 0 and running:
+				continue
+			var joined := join_room(code, player_name, true)
+			if not joined.has("error"):
+				if joined["game"] == null and float(joined["auto_start"]) < 0.0:
+					joined["auto_start"] = now + 5.0
+				return joined
 	var room := create_room(player_name, 4)
 	room["public"] = true
 	room["auto_start"] = now + 5.0

@@ -164,6 +164,10 @@ func _build_ui() -> void:
 	discard_button.pressed.connect(_on_discard)
 	buttons_row.add_child(discard_button)
 
+	var sort_button := _make_button(tr("table.sort"))
+	sort_button.pressed.connect(_on_sort)
+	buttons_row.add_child(sort_button)
+
 	rematch_button = _make_button("+ " + tr("online.rematch"))
 	rematch_button.visible = false
 	rematch_button.pressed.connect(func() -> void: net.send({"t": "rematch"}))
@@ -363,6 +367,27 @@ func _on_card_reordered(from_index: int, to_index: int) -> void:
 	for d: Dictionary in hand:
 		cards.append(Card.from_dict(d))
 	hand_view.set_cards(cards)
+
+
+## Sorts the hand locally by suit and rank.
+func _on_sort() -> void:
+	var cards: Array = []
+	for d: Dictionary in view.get("hand", []):
+		cards.append(Card.from_dict(d))
+	cards.sort_custom(func(a: Card, b: Card) -> bool:
+		if a.suit != b.suit:
+			return a.suit < b.suit
+		if a.rank != b.rank:
+			return a.rank < b.rank
+		return a.copy < b.copy)
+	var sorted_dicts: Array = []
+	var display: Array = []
+	for c: Card in cards:
+		sorted_dicts.append(c.to_dict())
+		display.append(c)
+	view["hand"] = sorted_dicts
+	hand_view.set_cards(display, _selected_card)
+	Audio.play("tap")
 
 
 ## Dragging a card onto the discard pile throws it; anywhere else on the

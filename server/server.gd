@@ -318,6 +318,9 @@ func _handle(id: int, text: String) -> void:
 				_error(id, "You are not at a table.")
 				return
 			var room: Dictionary = rooms.rooms[code]
+			if room["game"] != null and not (room["game"] as Game).is_over():
+				_error(id, "The game is still running.")
+				return
 			var is_host: bool = int(clients[id]["seat"]) == int(room["host"])
 			if not is_host and not room["public"]:
 				_error(id, "Only the host can start a rematch.")
@@ -374,9 +377,12 @@ func _broadcast_room(code: String) -> void:
 func _broadcast_state(code: String) -> void:
 	if not rooms.rooms.has(code) or rooms.rooms[code]["game"] == null:
 		return
+	var game: Game = rooms.rooms[code]["game"]
 	for id: int in clients.keys():
 		var c: Dictionary = clients[id]
-		if c["room"] == code:
+		# Players waiting for the next game (seats beyond this game) only
+		# get room updates.
+		if c["room"] == code and int(c["seat"]) >= 0 and int(c["seat"]) < game.players.size():
 			_send(id, {"t": "state", "view": rooms.state_view(code, c["seat"])})
 
 

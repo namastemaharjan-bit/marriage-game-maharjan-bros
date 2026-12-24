@@ -30,7 +30,7 @@ static func _clean(username: String) -> String:
 
 
 ## Creates an account. Returns "" on success or an error key.
-static func sign_up(username: String, password: String, confirm := "") -> String:
+static func sign_up(username: String, password: String, confirm := "", email := "") -> String:
 	username = _clean(username)
 	if username.length() < 3 or username.length() > 16:
 		return "auth.err_username"
@@ -38,27 +38,63 @@ static func sign_up(username: String, password: String, confirm := "") -> String
 		return "auth.err_password_short"
 	if confirm != "" and confirm != password:
 		return "auth.err_confirm"
+	email = email.strip_edges().to_lower()
+	if email != "" and not _valid_email(email):
+		return "auth.err_email"
 	var cfg := _load()
 	if cfg.has_section_key("users", username):
 		return "auth.err_exists"
+	if email != "" and _find_by_email(cfg, email) != "":
+		return "auth.err_exists"
 	var salt := Crypto.new().generate_random_bytes(8).hex_encode()
-	cfg.set_value("users", username, {"salt": salt, "hash": _hash(password, salt)})
+	cfg.set_value("users", username, {"salt": salt, "hash": _hash(password, salt), "email": email})
 	var err := cfg.save(file_path)
 	if err != OK:
 		return "auth.err_save"
 	return ""
 
 
-## Checks the credentials. Returns "" on success or an error key.
-static func login(username: String, password: String) -> String:
-	username = _clean(username)
+static func _valid_email(email: String) -> bool:
+	var at := email.find("@")
+	return at > 0 and email.find(".", at) > at + 1 and not email.ends_with(".")
+
+
+static func _find_by_email(cfg: ConfigFile, email: String) -> String:
+	if not cfg.has_section("users"):
+		return ""
+	for username: String in cfg.get_section_keys("users"):
+		var record: Dictionary = cfg.get_value("users", username)
+		if str(record.get("email", "")) == email:
+			return username
+	return ""
+
+
+## Checks the credentials (username or email). Returns "" on success or an
+## error key.
+static func login(identifier: String, password: String) -> String:
+	identifier = identifier.strip_edges().to_lower()
 	var cfg := _load()
+	var username := identifier
+	if identifier.contains("@"):
+		username = _find_by_email(cfg, identifier)
+		if username == "":
+			return "auth.err_no_user"
 	if not cfg.has_section_key("users", username):
 		return "auth.err_no_user"
 	var record: Dictionary = cfg.get_value("users", username)
 	if str(record.get("hash", "")) != _hash(password, str(record.get("salt", ""))):
 		return "auth.err_password"
 	return ""
+
+
+## The account shown for the current session, if any.
+static func display_name(username: String) -> String:
+	var cfg := _load()
+	if cfg.has_section_key("users", username):
+		var record: Dictionary = cfg.get_value("users", username)
+		if str(record.get("email", "")) != "":
+			return str(record["email"])
+	return username
 
 
 static func remember(username: String) -> void:

@@ -306,7 +306,7 @@ func _show_room() -> void:
 	seats_label.text = "\n".join(lines)
 	start_button.visible = int(_room["you"]) == int(_room["host"])
 	start_button.disabled = seats.size() < RoomManager.MIN_PLAYERS
-	status_label.text = tr("lobby.share")
+	status_label.text = tr("lobby.game_running") if bool(_room.get("started", false)) else tr("lobby.share")
 	var invite_text := _invite_text()
 	invite_label.text = invite_text
 	qr_view.set_text(invite_text)

@@ -121,3 +121,7 @@ auth.err_exists	यो नाम पहिले नै छ।	That username is 
 auth.err_no_user	यो प्रयोगकर्ता भेटिएन।	No such user.
 auth.err_password	पासवर्ड मिलेन।	Wrong password.
 auth.err_save	खाता सुरक्षित हुन सकेन।	Could not save the account.
+auth.email	इमेल	Email
+auth.identifier	प्रयोगकर्ता नाम वा इमेल	Username or email
+auth.err_email	इमेल ठीक छैन।	Invalid email.
+lobby.game_running	खेल चल्दै छ – सकिने पर्खनुहोस्।	A game is running – wait for it to finish.

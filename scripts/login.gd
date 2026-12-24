@@ -10,6 +10,7 @@ var title_label: Label
 var username_edit: LineEdit
 var password_edit: LineEdit
 var confirm_edit: LineEdit
+var email_edit: LineEdit
 var remember_check: CheckButton
 var primary_button: Button
 var switch_button: Button
@@ -60,6 +61,10 @@ func _ready() -> void:
 	password_edit.custom_minimum_size = Vector2(0, 64)
 	v.add_child(password_edit)
 
+	email_edit = LineEdit.new()
+	email_edit.custom_minimum_size = Vector2(0, 64)
+	v.add_child(email_edit)
+
 	confirm_edit = LineEdit.new()
 	confirm_edit.secret = true
 	confirm_edit.custom_minimum_size = Vector2(0, 64)
@@ -100,8 +105,10 @@ func _ready() -> void:
 
 func _apply_mode() -> void:
 	title_label.text = tr("auth.signup_title") if signup_mode else tr("auth.login_title")
-	username_edit.placeholder_text = tr("auth.username")
+	username_edit.placeholder_text = tr("auth.username") if signup_mode else tr("auth.identifier")
 	password_edit.placeholder_text = tr("auth.password")
+	email_edit.placeholder_text = tr("auth.email")
+	email_edit.visible = signup_mode
 	confirm_edit.placeholder_text = tr("auth.confirm")
 	confirm_edit.visible = signup_mode
 	remember_check.text = tr("auth.remember")
@@ -121,7 +128,7 @@ func _on_primary() -> void:
 	var password := password_edit.text
 	var err := ""
 	if signup_mode:
-		err = Accounts.sign_up(username, password, confirm_edit.text)
+		err = Accounts.sign_up(username, password, confirm_edit.text, email_edit.text)
 	else:
 		err = Accounts.login(username, password)
 	if err != "":
