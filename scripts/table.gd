@@ -144,8 +144,8 @@ func _build_ui() -> void:
 	pile_layer.add_child(message_label)
 	message_label.anchor_left = 0.02
 	message_label.anchor_right = 0.98
-	message_label.anchor_top = 0.53
-	message_label.anchor_bottom = 0.53
+	message_label.anchor_top = 0.49
+	message_label.anchor_bottom = 0.49
 	message_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	message_label.grow_vertical = Control.GROW_DIRECTION_END
 
