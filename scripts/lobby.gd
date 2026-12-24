@@ -16,6 +16,11 @@ var start_button: Button
 var code_label: Label
 var _room: Dictionary = {}
 var _server_url := ""
+## Addresses tried in order when connecting: the typed one first, then the
+## last used, then these known ones (LAN, then Tailscale for other networks).
+const DEFAULT_SERVERS := ["ws://10.0.0.22:9080", "ws://100.92.33.8:9080"]
+var _queue: Array[String] = []
+var _attempt := 0
 var qr_view: QRView
 var invite_label: Label
 
@@ -192,30 +197,59 @@ func _on_join() -> void:
 
 func _connect_then(action: Dictionary) -> void:
 	_pending = action
-	status_label.text = tr("lobby.connecting")
+	_queue = _candidates()
+	_try_next()
+
+
+## Every address worth trying, most likely first.
+func _candidates() -> Array[String]:
+	var typed := server_edit.text.strip_edges()
+	if typed != "" and not typed.begins_with("ws://") and not typed.begins_with("wss://"):
+		typed = "ws://" + typed
+	var list: Array[String] = [typed]
+	var prefs := ConfigFile.new()
+	if prefs.load("user://prefs.cfg") == OK:
+		list.append(str(prefs.get_value("net", "server", "")))
+	list.append_array(DEFAULT_SERVERS)
+	var out: Array[String] = []
+	for url in list:
+		if url == "" or out.has(url):
+			continue
+		# On a phone, localhost is the phone itself.
+		if OS.has_feature("mobile") and (url.contains("127.0.0.1") or url.contains("localhost")):
+			continue
+		out.append(url)
+	return out
+
+
+func _try_next() -> void:
+	if _queue.is_empty():
+		status_label.text = tr("lobby.disconnected") + " " + tr("lobby.check_server")
+		return
+	_attempt += 1
+	var my := _attempt
+	var url: String = _queue.pop_front()
+	_server_url = url
+	status_label.text = tr("lobby.connecting") + " " + url
 	if net != null:
 		net.close()
 	net = NetClient.new()
-	net.opened.connect(_on_open)
+	net.opened.connect(func() -> void: _on_open(my))
 	net.message.connect(_on_message)
-	net.closed.connect(func() -> void: status_label.text = tr("lobby.disconnected") + " " + tr("lobby.check_server"))
-	var url := server_edit.text.strip_edges()
-	if not url.begins_with("ws://") and not url.begins_with("wss://"):
-		url = "ws://" + url
-	_server_url = url
-	var prefs := ConfigFile.new()
-	prefs.load("user://prefs.cfg")
-	prefs.set_value("net", "server", url)
-	prefs.save("user://prefs.cfg")
-	if OS.has_feature("mobile") and (url.contains("127.0.0.1") or url.contains("localhost")):
-		status_label.text = tr("lobby.localhost_phone")
-		return
+	net.closed.connect(func() -> void: _on_closed(my))
 	var err := net.connect_to_url(url)
 	if err != OK:
-		status_label.text = tr("lobby.invalid_server")
+		_try_next()
 
 
-func _on_open() -> void:
+func _on_open(my: int) -> void:
+	if my != _attempt:
+		return
+	_queue.clear()
+	var prefs := ConfigFile.new()
+	prefs.load("user://prefs.cfg")
+	prefs.set_value("net", "server", _server_url)
+	prefs.save("user://prefs.cfg")
 	Session.player_name = name_edit.text.strip_edges() if name_edit.text.strip_edges() != "" else "Player"
 	net.send({"t": "hello", "name": Session.player_name})
 	if _pending.is_empty() and Session.load_token() != "":
@@ -223,6 +257,16 @@ func _on_open() -> void:
 		net.send({"t": "reconnect", "token": Session.reconnect_token})
 	else:
 		net.send(_pending)
+
+
+func _on_closed(my: int) -> void:
+	if my != _attempt:
+		return
+	if not _queue.is_empty():
+		# This address was unreachable; try the next one.
+		_try_next()
+		return
+	status_label.text = tr("lobby.disconnected") + " " + tr("lobby.check_server")
 
 
 func _on_message(msg: Dictionary) -> void:

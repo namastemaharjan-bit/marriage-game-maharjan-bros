@@ -39,6 +39,14 @@ func _process(_delta: float) -> bool:
 	check(rules.get_child_count() > 0, "rules screen builds its UI")
 	rules.queue_free()
 
+	var lobby: Node = load("res://scenes/lobby.tscn").instantiate()
+	root.add_child(lobby)
+	var candidates: Array = lobby._candidates()
+	check(candidates.size() >= 2, "the lobby has fallback server addresses")
+	check(candidates.has("ws://10.0.0.22:9080"), "the LAN address is tried")
+	check(candidates.has("ws://100.92.33.8:9080"), "the Tailscale address is tried")
+	lobby.queue_free()
+
 	var table_scene: PackedScene = load("res://scenes/table.tscn")
 	var table := table_scene.instantiate()
 	root.add_child(table)
