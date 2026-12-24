@@ -4,7 +4,7 @@ extends Control
 
 const TABLE_SCENE := "res://scenes/table.tscn"
 ## Shown at the bottom of the menu so the installed build is identifiable.
-const VERSION := "v4.7"
+const VERSION := "v4.8"
 
 
 func _ready() -> void:

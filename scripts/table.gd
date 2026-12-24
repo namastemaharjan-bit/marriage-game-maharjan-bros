@@ -127,9 +127,10 @@ func _build_ui() -> void:
 	hand_view.card_dropped_outside.connect(_on_card_dropped_outside)
 	root_box.add_child(hand_view)
 
-	var buttons_row := HBoxContainer.new()
-	buttons_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	buttons_row.add_theme_constant_override("separation", 12)
+	var buttons_row := HFlowContainer.new()
+	buttons_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	buttons_row.add_theme_constant_override("h_separation", 12)
+	buttons_row.add_theme_constant_override("v_separation", 8)
 	root_box.add_child(buttons_row)
 
 	see_button = _make_button(tr("table.see"))
@@ -307,7 +308,7 @@ func _refresh() -> void:
 
 func _opponent_panel(p: Player, is_turn: bool) -> Control:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(230, 0)
+	panel.custom_minimum_size = Vector2(200, 0)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.05, 0.12, 0.07, 0.92)
 	style.set_corner_radius_all(8)
