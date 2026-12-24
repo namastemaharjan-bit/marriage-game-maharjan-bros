@@ -29,25 +29,25 @@ Every meld is exactly **3 cards**:
 To **see the maal**, you lay down **3 pure melds** (pure sequences/tunnelas, any
 mix) on your turn, or (variant) 7 dublees.
 
-## Maal / tiplu (the joker)
+## Maal / maal (the joker)
 
 - The first player to show 3 pure melds draws a card at random from the middle
-  of the stock. That card is the **tiplu** (also called maal card). It decides
+  of the stock. That card is the **maal** card (called maal at some tables). It decides
   which cards are wild and worth points.
 - Other players who show 3 pure melds later may look at it too.
-- If the tiplu is 7♥, then for a player who has seen:
-  - 7♥ (tiplu itself): wild, worth points
+- If the maal is 7♥, then for a player who has seen:
+  - 7♥ (maal itself): wild, worth points
   - 8♥ (poplu): 3 copies exist
   - 6♥ (jhiplu): 3 copies exist
   - 7♦ (alter, same rank same colour): 3 copies exist
   - 7♠ / 7♣ (ordinary jokers): wild, worth 0
   - 6♥-7♥-8♥ together ("marriage"): worth a bonus
 
-Point table (7♥ tiplu example) **CONFIRM** against house rules:
+Point table (7♥ maal example) **CONFIRM** against house rules:
 
 | Card | Name | Points (1 / 2 / 3 copies) |
 | --- | --- | --- |
-| 7♥ | Tiplu | 3 / 8 / – |
+| 7♥ | Maal | 3 / 8 / – |
 | 8♥ | Poplu | 2 / 5 / 10 |
 | 6♥ | Jhiplu | 2 / 5 / 10 |
 | 7♦ | Alter | 5 / 15 / 25 |
@@ -68,7 +68,7 @@ Point table (7♥ tiplu example) **CONFIRM** against house rules:
 - Form all 21 cards into melds (7 melds) and discard your last card, or
   (variant) complete an 8th dublee.
 - Scoring: the winner collects points for going out plus the maal they hold;
-  players who never saw the tiplu pay extra. **CONFIRM** the settlement table.
+  players who never saw the maal pay extra. **CONFIRM** the settlement table.
 
 ## Open questions (need house rules)
 
