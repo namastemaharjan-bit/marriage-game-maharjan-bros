@@ -57,6 +57,16 @@ func _build_ui() -> void:
 	root_box.add_theme_constant_override("separation", 10)
 	margin.add_child(root_box)
 
+	var header := HBoxContainer.new()
+	var menu_button := Button.new()
+	menu_button.text = "‹ " + tr("table.menu")
+	menu_button.custom_minimum_size = Vector2(140, 44)
+	menu_button.pressed.connect(func() -> void:
+		Audio.play("tap")
+		get_tree().change_scene_to_file("res://scenes/main.tscn"))
+	header.add_child(menu_button)
+	root_box.add_child(header)
+
 	opponents_layer = SeatLayer.new()
 	root_box.add_child(opponents_layer)
 

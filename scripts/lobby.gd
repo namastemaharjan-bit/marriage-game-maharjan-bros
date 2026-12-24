@@ -60,6 +60,9 @@ func _build_ui() -> void:
 	server_edit = LineEdit.new()
 	server_edit.placeholder_text = tr("lobby.server")
 	server_edit.text = "ws://127.0.0.1:9080"
+	var prefs := ConfigFile.new()
+	if prefs.load("user://prefs.cfg") == OK:
+		server_edit.text = str(prefs.get_value("net", "server", server_edit.text))
 	server_edit.custom_minimum_size = Vector2(0, 60)
 	v.add_child(server_edit)
 
@@ -195,11 +198,18 @@ func _connect_then(action: Dictionary) -> void:
 	net = NetClient.new()
 	net.opened.connect(_on_open)
 	net.message.connect(_on_message)
-	net.closed.connect(func() -> void: status_label.text = tr("lobby.disconnected"))
+	net.closed.connect(func() -> void: status_label.text = tr("lobby.disconnected") + " " + tr("lobby.check_server"))
 	var url := server_edit.text.strip_edges()
 	if not url.begins_with("ws://") and not url.begins_with("wss://"):
 		url = "ws://" + url
 	_server_url = url
+	var prefs := ConfigFile.new()
+	prefs.load("user://prefs.cfg")
+	prefs.set_value("net", "server", url)
+	prefs.save("user://prefs.cfg")
+	if OS.has_feature("mobile") and (url.contains("127.0.0.1") or url.contains("localhost")):
+		status_label.text = tr("lobby.localhost_phone")
+		return
 	var err := net.connect_to_url(url)
 	if err != OK:
 		status_label.text = tr("lobby.invalid_server")

@@ -99,3 +99,6 @@ table.penalty_points	जरिवाना %d	penalty %d
 table.total_points	जम्मा %d	total %d
 lobby.quick	तुरुन्तै खेल्नुहोस् (सार्वजनिक)	Quick play (public)
 lobby.reconnect	पछिल्लो खेलमा जोडिनुहोस्	Reconnect to last game
+table.menu	मेनु	Menu
+lobby.localhost_phone	फोनबाट खेल्न सर्भरको ठेगाना लेख्नुहोस् (जस्तै ws://192.168.1.20:9080)। 127.0.0.1 फोनमै हुन्छ।	To play from the phone enter the server address (e.g. ws://192.168.1.20:9080). 127.0.0.1 means the phone itself.
+lobby.check_server	सर्भर ठेगाना जाँच्नुहोस्।	Check the server address.
