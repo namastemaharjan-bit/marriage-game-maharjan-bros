@@ -6,6 +6,7 @@ extends SceneTree
 const SCENES := {
 	"menu": "res://scenes/main.tscn",
 	"table": "res://scenes/table.tscn",
+	"table_seen": "res://scenes/table.tscn",
 	"lobby": "res://scenes/lobby.tscn",
 	"rules": "res://scenes/rules.tscn",
 }
@@ -28,6 +29,12 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	frames += 1
+	if scene_name == "table_seen" and frames == 6:
+		var table := root.get_child(root.get_child_count() - 1)
+		table.game.tiplu = Card.make(7, Card.Suit.HEARTS, 0)
+		table.game.maal = Maal.new(table.game.tiplu)
+		table.game.players[0].seen = true
+		table._refresh()
 	if frames == 12:
 		var img := root.get_texture().get_image()
 		img.save_png(out_path)

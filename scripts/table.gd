@@ -8,6 +8,7 @@ var player_count := 4
 var opponents_box: HBoxContainer
 var tiplu_view: CardView
 var tiplu_label: Label
+var maal_info_label: Label
 var discard_view: CardView
 var discard_count_label: Label
 var stock_button: Button
@@ -49,19 +50,28 @@ func _build_ui() -> void:
 
 	opponents_box = HBoxContainer.new()
 	opponents_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	opponents_box.add_theme_constant_override("separation", 14)
+	opponents_box.add_theme_constant_override("separation", 10)
 	root_box.add_child(opponents_box)
+
+	# The stock, discard and tiplu sit in the middle of the table.
+	var table_area := CenterContainer.new()
+	table_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_box.add_child(table_area)
 
 	var middle := HBoxContainer.new()
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
 	middle.add_theme_constant_override("separation", 36)
-	root_box.add_child(middle)
+	table_area.add_child(middle)
 
 	var tiplu_col := VBoxContainer.new()
 	tiplu_view = CardView.new(null, true)
 	tiplu_label = _make_label(tr("table.tiplu_hidden"), 22)
+	maal_info_label = _make_label("", 18)
+	maal_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	maal_info_label.custom_minimum_size = Vector2(200, 0)
 	tiplu_col.add_child(tiplu_view)
 	tiplu_col.add_child(tiplu_label)
+	tiplu_col.add_child(maal_info_label)
 	middle.add_child(tiplu_col)
 
 	var discard_col := VBoxContainer.new()
@@ -94,9 +104,10 @@ func _build_ui() -> void:
 	root_box.add_child(meld_box)
 
 	hand_view = HandView.new()
-	hand_view.custom_minimum_size = Vector2(0, 260)
-	hand_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	hand_view.custom_minimum_size = Vector2(0, 330)
+	hand_view.size_flags_vertical = Control.SIZE_FILL
 	hand_view.card_clicked.connect(_on_card_clicked)
+	hand_view.card_confirmed.connect(_on_card_confirmed)
 	root_box.add_child(hand_view)
 
 	var buttons_row := HBoxContainer.new()
@@ -174,10 +185,17 @@ func _refresh() -> void:
 	var human := game.players[0]
 	if human.seen and game.tiplu != null:
 		tiplu_view.set_card(game.tiplu)
-		tiplu_label.text = tr("table.tiplu") % ("%s%s" % [game.tiplu.rank_name(), ["S", "H", "D", "C"][game.tiplu.suit]])
+		tiplu_label.text = tr("table.tiplu") % ("%s%s" % [game.tiplu.rank_name(), Card.SUIT_SYMBOLS[game.tiplu.suit]])
+		var t := game.tiplu
+		maal_info_label.text = tr("table.maal_info") % [
+			"%s%s" % [Card.RANK_NAMES[game.maal.poplu_rank() - 1], Card.SUIT_SYMBOLS[t.suit]],
+			"%s%s" % [Card.RANK_NAMES[game.maal.jhiplu_rank() - 1], Card.SUIT_SYMBOLS[t.suit]],
+			"%s%s" % [Card.RANK_NAMES[t.rank - 1], Card.SUIT_SYMBOLS[game.maal.alter_suit()]],
+		]
 	else:
 		tiplu_view.set_face_down(true)
 		tiplu_label.text = tr("table.tiplu_hidden")
+		maal_info_label.text = ""
 
 	_clear(meld_box)
 	for m: Array in human.melds:
@@ -207,22 +225,25 @@ func _refresh() -> void:
 
 func _opponent_panel(p: Player, is_turn: bool) -> Control:
 	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.16, 0.1)
 	style.set_corner_radius_all(8)
 	style.set_border_width_all(3 if is_turn else 1)
 	style.border_color = Color(1.0, 0.8, 0.2) if is_turn else Color(0.3, 0.45, 0.3)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 6
-	style.content_margin_bottom = 6
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 4
+	style.content_margin_bottom = 4
 	panel.add_theme_stylebox_override("panel", style)
 
 	var v := VBoxContainer.new()
-	v.add_child(_make_label(p.name, 24))
-	v.add_child(_make_label(tr("table.cards") % p.hand.size(), 22))
+	var name_label := _make_label(p.name, 22)
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	v.add_child(name_label)
+	v.add_child(_make_label(tr("table.cards") % p.hand.size(), 20))
 	var status := _make_label(
-		tr("table.seen_melds") % p.melds.size() if p.seen else tr("table.not_seen"), 20)
+		tr("table.seen_melds") % p.melds.size() if p.seen else tr("table.not_seen"), 18)
 	status.add_theme_color_override("font_color",
 		Color(1.0, 0.85, 0.3) if p.seen else Color(0.7, 0.7, 0.7))
 	v.add_child(status)
@@ -242,6 +263,16 @@ func _on_card_clicked(view: CardView) -> void:
 	_selected_card = view.card if view.selected else null
 	Audio.play("tap", 1.4, -8.0)
 	_update_buttons()
+
+
+## Tapping the selected card again discards it straight away.
+func _on_card_confirmed(view: CardView) -> void:
+	if view.card == null:
+		return
+	if game.is_over() or game.current() != game.players[0] or game.phase != Game.Phase.ACT:
+		return
+	_selected_card = view.card
+	_on_discard()
 
 
 func _on_draw() -> void:

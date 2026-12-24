@@ -1,12 +1,14 @@
 class_name HandView
 extends Control
 
-## Fanned rows of cards with single selection. Wide hands wrap into two rows.
+## Fanned rows of cards with single selection. Tapping an already-selected
+## card confirms it (emits [signal card_confirmed]) instead of deselecting.
 
 signal card_clicked(view: CardView)
+signal card_confirmed(view: CardView)
 
-const MAX_STEP := 46.0
-const MIN_STEP := 30.0
+const MAX_STEP := 64.0
+const MIN_STEP := 38.0
 const SELECT_LIFT := 30.0
 
 var views: Array[CardView] = []
@@ -43,10 +45,14 @@ func clear_selection() -> void:
 
 
 func _on_card_pressed(view: CardView) -> void:
-	var was := view.selected
+	if view.selected:
+		view.set_selected(false)
+		layout_cards()
+		card_confirmed.emit(view)
+		return
 	for v in views:
 		v.set_selected(false)
-	view.set_selected(not was)
+	view.set_selected(true)
 	layout_cards()
 	card_clicked.emit(view)
 
