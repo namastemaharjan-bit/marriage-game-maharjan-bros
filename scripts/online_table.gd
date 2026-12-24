@@ -157,18 +157,17 @@ func _build_ui() -> void:
 	stock_col.add_child(_make_label(tr("table.stock_hint"), 24))
 	middle.add_child(stock_col)
 
+	message_label = _make_label("", 34)
+	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root_box.add_child(message_label)
+
 	root_box.add_child(_make_label(tr("table.your_melds"), 28))
 	meld_box = HFlowContainer.new()
 	meld_box.custom_minimum_size = Vector2(0, 175)
 	meld_box.add_theme_constant_override("h_separation", 6)
 	meld_box.add_theme_constant_override("v_separation", 6)
 	root_box.add_child(meld_box)
-
-	# The turn message sits right above the hand, below the pile.
-	message_label = _make_label("", 34)
-	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root_box.add_child(message_label)
 
 	hand_view = HandView.new()
 	hand_view.custom_minimum_size = Vector2(0, 220)
