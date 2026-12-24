@@ -26,6 +26,10 @@ Locale="*res://scripts/locale.gd"
 locale/translations=PackedStringArray("res://locale/ui.ne.translation", "res://locale/ui.en.translation")
 locale/fallback="en"
 
+[audio]
+
+driver/enable_input=true
+
 [display]
 
 window/size/viewport_width=1080

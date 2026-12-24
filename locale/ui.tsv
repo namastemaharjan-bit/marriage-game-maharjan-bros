@@ -70,3 +70,6 @@ rules.7	जित्न: सबै कार्ड समूहमा मिल�
 rules.8	अंक: खेल सक्नेले बोनस पाउँछ; माल कार्डले अंक दिन्छ; माल नहेर्नेले जरिवाना तिर्छ। सबैभन्दा बढी अंक भएको जित्छ।	Scoring: the winner gets a bonus, maal cards are worth points, and players who never saw the maal pay a penalty. The highest total wins.
 rules.9	जोकर: तिप्लु हेरेपछि माल कार्ड जुनसुकै कार्डको ठाउँमा राख्न मिल्छ।	Jokers: after seeing the maal you can use wild cards in place of any card.
 rules.10	सुझाव: बटनहरू तपाईंको पालोमा मात्र चल्छन्। "माल हेर्नुहोस्" तीन शुद्ध समूह भएपछि मात्र खुल्छ। कार्ड थिचेर छान्नुहोस् र "छानिएको फाल्नुहोस्" थिच्नुहोस्।	Tips: the buttons are only active on your turn. "See maal" unlocks once you hold three pure melds. Tap a card to select it, then "Discard selected".
+voice.mic_off	माइक: बन्द	Mic: off
+voice.mic_on	माइक: खुला	Mic: on
+voice.permission_denied	माइक अनुमति दिइएन।	Microphone permission denied.

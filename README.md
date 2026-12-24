@@ -86,6 +86,12 @@ each player what they are allowed to know.
   automatically (the token is kept in `user://session.cfg`).
 - **Turn timer**: a player who takes longer than 60 seconds has their turn
   played for them by the server.
+- **Voice chat**: tap the mic button at the table to talk to the other
+  players. Audio is captured at 16 kHz mono, sent in 50 ms packets over the
+  same connection, and relayed by the server to the rest of the room. On
+  Android the app asks for the microphone permission the first time; the
+  APK declares `RECORD_AUDIO` and `INTERNET`. The server also serves the
+  built APKs over HTTP on port 9081 (`http://<host>:9081/`) for downloading.
 
 ## Android
 

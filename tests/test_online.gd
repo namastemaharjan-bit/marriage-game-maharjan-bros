@@ -17,6 +17,7 @@ var a_states := 0
 var b_token := ""
 var b_drew := false
 var b_reconnected := false
+var voice_sent := false
 var done := false
 
 
@@ -105,6 +106,12 @@ func _on_b2(msg: Dictionary) -> void:
 			check(int(v["seat"]) == 1, "reconnected client sees Bob's seat")
 			check(v["hand"].size() == 22, "reconnected client gets Bob's hand back")
 			check(int(v["turn"]) == 1, "it is still Bob's turn after reconnecting")
+			if not voice_sent:
+				voice_sent = true
+				a.send({"t": "voice", "data": "AQID"})
+		"voice":
+			check(int(msg["seat"]) == 0, "voice packet carries the sender's seat")
+			check(str(msg["data"]) == "AQID", "voice packet is relayed unchanged")
 			done = true
 		"error":
 			check(false, "reconnect error: " + str(msg.get("msg")))

@@ -321,8 +321,26 @@ func _handle(id: int, text: String) -> void:
 			_broadcast_state(code)
 		"leave":
 			_leave_room(id)
+		"voice":
+			_relay_voice(id, msg)
 		"ping":
 			_send(id, {"t": "pong"})
+
+
+## Forwards a voice packet to the other players at the same table.
+func _relay_voice(id: int, msg: Dictionary) -> void:
+	var code: String = clients[id]["room"]
+	if code == "" or not rooms.rooms.has(code) or rooms.rooms[code]["game"] == null:
+		return
+	var data := str(msg.get("data", ""))
+	# Guard: at most ~2 seconds of audio per packet.
+	if data == "" or data.length() > 24000:
+		return
+	var seat: int = clients[id]["seat"]
+	for other_id: int in clients.keys():
+		var other: Dictionary = clients[other_id]
+		if other_id != id and other["room"] == code:
+			_send(other_id, {"t": "voice", "seat": seat, "data": data})
 
 
 func _broadcast_room(code: String) -> void:

@@ -18,9 +18,11 @@ var hand_view: HandView
 var see_button: Button
 var declare_button: Button
 var discard_button: Button
+var voice_button: Button
 var rematch_button: Button
 var room_label: Label
 var results_dialog: AcceptDialog
+var voice_chat: VoiceChat
 
 var _selected_card: Card = null
 var _results_shown := false
@@ -39,6 +41,9 @@ func _ready() -> void:
 	net.closed.connect(_on_closed)
 	if not Session.last_state.is_empty():
 		_apply_state(Session.last_state)
+	voice_chat = VoiceChat.new()
+	voice_chat.net = net
+	add_child(voice_chat)
 
 
 func _process(_delta: float) -> void:
@@ -140,6 +145,10 @@ func _build_ui() -> void:
 	discard_button.pressed.connect(_on_discard)
 	buttons_row.add_child(discard_button)
 
+	voice_button = _make_button(tr("voice.mic_off"))
+	voice_button.pressed.connect(_on_voice)
+	buttons_row.add_child(voice_button)
+
 	rematch_button = _make_button(tr("online.rematch"))
 	rematch_button.visible = false
 	rematch_button.pressed.connect(func() -> void: net.send({"t": "rematch"}))
@@ -172,6 +181,9 @@ func _on_message(msg: Dictionary) -> void:
 			_apply_state(msg["view"])
 		"error":
 			message_label.text = msg.get("msg", "Error")
+		"voice":
+			if voice_chat != null:
+				voice_chat.play_pcm(Marshalls.base64_to_raw(str(msg.get("data", ""))))
 		"room":
 			if msg["room"].has("code"):
 				room_label.text = tr("online.room_seat") % [str(msg["room"]["code"]), int(msg["room"].get("you", 0)) + 1]
@@ -313,6 +325,18 @@ func _on_declare() -> void:
 		return
 	_send_action("declare", {"card": _selected_card.to_dict()})
 	_selected_card = null
+
+
+func _on_voice() -> void:
+	if voice_chat == null:
+		return
+	if voice_chat.mic_on:
+		voice_chat.set_mic(false)
+		voice_button.text = tr("voice.mic_off")
+	elif voice_chat.set_mic(true):
+		voice_button.text = tr("voice.mic_on")
+	else:
+		message_label.text = tr("voice.permission_denied")
 
 
 func _show_results(v: Dictionary) -> void:

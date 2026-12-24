@@ -27,6 +27,7 @@ func _initialize() -> void:
 	test_see_and_declare()
 	test_bot_game()
 	test_card_names()
+	test_voice()
 	print("%d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -249,3 +250,23 @@ func test_card_names() -> void:
 	check(c(12, 1).nepali_name() == "रानी", "queen is रानी")
 	check(c(13, 3).nepali_name() == "राजा", "king is राजा")
 	check(Card.joker(0).nepali_name() == "जोकर", "joker is जोकर")
+
+
+func test_voice() -> void:
+	var frames := PackedVector2Array()
+	var rate := 44100.0
+	for i in int(rate * 0.1):
+		var v := sin(TAU * 440.0 * i / rate) * 0.5
+		frames.append(Vector2(v, v))
+	var pcm := Voice.downsample(frames, rate)
+	var expected := int(Voice.SAMPLE_RATE * 0.1) * 2
+	check(absi(pcm.size() - expected) <= 4, "downsample yields ~16 kHz PCM (%d bytes)" % pcm.size())
+	check(pcm.size() % 2 == 0, "PCM is 16-bit aligned")
+	var back := Voice.pcm_to_frames(pcm)
+	check(back.size() == pcm.size() / 2, "frames roundtrip")
+	var peak := 0.0
+	for f in back:
+		peak = maxf(peak, absf(f.x))
+	check(peak > 0.2 and peak <= 0.55, "signal level survives the roundtrip (peak %.2f)" % peak)
+	check(Voice.downsample(PackedVector2Array(), rate).is_empty(), "empty input gives empty output")
+	check(is_equal_approx(Voice.packet_seconds(pcm), 0.1), "packet duration is computed")
