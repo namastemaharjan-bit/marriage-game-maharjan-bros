@@ -126,6 +126,22 @@ func _process(_delta: float) -> bool:
 		check(second.position.distance_to(target) < 250.0,
 			"the card settles near where it was dropped")
 
+		# Dropping between the others slots the card there (grouping).
+		hv.clear_free_positions()
+		hv.layout_cards()
+		var order_before: Array[String] = []
+		for card6: Card in p.hand:
+			order_before.append(card6.key())
+		var mover: CardView = hv.views[0]
+		var onto: CardView = hv.views[2]
+		hv._on_drag_started(mover)
+		hv._on_drag_moved(mover, onto.position - mover.position)
+		hv._on_drag_ended(mover)
+		var order_after: Array[String] = []
+		for card6: Card in p.hand:
+			order_after.append(card6.key())
+		check(order_before != order_after, "dropping between cards regroups the hand")
+
 		hv.clear_free_positions()
 		hv.layout_cards()
 		check(not hv.views[0].position.is_equal_approx(target),
