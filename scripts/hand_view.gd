@@ -92,8 +92,8 @@ func _on_drag_ended(view: CardView) -> void:
 	if not inside:
 		card_dropped_outside.emit(view, view.global_position + CardView.CARD_SIZE / 2.0)
 	elif view.card != null:
-		# The card stays where it was dropped; the others do not move.
-		place_free(view, view.position)
+		# Exact placement in the hand: the card stays where it was dropped.
+		_free_positions[view.card.key()] = _clamp_to_table(view.position)
 	_drag_index = -1
 	layout_cards()
 
@@ -225,5 +225,19 @@ func layout_cards() -> void:
 			if _free_positions.has(v.card.key()):
 				pos = _free_positions[v.card.key()]
 			v.position = pos
-			v.z_index = 100 if v.selected else idx
 			idx += 1
+	_order_by_position()
+
+
+## Cards further right (and lower rows) are drawn on top, so a hand
+## arranged by the player reads left to right.
+func _order_by_position() -> void:
+	var order: Array = []
+	for v in views:
+		if v.selected:
+			continue
+		order.append([v.position.y * 10000.0 + v.position.x, v])
+	order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for rank in order.size():
+		var v: CardView = order[rank][1]
+		v.z_index = rank

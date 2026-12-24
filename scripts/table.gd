@@ -260,6 +260,7 @@ func _refresh() -> void:
 	for m: Array in human.melds:
 		for card: Card in m:
 			meld_box.add_child(CardView.new(card))
+	meld_box.visible = not human.melds.is_empty()
 
 	hand_view.set_cards(human.hand, _selected_card)
 	if _selected_card != null and hand_view.selected_card() == null:
