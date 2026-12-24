@@ -121,6 +121,22 @@ paths and passwords. The release keystore lives in
 `~/.config/opencode/marriage_release_pass`. Keep that keystore safe: updates
 to the published app must be signed with it. iOS export needs macOS with Xcode.
 
+## iOS
+
+The same project runs on iPhone, but Apple requires iOS builds to be made on a
+Mac with Xcode - this cannot be done on Linux. To build it:
+
+1. On a Mac with Xcode: open the project in Godot, Project -> Export -> Add -> iOS.
+2. Fill in the bundle identifier (e.g. `com.marriage.game`), your Apple team ID,
+   and the privacy descriptions (at least the microphone one for voice chat).
+3. Export the project, then open the generated Xcode project, pick your device
+   and run from Xcode (a free Apple ID works for personal devices; the App Store
+   needs the Apple Developer Program).
+
+The project uses only cross-platform APIs (touch input, orientation requests,
+`mailto:`/`sms:` share links), and the microphone permission prompt on iOS comes
+from the Info.plist description set in step 2.
+
 ## Roadmap
 
 1. Rules engine + tests (done: 83 checks)
