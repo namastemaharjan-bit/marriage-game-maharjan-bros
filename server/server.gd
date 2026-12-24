@@ -1,15 +1,23 @@
 extends SceneTree
 
-## Headless WebSocket server:
-##   ~/bin/godot-bin --headless --path . -s res://server/server.gd [-- --port 9080]
+## Headless WebSocket server, with an HTTP download page for the APKs:
+##   ~/bin/godot-bin --headless --path . -s res://server/server.gd [-- --port 9080 --http-port 9081]
 
 const DEFAULT_PORT := 9080
+const HTTP_DEFAULT_PORT := 9081
+const HTTP_CHUNK := 1 << 18  # bytes sent per frame
+const DOWNLOAD_EXTS := ["apk", "idsig", "png"]
 
 var port := DEFAULT_PORT
 var tcp := TCPServer.new()
 var clients := {}  # id -> {ws, name, room, seat, token}
 var rooms := RoomManager.new()
 var next_id := 1
+
+var http_port := HTTP_DEFAULT_PORT
+var http := TCPServer.new()
+var downloads := {}  # id -> {peer, incoming, outgoing, offset}
+var next_download_id := 1
 
 
 func _now() -> float:
@@ -21,12 +29,26 @@ func _initialize() -> void:
 	for i in args.size():
 		if args[i] == "--port" and i + 1 < args.size():
 			port = int(args[i + 1])
+		elif args[i] == "--http-port" and i + 1 < args.size():
+			http_port = int(args[i + 1])
 	var err := tcp.listen(port)
 	if err != OK:
 		printerr("Could not listen on port %d: %s" % [port, error_string(err)])
 		quit(1)
 		return
 	print("Marriage server listening on ws://0.0.0.0:%d" % port)
+	var http_err := http.listen(http_port)
+	if http_err == OK:
+		print("Download page: http://%s:%d/" % [_local_ip(), http_port])
+	else:
+		printerr("Could not start the download page on port %d: %s" % [http_port, error_string(http_err)])
+
+
+func _local_ip() -> String:
+	for addr in IP.get_local_addresses():
+		if addr.count(".") == 3 and not addr.begins_with("127.") and not addr.begins_with("169.254."):
+			return addr
+	return "localhost"
 
 
 func _process(_delta: float) -> bool:
@@ -38,6 +60,7 @@ func _process(_delta: float) -> bool:
 		var id := next_id
 		next_id += 1
 		clients[id] = {"ws": ws, "name": "", "room": "", "seat": -1, "token": ""}
+	_process_http()
 
 	for id: int in clients.keys():
 		var ws: WebSocketPeer = clients[id]["ws"]
@@ -53,6 +76,155 @@ func _process(_delta: float) -> bool:
 	for code: String in rooms.process_timeouts(_now()):
 		_broadcast_state(code)
 	return false
+
+
+func _process_http() -> void:
+	while http.is_connection_available():
+		var peer := http.take_connection()
+		var id := next_download_id
+		next_download_id += 1
+		downloads[id] = {
+			"peer": peer,
+			"incoming": PackedByteArray(),
+			"outgoing": PackedByteArray(),
+			"offset": 0,
+		}
+	for id: int in downloads.keys():
+		var d: Dictionary = downloads[id]
+		var peer: StreamPeerTCP = d["peer"]
+		peer.poll()
+		if peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+			downloads.erase(id)
+			continue
+		if d["outgoing"].is_empty():
+			var avail := peer.get_available_bytes()
+			if avail > 0:
+				d["incoming"].append_array(peer.get_partial_data(avail)[1])
+			var text := (d["incoming"] as PackedByteArray).get_string_from_ascii()
+			var header_end := text.find("\r\n\r\n")
+			if header_end != -1:
+				_prepare_http_response(d, text.substr(0, header_end))
+			elif text.length() > 65536:
+				downloads.erase(id)
+				peer.disconnect_from_host()
+		else:
+			var outgoing: PackedByteArray = d["outgoing"]
+			var offset: int = d["offset"]
+			if offset < outgoing.size():
+				var chunk := outgoing.slice(offset, mini(outgoing.size(), offset + HTTP_CHUNK))
+				var res := peer.put_partial_data(chunk)
+				if res[0] == OK:
+					d["offset"] = offset + int(res[1])
+			if int(d["offset"]) >= outgoing.size():
+				peer.disconnect_from_host()
+				downloads.erase(id)
+
+
+func _prepare_http_response(d: Dictionary, header_text: String) -> void:
+	var lines := header_text.split("\r\n")
+	var parts := lines[0].split(" ")
+	var method := parts[0] if parts.size() > 0 else ""
+	var path := parts[1] if parts.size() > 1 else "/"
+	var head_only := method == "HEAD"
+
+	var status := "200 OK"
+	var content_type := "text/html; charset=utf-8"
+	var body := PackedByteArray()
+	var file_name := ""
+
+	if method != "GET" and not head_only:
+		status = "405 Method Not Allowed"
+		body = "<h1>405 Method Not Allowed</h1>".to_utf8_buffer()
+	elif path == "/" or path == "/index.html":
+		body = _index_html().to_utf8_buffer()
+	else:
+		var file := _safe_download(path)
+		if file == "":
+			status = "404 Not Found"
+			body = "<h1>404 Not Found</h1>".to_utf8_buffer()
+		else:
+			body = FileAccess.get_file_as_bytes(file)
+			content_type = _mime_type(file.get_extension())
+			file_name = file.get_file()
+
+	var header := "HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\nConnection: close\r\n" % [
+		status, content_type, body.size()]
+	if file_name != "":
+		header += "Content-Disposition: attachment; filename=\"%s\"\r\n" % file_name
+	header += "\r\n"
+	d["outgoing"] = header.to_utf8_buffer() if head_only else header.to_utf8_buffer() + body
+	d["offset"] = 0
+
+
+## Only serves files that exist in build/ with an allowed extension.
+func _safe_download(raw_path: String) -> String:
+	var path := raw_path.get_slice("?", 0).uri_decode()
+	path = path.trim_prefix("/")
+	if path.contains("..") or path.contains("\\") or path == "":
+		return ""
+	var build_dir := ProjectSettings.globalize_path("res://build")
+	var full := build_dir.path_join(path)
+	if full.get_base_dir() != build_dir:
+		return ""
+	if not DOWNLOAD_EXTS.has(full.get_extension().to_lower()):
+		return ""
+	if not FileAccess.file_exists(full):
+		return ""
+	return full
+
+
+func _mime_type(ext: String) -> String:
+	match ext.to_lower():
+		"apk":
+			return "application/vnd.android.package-archive"
+		"png":
+			return "image/png"
+		_:
+			return "application/octet-stream"
+
+
+func _human_size(bytes: int) -> String:
+	if bytes > 1048576:
+		return "%.1f MB" % (bytes / 1048576.0)
+	if bytes > 1024:
+		return "%.1f KB" % (bytes / 1024.0)
+	return "%d B" % bytes
+
+
+func _index_html() -> String:
+	var build_dir := ProjectSettings.globalize_path("res://build")
+	var names := PackedStringArray()
+	var dir := DirAccess.open(build_dir)
+	if dir != null:
+		for f in dir.get_files():
+			if DOWNLOAD_EXTS.has(f.get_extension().to_lower()):
+				names.append(f)
+	names.sort()
+	var items := ""
+	for f in names:
+		var size := 0
+		var file := FileAccess.open(build_dir.path_join(f), FileAccess.READ)
+		if file != null:
+			size = file.get_length()
+			file.close()
+		items += "<li><a href=\"/%s\">%s</a> <span class=\"size\">(%s)</span></li>" % [
+			f.uri_encode(), f, _human_size(size)]
+	if items == "":
+		items = "<li>No builds yet</li>"
+	return """<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marriage downloads</title>
+<style>
+body { font-family: sans-serif; background: #0d4020; color: #eee; padding: 24px; }
+h1 { color: #f2d16b; }
+a { color: #9fe8c0; font-size: 1.1em; }
+li { margin: 10px 0; }
+.size { color: #9aa; }
+</style></head>
+<body><h1>Marriage</h1><h2>Downloads</h2><ul>""" + items + """</ul>
+<p class="size">Install the APK on your Android phone. Online play: ws://""" + _local_ip() + """:%d</p>
+</body></html>""" % http_port
 
 
 func _send(id: int, msg: Dictionary) -> void:
