@@ -9,9 +9,12 @@ This document is the ruleset the game engine will implement. Items marked
 - 2 to 5 players (4 is the most common table). Each player plays alone.
 - 3 standard 52-card decks shuffled together (156 cards). Every specific card
   exists exactly 3 times.
-- Optional additions (variant): 3 printed jokers ("man" cards) and 1 "superman".
+- 3 printed jokers ("man" cards) are mixed in (159 cards in all). A printed
+  joker is wild once you have seen the maal. Some tables also add a
+  "superman" that is wild from the start.
 - Each player is dealt **21 cards**.
-- One card is turned face up to start the discard pile; the rest is the stock.
+- One card is turned face up to start the discard pile (never a printed
+  joker); the rest is the stock.
 
 ## Melds (sets)
 

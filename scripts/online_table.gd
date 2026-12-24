@@ -12,7 +12,7 @@ var tiplu_label: Label
 var maal_info_label: Label
 var discard_view: CardView
 var discard_count_label: Label
-var stock_button: Button
+var stock_pile: StockPile
 var meld_box: HFlowContainer
 var message_label: Label
 var hand_view: HandView
@@ -113,11 +113,9 @@ func _build_ui() -> void:
 	middle.add_child(discard_col)
 
 	var stock_col := VBoxContainer.new()
-	stock_button = Button.new()
-	stock_button.custom_minimum_size = CardView.CARD_SIZE
-	stock_button.add_theme_font_size_override("font_size", 26)
-	stock_button.pressed.connect(func() -> void: _send_action("draw_stock"))
-	stock_col.add_child(stock_button)
+	stock_pile = StockPile.new()
+	stock_pile.pressed.connect(func() -> void: _send_action("draw_stock"))
+	stock_col.add_child(stock_pile)
 	stock_col.add_child(_make_label(tr("table.stock_hint"), 22))
 	middle.add_child(stock_col)
 
@@ -136,7 +134,6 @@ func _build_ui() -> void:
 	hand_view = HandView.new()
 	hand_view.custom_minimum_size = Vector2(0, 330)
 	hand_view.size_flags_vertical = Control.SIZE_FILL
-	hand_view.allow_reorder = false
 	hand_view.card_clicked.connect(_on_card_clicked)
 	hand_view.card_confirmed.connect(_on_card_confirmed)
 	hand_view.card_dropped_outside.connect(_on_card_dropped_outside)
@@ -238,7 +235,7 @@ func _apply_state(v: Dictionary) -> void:
 			continue
 		opponents_box.add_child(_opponent_panel(players[i], i == int(v.get("turn", -1))))
 
-	stock_button.text = tr("table.stock") % int(v.get("stock", 0))
+	stock_pile.set_count(int(v.get("stock", 0)))
 	if v.get("discard_top") == null:
 		discard_view.set_face_down(true)
 	else:

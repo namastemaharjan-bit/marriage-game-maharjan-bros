@@ -171,10 +171,16 @@ func see_maal(melds: Array) -> bool:
 		p.hand.erase(card)
 	p.seen = true
 	if tiplu == null:
-		var idx := randi_range(0, stock.size() - 1)
-		tiplu = stock[idx]
-		stock.remove_at(idx)
-		maal = Maal.new(tiplu)
+		# The maal card is drawn from the stock, but never a printed joker.
+		var candidates: Array[int] = []
+		for i in stock.size():
+			if not stock[i].printed_joker:
+				candidates.append(i)
+		if not candidates.is_empty():
+			var idx: int = candidates[randi() % candidates.size()]
+			tiplu = stock[idx]
+			stock.remove_at(idx)
+			maal = Maal.new(tiplu)
 	_log("%s saw the maal." % p.name)
 	return true
 

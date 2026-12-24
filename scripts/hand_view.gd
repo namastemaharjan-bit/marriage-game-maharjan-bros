@@ -9,7 +9,6 @@ signal card_clicked(view: CardView)
 signal card_confirmed(view: CardView)
 ## A card was dropped outside the hand; [param at] is its global centre.
 signal card_dropped_outside(view: CardView, at: Vector2)
-signal card_reordered(from_index: int, to_index: int)
 
 const MAX_STEP := 64.0
 const MIN_STEP := 38.0
@@ -17,13 +16,20 @@ const SELECT_LIFT := 40.0
 
 var views: Array[CardView] = []
 var selectable := true
-## Whether dragging a card inside the hand rearranges it.
-var allow_reorder := true
 
 var _drag_index := -1
+## Cards the player placed by hand: card key -> position. Cleared by
+## [method clear_free_positions].
+var _free_positions := {}
 
 
 func set_cards(cards: Array, keep_selected: Card = null) -> void:
+	var present := {}
+	for c: Card in cards:
+		present[c.key()] = true
+	for k: String in _free_positions.keys():
+		if not present.has(k):
+			_free_positions.erase(k)
 	for v in views:
 		remove_child(v)
 		v.queue_free()
@@ -85,19 +91,17 @@ func _on_drag_ended(view: CardView) -> void:
 		inside = Rect2(Vector2.ZERO, size).has_point(centre)
 	if not inside:
 		card_dropped_outside.emit(view, view.global_position + CardView.CARD_SIZE / 2.0)
-	elif allow_reorder and _drag_index >= 0:
-		var key := centre.y * 100000.0 + centre.x
-		var target := 0
-		for i in views.size():
-			if i == _drag_index:
-				continue
-			var other := views[i].position + CardView.CARD_SIZE / 2.0
-			if other.y * 100000.0 + other.x < key:
-				target += 1
-		if target != _drag_index:
-			card_reordered.emit(_drag_index, target)
+	elif view.card != null:
+		# Free placement: the card stays exactly where it was dropped.
+		var clamped := view.position.clamp(Vector2.ZERO, size - CardView.CARD_SIZE)
+		_free_positions[view.card.key()] = clamped
 	_drag_index = -1
 	layout_cards()
+
+
+## Drops every manual placement, e.g. after sorting.
+func clear_free_positions() -> void:
+	_free_positions.clear()
 
 
 func _notification(what: int) -> void:
@@ -138,8 +142,11 @@ func layout_cards() -> void:
 		var start_x := (size.x - total) / 2.0
 		for i in count:
 			var v := views[idx]
-			v.position = Vector2(
+			var pos := Vector2(
 				start_x + i * step,
 				top_y + r * step_y - (SELECT_LIFT if v.selected else 0.0))
+			if _free_positions.has(v.card.key()):
+				pos = _free_positions[v.card.key()]
+			v.position = pos
 			v.z_index = 100 if v.selected else idx
 			idx += 1

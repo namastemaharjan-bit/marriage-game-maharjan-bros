@@ -71,26 +71,24 @@ func _process(_delta: float) -> bool:
 		check(table.maal_info_label.text != "", "maal details are shown")
 		check(table.maal_dialog.dialog_text != "", "maal dialog explains the wild cards")
 
-		# Dragging a card within the hand rearranges it.
+		# Dragging a card inside the hand places it freely.
 		var hv: HandView = table.hand_view
 		hv.size = Vector2(1048, 330)
 		hv.layout_cards()
-		var order_before: Array[String] = []
-		for card3: Card in p.hand:
-			order_before.append(card3.key())
+		check(table.stock_pile.count == table.game.stock.size(),
+			"the stock pile shows the stock count")
 		var first: CardView = hv.views[0]
+		var target := Vector2(500, 40)
 		hv._on_drag_started(first)
-		hv._on_drag_moved(first, Vector2(600, 0))
+		hv._on_drag_moved(first, target - first.position)
 		hv._on_drag_ended(first)
-		var order_after: Array[String] = []
-		for card3: Card in p.hand:
-			order_after.append(card3.key())
-		var sorted_before := order_before.duplicate()
-		sorted_before.sort()
-		var sorted_after := order_after.duplicate()
-		sorted_after.sort()
-		check(sorted_before == sorted_after, "reordering keeps every card")
-		check(order_before != order_after, "dragging a card rearranges the hand")
+		hv.layout_cards()
+		check(hv.views[0].position.is_equal_approx(target),
+			"a dropped card stays where it was placed")
+		hv.clear_free_positions()
+		hv.layout_cards()
+		check(not hv.views[0].position.is_equal_approx(target),
+			"clearing placements fans the hand again")
 
 		# Dropping a card outside the hand is reported to the table.
 		var dropped := {"view": null}

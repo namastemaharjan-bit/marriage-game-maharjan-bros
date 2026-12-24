@@ -11,7 +11,7 @@ var tiplu_label: Label
 var maal_info_label: Label
 var discard_view: CardView
 var discard_count_label: Label
-var stock_button: Button
+var stock_pile: StockPile
 var meld_box: HFlowContainer
 var message_label: Label
 var hand_view: HandView
@@ -84,11 +84,9 @@ func _build_ui() -> void:
 	middle.add_child(discard_col)
 
 	var stock_col := VBoxContainer.new()
-	stock_button = Button.new()
-	stock_button.custom_minimum_size = CardView.CARD_SIZE
-	stock_button.add_theme_font_size_override("font_size", 26)
-	stock_button.pressed.connect(_on_draw)
-	stock_col.add_child(stock_button)
+	stock_pile = StockPile.new()
+	stock_pile.pressed.connect(_on_draw)
+	stock_col.add_child(stock_pile)
 	stock_col.add_child(_make_label(tr("table.stock_hint"), 22))
 	middle.add_child(stock_col)
 
@@ -109,7 +107,6 @@ func _build_ui() -> void:
 	hand_view.size_flags_vertical = Control.SIZE_FILL
 	hand_view.card_clicked.connect(_on_card_clicked)
 	hand_view.card_confirmed.connect(_on_card_confirmed)
-	hand_view.card_reordered.connect(_on_card_reordered)
 	hand_view.card_dropped_outside.connect(_on_card_dropped_outside)
 	root_box.add_child(hand_view)
 
@@ -181,7 +178,7 @@ func _refresh() -> void:
 	for i in range(1, game.players.size()):
 		opponents_box.add_child(_opponent_panel(game.players[i], i == game.turn))
 
-	stock_button.text = tr("table.stock") % game.stock.size()
+	stock_pile.set_count(game.stock.size())
 	if game.discard.is_empty():
 		discard_view.set_face_down(true)
 	else:
@@ -281,17 +278,6 @@ func _on_card_confirmed(view: CardView) -> void:
 	_on_discard()
 
 
-## Dragging a card within the hand rearranges it.
-func _on_card_reordered(from_index: int, to_index: int) -> void:
-	var hand := game.players[0].hand
-	if from_index < 0 or from_index >= hand.size():
-		return
-	var card := hand[from_index]
-	hand.remove_at(from_index)
-	hand.insert(clampi(to_index, 0, hand.size()), card)
-	_refresh()
-
-
 ## Dragging a card onto the discard pile throws it.
 func _on_card_dropped_outside(view: CardView, at: Vector2) -> void:
 	if view.card == null or game.is_over():
@@ -339,6 +325,7 @@ func _on_discard() -> void:
 
 func _on_sort() -> void:
 	game.players[0].sort_hand()
+	hand_view.clear_free_positions()
 	Audio.play("tap")
 	_refresh()
 

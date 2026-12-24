@@ -34,18 +34,23 @@ func _initialize() -> void:
 
 func test_deck() -> void:
 	var pack := Deck.build_pack()
-	check(pack.size() == 156, "pack has 156 cards")
+	check(pack.size() == Deck.pack_size(), "pack has 156 cards + 3 jokers")
+	var jokers := 0
 	var counts := {}
 	for card: Card in pack:
+		if card.printed_joker:
+			jokers += 1
+			continue
 		var key := "%d/%d" % [card.rank, card.suit]
 		counts[key] = counts.get(key, 0) + 1
+	check(jokers == Deck.JOKERS, "pack holds three printed jokers")
 	var all_three := true
 	for key: String in counts:
 		if counts[key] != 3:
 			all_three = false
 	check(all_three and counts.size() == 52, "each of the 52 cards appears exactly 3 times")
 
-	var deal := Deck.deal(4, 0, 42)
+	var deal := Deck.deal(4, Deck.JOKERS, 42)
 	var hands: Array = deal["hands"]
 	check(hands.size() == 4, "4 hands dealt")
 	var hand_total := 0
@@ -53,7 +58,12 @@ func test_deck() -> void:
 		hand_total += hand.size()
 	check(hand_total == 84, "4 players x 21 cards")
 	check(deal["discard"] is Card, "starter discard exists")
-	check(deal["stock"].size() == 156 - 84 - 1, "stock holds the rest")
+	check(deal["stock"].size() == Deck.pack_size() - 84 - 1, "stock holds the rest")
+	for s in 20:
+		var d := Deck.deal(5, Deck.JOKERS, s)
+		if (d["discard"] as Card).printed_joker:
+			check(false, "starter discard is never a joker (seed %d)" % s)
+	check(true, "starter discard is never a joker")
 
 
 func test_maal() -> void:
@@ -138,7 +148,7 @@ func test_game_flow() -> void:
 	var game := Game.new(4, 7)
 	check(game.players.size() == 4, "game has 4 players")
 	check(game.players[0].hand.size() == 21, "each player starts with 21 cards")
-	check(game.stock.size() == 156 - 84 - 1, "stock after deal")
+	check(game.stock.size() == Deck.pack_size() - 84 - 1, "stock after deal")
 	check(game.phase == Game.Phase.DRAW, "starts in draw phase")
 
 	check(game.draw_stock(), "can draw from stock")
@@ -178,6 +188,11 @@ func test_game_flow() -> void:
 func test_see_and_declare() -> void:
 	var game := Game.new(2, 3)
 	var p := game.players[0]
+	# Only one real card in the stock: the maal must never be a printed joker.
+	game.stock.clear()
+	game.stock.append(Card.joker(0))
+	game.stock.append(c(9, 3))
+	game.stock.append(Card.joker(1))
 	p.hand.clear()
 	for card: Card in [c(2, 0), c(3, 0), c(4, 0), c(2, 1), c(3, 1), c(4, 1), c(2, 2), c(3, 2), c(4, 2),
 			c(9, 0), c(10, 0), c(11, 0), c(5, 3)]:
@@ -189,6 +204,7 @@ func test_see_and_declare() -> void:
 	check(game.see_maal(melds), "see_maal succeeds")
 	check(p.seen, "player is seen")
 	check(game.tiplu != null and game.maal != null, "tiplu and maal exist")
+	check(not game.tiplu.printed_joker, "the maal card is never a printed joker")
 	check(p.melds.size() == 3, "three melds laid down")
 	check(p.hand.size() == 4, "hand shrinks by 9 cards")
 	check(not game.can_see(p), "cannot see twice")
