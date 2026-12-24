@@ -105,9 +105,8 @@ func _on_drag_ended(view: CardView) -> void:
 			if target != _drag_index:
 				card_reordered.emit(_drag_index, target)
 		else:
-			# Open space: the card stays exactly where it was dropped.
-			var clamped := view.position.clamp(Vector2.ZERO, size - CardView.CARD_SIZE)
-			_free_positions[view.card.key()] = clamped
+			# Open space: the card settles into the nearest free spot.
+			place_free(view, view.position)
 	_drag_index = -1
 	layout_cards()
 
@@ -141,20 +140,68 @@ func _effective_position(v: CardView) -> Vector2:
 
 
 ## Places a card freely (e.g. when it was dropped above the hand, in the
-## middle of the table). Positions are kept per card until sorted.
+## middle of the table). If the spot is taken, the card settles into the
+## nearest position that does not cover another card.
 func place_free(view: CardView, local_pos: Vector2) -> void:
 	if view.card == null or size.x <= 0.0 or size.y <= 0.0:
 		return
+	var p := _clamp_to_table(local_pos)
+	p = _nearest_free_spot(p, view.card.key())
+	_free_positions[view.card.key()] = p
+	layout_cards()
+
+
+func _clamp_to_table(local_pos: Vector2) -> Vector2:
 	var viewport := get_viewport_rect().size
 	var min_x := 8.0 - global_position.x
 	var max_x := viewport.x - global_position.x - CardView.CARD_SIZE.x - 8.0
 	var min_y := 8.0 - global_position.y
 	var max_y := size.y - CardView.CARD_SIZE.y
-	var p := Vector2(
+	return Vector2(
 		clampf(local_pos.x, minf(min_x, 0.0), maxf(max_x, 0.0)),
 		clampf(local_pos.y, minf(min_y, 0.0), maxf(max_y, 0.0)))
-	_free_positions[view.card.key()] = p
-	layout_cards()
+
+
+func _card_rects(exclude_key: String) -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for v in views:
+		if v.card == null or v.card.key() == exclude_key:
+			continue
+		rects.append(Rect2(_effective_position(v), CardView.CARD_SIZE))
+	return rects
+
+
+func _overlaps(pos: Vector2, rects: Array[Rect2]) -> bool:
+	var rect := Rect2(pos, CardView.CARD_SIZE)
+	for other: Rect2 in rects:
+		if rect.intersects(other):
+			return true
+	return false
+
+
+## Nearest position to [param pos] that does not overlap any other card.
+func _nearest_free_spot(pos: Vector2, exclude_key: String) -> Vector2:
+	var obstacles := _card_rects(exclude_key)
+	if not _overlaps(pos, obstacles):
+		return pos
+	var step := CardView.CARD_SIZE + Vector2(4, 4)
+	for ring in range(1, 10):
+		var best := Vector2()
+		var best_dist := INF
+		for dx in range(-ring, ring + 1):
+			for dy in range(-ring, ring + 1):
+				if maxi(absi(dx), absi(dy)) != ring:
+					continue
+				var cand := _clamp_to_table(pos + Vector2(dx * step.x, dy * step.y))
+				if _overlaps(cand, obstacles):
+					continue
+				var d := cand.distance_to(pos)
+				if d < best_dist:
+					best_dist = d
+					best = cand
+		if best_dist < INF:
+			return best
+	return pos
 
 
 ## Drops every manual placement, e.g. after sorting.

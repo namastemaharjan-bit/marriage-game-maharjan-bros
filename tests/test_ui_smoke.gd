@@ -74,17 +74,36 @@ func _process(_delta: float) -> bool:
 		# Dragging a card inside the hand places it freely.
 		var hv: HandView = table.hand_view
 		hv.size = Vector2(1048, 330)
+		hv.position = Vector2(16, 1500)
 		hv.layout_cards()
 		check(table.stock_pile.count == table.game.stock.size(),
 			"the stock pile shows the stock count")
 		var first: CardView = hv.views[0]
-		var target := Vector2(500, 40)
+		var target := Vector2(700, -100)
 		hv._on_drag_started(first)
 		hv._on_drag_moved(first, target - first.position)
 		hv._on_drag_ended(first)
 		hv.layout_cards()
 		check(hv.views[0].position.is_equal_approx(target),
 			"a dropped card stays where it was placed")
+
+		# Dropping onto an occupied spot settles nearby without covering.
+		var second: CardView = hv.views[1]
+		hv._on_drag_started(second)
+		hv._on_drag_moved(second, target - second.position)
+		hv._on_drag_ended(second)
+		hv.layout_cards()
+		var covers := false
+		for i in hv.views.size():
+			if i == 1:
+				continue
+			if Rect2(second.position, CardView.CARD_SIZE).intersects(
+					Rect2(hv.views[i].position, CardView.CARD_SIZE)):
+				covers = true
+		check(not covers, "a dropped card never covers another card")
+		check(second.position.distance_to(target) < 250.0,
+			"the card settles near where it was dropped")
+
 		hv.clear_free_positions()
 		hv.layout_cards()
 		check(not hv.views[0].position.is_equal_approx(target),
@@ -114,9 +133,8 @@ func _process(_delta: float) -> bool:
 		check(dropped["view"] == far, "dropping outside the hand is reported")
 
 		# A card dropped in the middle of the table stays there.
-		hv.position = Vector2(16, 1500)
 		var middle_card: CardView = hv.views[0]
-		var middle_target := Vector2(300, -200)
+		var middle_target := Vector2(300, -300)
 		hv._on_drag_started(middle_card)
 		hv._on_drag_moved(middle_card, middle_target - middle_card.position)
 		hv._on_drag_ended(middle_card)
