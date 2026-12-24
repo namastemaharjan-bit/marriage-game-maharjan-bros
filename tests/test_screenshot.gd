@@ -26,7 +26,12 @@ func _initialize() -> void:
 		scene_name = args[0]
 	out_path = "res://build/screenshot_%s.png" % scene_name
 	Session.player_count = 4
-	DisplayServer.window_set_size(Vector2i(540, 960))
+	var window_size := Vector2i(540, 960)
+	if args.size() > 1:
+		var wh := str(args[1]).split("x")
+		if wh.size() == 2:
+			window_size = Vector2i(int(wh[0]), int(wh[1]))
+	DisplayServer.window_set_size(window_size)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build"))
 	root.add_child(load(SCENES[scene_name]).instantiate())
 
