@@ -140,6 +140,21 @@ func _process(_delta: float) -> bool:
 			order_after.append(card6.key())
 		check(order_before != order_after, "dropping between cards regroups the hand")
 
+		# A lifted (selected) card still inserts where it is dropped.
+		var sel: CardView = hv.views[0]
+		sel.set_selected(true)
+		hv.layout_cards()
+		var moved_key: String = sel.card.key()
+		var drop_on: CardView = hv.views[2]
+		hv._on_drag_started(sel)
+		hv._on_drag_moved(sel, drop_on.position - sel.position)
+		hv._on_drag_ended(sel)
+		var pos := -1
+		for i in p.hand.size():
+			if p.hand[i].key() == moved_key:
+				pos = i
+		check(pos == 1, "a lifted card inserts in the middle (index %d)" % pos)
+
 		hv.clear_free_positions()
 		hv.layout_cards()
 		check(not hv.views[0].position.is_equal_approx(target),

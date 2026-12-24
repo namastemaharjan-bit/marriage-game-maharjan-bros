@@ -107,15 +107,33 @@ func _on_drag_ended(view: CardView) -> void:
 	layout_cards()
 
 
-## Row-major insertion position for a dropped card.
+## Row-major insertion position for a dropped card. Rows are matched by
+## proximity so a lifted (selected) card still lands between its neighbours.
 func _insertion_index(centre: Vector2) -> int:
-	var key := centre.y * 100000.0 + centre.x
+	var row_ys: Array = []
+	for i in views.size():
+		if i == _drag_index:
+			continue
+		var y := int(round(views[i].position.y / 10.0)) * 10
+		if not row_ys.has(y):
+			row_ys.append(y)
+	row_ys.sort()
+	var my_row := 0
+	var best := INF
+	for r in row_ys.size():
+		var d := absf(float(row_ys[r]) + CardView.CARD_SIZE.y / 2.0 - centre.y)
+		if d < best:
+			best = d
+			my_row = r
 	var target := 0
 	for i in views.size():
 		if i == _drag_index:
 			continue
-		var other := views[i].position + CardView.CARD_SIZE / 2.0
-		if other.y * 100000.0 + other.x < key:
+		var v := views[i]
+		var v_row: int = row_ys.find(int(round(v.position.y / 10.0)) * 10)
+		var is_before := v_row < my_row \
+			or (v_row == my_row and v.position.x + CardView.CARD_SIZE.x / 2.0 < centre.x)
+		if is_before:
 			target += 1
 	return target
 
