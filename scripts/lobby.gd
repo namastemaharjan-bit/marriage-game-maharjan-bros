@@ -93,6 +93,12 @@ func _build_ui() -> void:
 	join_row.add_child(join_button)
 	v.add_child(join_row)
 
+	var quick_button := Button.new()
+	quick_button.text = tr("lobby.quick")
+	quick_button.custom_minimum_size = Vector2(0, 60)
+	quick_button.pressed.connect(func() -> void: _connect_then({"t": "quick"}))
+	v.add_child(quick_button)
+
 	status_label = Label.new()
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

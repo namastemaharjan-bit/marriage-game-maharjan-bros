@@ -40,6 +40,8 @@ func create_room(host_name: String, max_players := 4) -> Dictionary:
 		"game": null,
 		"host": 0,
 		"deadline": 0.0,
+		"public": false,
+		"auto_start": -1.0,
 	}
 	rooms[code] = room
 	return room
@@ -68,6 +70,22 @@ func find_token(token: String) -> Dictionary:
 			if tokens[seat] == token:
 				return {"code": code, "seat": seat}
 	return {}
+
+
+## Quick play: join a waiting public room, or open a new one. Public rooms
+## start on their own once two players are in.
+func quick_join(player_name: String, now: float) -> Dictionary:
+	for code: String in rooms:
+		var room: Dictionary = rooms[code]
+		if room["public"] and room["game"] == null and room["seats"].size() < room["max"]:
+			var joined := join_room(code, player_name)
+			if not joined.has("error"):
+				if joined["seats"].size() >= MIN_PLAYERS and float(joined["auto_start"]) < 0.0:
+					joined["auto_start"] = now + 5.0
+				return joined
+	var room := create_room(player_name, 4)
+	room["public"] = true
+	return room
 
 
 func room_info(room: Dictionary) -> Dictionary:
@@ -100,12 +118,20 @@ func start_room(code: String, now := 0.0) -> bool:
 	return true
 
 
-## Plays for anyone whose turn timer ran out. Returns the rooms that changed.
+## Plays for anyone whose turn timer ran out and starts public rooms that are
+## ready. Returns the rooms that changed.
 func process_timeouts(now: float) -> Array:
 	var changed := []
 	for code: String in rooms:
 		var room: Dictionary = rooms[code]
-		if room["game"] == null or room["deadline"] <= 0.0:
+		if room["game"] == null:
+			if float(room["auto_start"]) > 0.0 and now >= float(room["auto_start"]) \
+					and room["seats"].size() >= MIN_PLAYERS:
+				room["auto_start"] = -1.0
+				start_room(code, now)
+				changed.append(code)
+			continue
+		if room["deadline"] <= 0.0:
 			continue
 		var game: Game = room["game"]
 		if game.is_over():

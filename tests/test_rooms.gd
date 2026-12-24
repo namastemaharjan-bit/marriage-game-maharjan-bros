@@ -72,5 +72,20 @@ func _initialize() -> void:
 	check(game.turn != turn_before, "the server played a turn on timeout")
 	check(rm.rooms[code]["deadline"] > deadline, "deadline is renewed after a timeout")
 
+	# Quick play fills a public room and starts it automatically.
+	var qm := RoomManager.new()
+	var r1 := qm.quick_join("Ann", 10.0)
+	check(r1["public"], "quick play opens a public room")
+	check(float(r1["auto_start"]) < 0.0, "a lone player does not start a game")
+	var r2 := qm.quick_join("Ben", 11.0)
+	check(r2["code"] == r1["code"], "the second player joins the same public room")
+	check(float(r2["auto_start"]) > 0.0, "two players schedule the auto start")
+	check(qm.process_timeouts(12.0).is_empty(), "the game does not start before the delay")
+	var started := qm.process_timeouts(20.0)
+	check(started.has(r1["code"]), "the public room starts after the delay")
+	check(qm.rooms[r1["code"]]["game"] != null, "the public game exists")
+	var r3 := qm.quick_join("Cid", 21.0)
+	check(r3["code"] != r1["code"], "a new public room opens when the old one is playing")
+
 	print("%d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

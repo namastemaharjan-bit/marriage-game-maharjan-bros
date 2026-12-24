@@ -72,8 +72,9 @@ func _process(_delta: float) -> bool:
 		elif st == WebSocketPeer.STATE_CLOSED:
 			_drop(id)
 
-	# Turn timers: the server plays for anyone who takes too long.
+	# Turn timers and auto-starting public rooms.
 	for code: String in rooms.process_timeouts(_now()):
+		_broadcast_room(code)
 		_broadcast_state(code)
 	return false
 
@@ -290,6 +291,16 @@ func _handle(id: int, text: String) -> void:
 			clients[id]["token"] = room["tokens"].back()
 			_send(id, {"t": "token", "token": clients[id]["token"]})
 			_broadcast_room(code)
+		"quick":
+			if clients[id]["room"] != "":
+				_error(id, "You are already at a table.")
+				return
+			var room := rooms.quick_join(clients[id]["name"], _now())
+			clients[id]["room"] = room["code"]
+			clients[id]["seat"] = room["seats"].size() - 1
+			clients[id]["token"] = room["tokens"].back()
+			_send(id, {"t": "token", "token": clients[id]["token"]})
+			_broadcast_room(room["code"])
 		"start":
 			var code: String = clients[id]["room"]
 			if code == "" or clients[id]["seat"] != rooms.rooms[code]["host"]:
@@ -379,7 +390,8 @@ func _leave_room(id: int) -> void:
 		return
 	var room: Dictionary = rooms.rooms[code]
 	var seat: int = c["seat"]
-	if room["game"] == null:
+	var game_over: bool = room["game"] != null and (room["game"] as Game).is_over()
+	if room["game"] == null or game_over:
 		# Before the game starts, free the seat and shift the ones after it.
 		if seat >= 0 and seat < room["seats"].size():
 			room["seats"].remove_at(seat)
