@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Synthesises the game's sound effects (no external assets needed).
 
-The card sounds are soft, papery flicks: band-passed noise with a smooth
-attack and exponential decay, layered with a quieter low-frequency body.
+Card sounds are papery flicks: band-passed noise whose centre frequency
+sweeps downward (the "swish"), a short bright transient (the "snap"), and a
+soft exponential decay. No harsh clicks, no clipping.
 
 Run from the project root:  python3 tools/gen_sounds.py
 Output: assets/sounds/*.wav
@@ -44,14 +45,17 @@ def smooth_env(n, attack=0.004, decay=0.08):
     return out
 
 
-def bandpass(samples, center, q=0.9):
-    """Chamberlin state-variable band-pass."""
-    f = 2.0 * math.sin(math.pi * center / SR)
+def bandpass_sweep(noise, centre_start, centre_end, q=0.8):
+    """Band-pass whose centre slides from start to end over the buffer."""
     qq = 1.0 / q
     low = band = 0.0
     out = []
-    for s in samples:
-        high = s - low - qq * band
+    n = max(1, len(noise))
+    for i, x in enumerate(noise):
+        t = i / n
+        fc = centre_start + (centre_end - centre_start) * t
+        f = 2.0 * math.sin(math.pi * fc / SR)
+        high = x - low - qq * band
         band += f * high
         low += f * band
         out.append(band)
@@ -63,47 +67,41 @@ def normalize(samples, peak=0.6):
     return [s * peak / m for s in samples]
 
 
-def mix(*tracks):
-    length = max(len(t) for t in tracks)
-    out = [0.0] * length
-    for t in tracks:
-        for i, s in enumerate(t):
-            out[i] += s
-    return out
-
-
 def soft_clip(samples):
-    return [math.tanh(1.4 * s) / math.tanh(1.4) for s in samples]
+    return [math.tanh(1.3 * s) / math.tanh(1.3) for s in samples]
 
 
-def card_flick(duration=0.16, center=2400.0, amp=1.0, decay=0.05):
-    """One card: a bright paper tick over a soft body."""
+def card_flick(duration=0.16, centre=2600.0, amp=1.0, decay=0.05):
+    """One card: papery swish plus a tiny bright snap."""
     n = int(duration * SR)
     noise = [random.uniform(-1, 1) for _ in range(n)]
-    body = bandpass(noise, center * 0.62, 0.7)
-    tick = bandpass(noise, center * 1.45, 1.1)
-    env_body = smooth_env(n, 0.004, decay)
-    env_tick = smooth_env(n, 0.001, decay * 0.35)
-    out = [(body[i] * env_body[i] * 1.0 + tick[i] * env_tick[i] * 0.45) * amp
-           for i in range(n)]
-    return normalize(soft_clip(out), 0.55 * amp)
+    swish = bandpass_sweep(noise, centre * 1.5, centre * 0.55)
+    snap = bandpass_sweep(noise, centre * 2.1, centre * 1.7, q=1.6)
+    env_swish = smooth_env(n, 0.003, decay)
+    env_snap = smooth_env(n, 0.0006, decay * 0.22)
+    out = [swish[i] * env_swish[i] + snap[i] * env_snap[i] * 0.35 for i in range(n)]
+    return normalize(soft_clip(out), 0.5 * amp)
 
 
-def shuffle(duration=0.85, flicks=14):
-    """Several overlapping soft flicks, like a gentle riffle."""
+def shuffle(duration=0.9, flicks=16):
+    """Overlapping soft flicks over a quiet brushed bed."""
     n = int(duration * SR)
     out = [0.0] * n
     for _ in range(flicks):
         t = random.uniform(0.0, duration - 0.18)
-        flick = card_flick(0.16, center=random.uniform(1900, 3200), amp=random.uniform(0.35, 0.7))
+        flick = card_flick(0.17, centre=random.uniform(1900, 3300), amp=random.uniform(0.3, 0.6))
         start = int(t * SR)
         for i, s in enumerate(flick):
             if start + i < n:
                 out[start + i] += s
-    return normalize(out, 0.5)
+    bed_noise = [random.uniform(-1, 1) for _ in range(n)]
+    bed = bandpass_sweep(bed_noise, 1200.0, 700.0, q=0.6)
+    bed_env = smooth_env(n, 0.06, 0.35)
+    out = [out[i] + bed[i] * bed_env[i] * 0.1 for i in range(n)]
+    return normalize(out, 0.45)
 
 
-def tone(freq, duration, attack=0.01, decay=0.35, amp=0.5, harmonics=(1.0, 0.25, 0.1)):
+def tone(freq, duration, attack=0.012, decay=0.4, amp=0.3, harmonics=(1.0, 0.18, 0.06)):
     """A soft bell-like tone with a gentle attack."""
     n = int(duration * SR)
     a = max(1, int(attack * SR))
@@ -118,29 +116,29 @@ def tone(freq, duration, attack=0.01, decay=0.35, amp=0.5, harmonics=(1.0, 0.25,
 
 
 def chime():
-    """Win jingle: a soft ascending arpeggio."""
-    notes = [523.25, 659.25, 783.99, 1046.5]
-    length = int(1.4 * SR)
+    """Win jingle: a warm, soft arpeggio."""
+    notes = [392.0, 493.88, 587.33, 783.99]
+    length = int(1.5 * SR)
     out = [0.0] * length
     for k, f in enumerate(notes):
-        seg = tone(f, 0.9, attack=0.008, decay=0.3, amp=0.32)
-        start = int(k * 0.13 * SR)
+        seg = tone(f, 1.0, attack=0.01, decay=0.42, amp=0.28)
+        start = int(k * 0.14 * SR)
         for i, s in enumerate(seg):
             if start + i < length:
                 out[start + i] += s
-    return normalize(out, 0.55)
+    return normalize(out, 0.5)
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    write_wav("draw.wav", card_flick(0.15, center=2600, decay=0.045))
-    write_wav("discard.wav", card_flick(0.17, center=2000, decay=0.055))
-    write_wav("deal.wav", card_flick(0.12, center=2800, decay=0.035, amp=0.8))
-    write_wav("shuffle.wav", shuffle(0.85, 14))
-    write_wav("see.wav", shuffle(0.5, 8))
+    write_wav("draw.wav", card_flick(0.15, centre=2700, decay=0.045))
+    write_wav("discard.wav", card_flick(0.17, centre=2100, decay=0.055))
+    write_wav("deal.wav", card_flick(0.12, centre=2900, decay=0.035, amp=0.8))
+    write_wav("shuffle.wav", shuffle(0.9, 16))
+    write_wav("see.wav", shuffle(0.55, 9))
     write_wav("win.wav", chime())
-    write_wav("tap.wav", tone(880.0, 0.12, attack=0.004, decay=0.04, amp=0.3))
-    print("wrote", sorted(os.listdir(OUT)))
+    write_wav("tap.wav", tone(880.0, 0.12, attack=0.004, decay=0.04, amp=0.25))
+    print("wrote", sorted(f for f in os.listdir(OUT) if f.endswith(".wav")))
 
 
 if __name__ == "__main__":
