@@ -47,29 +47,30 @@ func _connect() -> bool:
 	_deadline = Time.get_ticks_msec() + TIMEOUT_MS
 	var host := str(_settings["host"])
 	var port := int(_settings["port"])
-	if bool(_settings.get("tls", true)):
-		var tls := StreamPeerTLS.new()
-		if tls.connect_to_host(host, port, TLSOptions.client()) != OK:
-			return false
-		_peer = tls
-		while true:
-			_peer.poll()
-			var status: int = tls.get_status()
-			if status == StreamPeerTLS.STATUS_CONNECTED:
-				return true
-			if status == StreamPeerTLS.STATUS_ERROR or Time.get_ticks_msec() > _deadline:
-				return false
-			OS.delay_msec(5)
 	var tcp := StreamPeerTCP.new()
 	if tcp.connect_to_host(host, port) != OK:
 		return false
-	_peer = tcp
 	while true:
-		_peer.poll()
-		var status: int = tcp.get_status()
+		tcp.poll()
+		var status := tcp.get_status()
 		if status == StreamPeerTCP.STATUS_CONNECTED:
-			return true
+			break
 		if status != StreamPeerTCP.STATUS_CONNECTING or Time.get_ticks_msec() > _deadline:
+			return false
+		OS.delay_msec(5)
+	if not bool(_settings.get("tls", true)):
+		_peer = tcp
+		return true
+	var tls := StreamPeerTLS.new()
+	if tls.connect_to_stream(tcp, host, TLSOptions.client()) != OK:
+		return false
+	_peer = tls
+	while true:
+		tls.poll()
+		var tls_status := tls.get_status()
+		if tls_status == StreamPeerTLS.STATUS_CONNECTED:
+			return true
+		if tls_status == StreamPeerTLS.STATUS_ERROR or Time.get_ticks_msec() > _deadline:
 			return false
 		OS.delay_msec(5)
 	return false
