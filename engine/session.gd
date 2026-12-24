@@ -36,3 +36,6 @@ static func clear_token() -> void:
 	reconnect_token = ""
 	var cfg := ConfigFile.new()
 	cfg.save(SESSION_FILE)
+
+## Server addresses tried in order when the typed one does not answer.
+const DEFAULT_SERVERS := ["ws://10.0.0.22:9080", "ws://100.92.33.8:9080"]

@@ -16,9 +16,6 @@ var start_button: Button
 var code_label: Label
 var _room: Dictionary = {}
 var _server_url := ""
-## Addresses tried in order when connecting: the typed one first, then the
-## last used, then these known ones (LAN, then Tailscale for other networks).
-const DEFAULT_SERVERS := ["ws://10.0.0.22:9080", "ws://100.92.33.8:9080"]
 var _queue: Array[String] = []
 var _attempt := 0
 var qr_view: QRView
@@ -211,7 +208,7 @@ func _candidates() -> Array[String]:
 	var prefs := ConfigFile.new()
 	if prefs.load("user://prefs.cfg") == OK:
 		list.append(str(prefs.get_value("net", "server", "")))
-	list.append_array(DEFAULT_SERVERS)
+	list.append_array(Session.DEFAULT_SERVERS)
 	var out: Array[String] = []
 	for url in list:
 		if url == "" or out.has(url):

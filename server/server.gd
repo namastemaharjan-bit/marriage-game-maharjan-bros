@@ -343,6 +343,20 @@ func _handle(id: int, text: String) -> void:
 			_leave_room(id)
 		"voice":
 			_relay_voice(id, msg)
+		"send_code":
+			var email := str(msg.get("email", "")).strip_edges()
+			var code := str(msg.get("code", "")).strip_edges()
+			if email == "" or code == "":
+				_send(id, {"t": "code_error", "msg": "Missing email or code."})
+				return
+			var settings := Mailer.load_settings()
+			var mailer := Mailer.new(settings)
+			var err := mailer.send(email, "Marriage activation code",
+				"तपाईंको Marriage खाताको एक्टिभेसन कोड: %s\n\nYour Marriage activation code: %s" % [code, code])
+			if err != "":
+				_send(id, {"t": "code_error", "msg": err})
+			else:
+				_send(id, {"t": "code_sent"})
 		"ping":
 			_send(id, {"t": "pong"})
 

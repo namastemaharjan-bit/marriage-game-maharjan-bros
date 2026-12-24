@@ -6,6 +6,7 @@ const MENU_SCENE := "res://scenes/main.tscn"
 
 var signup_mode := false
 var activation_mode := false
+var _code_net: NetClient
 var pending_identifier := ""
 
 var title_label: Label
@@ -156,9 +157,10 @@ func _on_primary() -> void:
 			error_label.text = tr(err)
 			return
 		var pending := Accounts.pending_activation(username)
+		var signup_email := email_edit.text.strip_edges()
 		signup_mode = false
 		_apply_mode()
-		error_label.text = (tr("auth.created") % str(pending.get("code", ""))) + "\n" + tr("auth.email_note")
+		_request_activation_email(signup_email, str(pending.get("code", "")))
 		return
 	var login_err := Accounts.login(username, password)
 	if login_err == "auth.err_not_active":
@@ -176,3 +178,51 @@ func _on_primary() -> void:
 	Session.player_name = Session.username.capitalize()
 	Audio.play("tap")
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+func _process(_delta: float) -> void:
+	if _code_net != null:
+		_code_net.poll()
+
+
+func _server_url() -> String:
+	var prefs := ConfigFile.new()
+	if prefs.load("user://prefs.cfg") == OK:
+		var url := str(prefs.get_value("net", "server", ""))
+		if url != "":
+			return url
+	return Session.DEFAULT_SERVERS[0]
+
+
+## Asks the server to email the activation code; falls back to showing it.
+func _request_activation_email(email: String, code: String) -> void:
+	if email == "":
+		error_label.text = (tr("auth.created") % code) + "\n" + tr("auth.email_note")
+		return
+	error_label.text = tr("auth.sending_email")
+	var handled := [false]
+	_code_net = NetClient.new()
+	_code_net.opened.connect(func() -> void:
+		_code_net.send({"t": "hello", "name": "signup"})
+		_code_net.send({"t": "send_code", "email": email, "code": code}))
+	_code_net.message.connect(func(msg: Dictionary) -> void:
+		if handled[0]:
+			return
+		match msg.get("t", ""):
+			"code_sent":
+				handled[0] = true
+				error_label.text = tr("auth.code_emailed") % email
+			"code_error":
+				handled[0] = true
+				error_label.text = (tr("auth.created") % code) + "\n" + tr("auth.email_note") \
+					+ "\n" + str(msg.get("msg", ""))
+		if handled[0] and _code_net != null:
+			_code_net.close()
+			_code_net = null)
+	_code_net.closed.connect(func() -> void:
+		if not handled[0] and _code_net != null:
+			error_label.text = (tr("auth.created") % code) + "\n" + tr("auth.email_note")
+			_code_net = null)
+	if _code_net.connect_to_url(_server_url()) != OK:
+		_code_net = null
+		error_label.text = (tr("auth.created") % code) + "\n" + tr("auth.email_note")

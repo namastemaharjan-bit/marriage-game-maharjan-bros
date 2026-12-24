@@ -93,6 +93,13 @@ each player what they are allowed to know.
   APK declares `RECORD_AUDIO` and `INTERNET`. The server also serves the
   built APKs over HTTP on port 9081 (`http://<host>:9081/`) for downloading.
 
+## Email (activation codes)
+
+Copy `smtp.cfg.example` to `smtp.cfg` and fill in your mail account
+(Gmail needs an app password). `smtp.cfg` is git-ignored. The server sends the
+activation code when the sign-up screen asks for it; without it the code is
+shown in the app instead.
+
 ## Android
 
 ```sh

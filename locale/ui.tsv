@@ -133,3 +133,5 @@ auth.created	खाता खुल्यो। एक्टिभेसन क�
 auth.email_note	(इमेल पठाउने सेवा जोडिएको छैन, कोड यहाँ देखिएको छ।)	(Email delivery is not set up, the code is shown here.)
 auth.activated	खाता सक्रिय भयो। अब लग इन गर्नुहोस्।	Account activated. You can log in now.
 auth.err_code	कोड मिलेन।	Wrong activation code.
+auth.sending_email	इमेल पठाउँदै...	Sending the email...
+auth.code_emailed	एक्टिभेसन कोड %s मा पठाइयो।	The activation code was sent to %s.

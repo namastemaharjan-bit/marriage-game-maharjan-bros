@@ -1,0 +1,7 @@
+[smtp]
+host="smtp.gmail.com"
+port=465
+tls=true
+user="namastemaharjan@gmail.com"
+pass="APP PASSWORD HERE"
+from="namastemaharjan@gmail.com"

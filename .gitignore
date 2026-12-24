@@ -23,3 +23,6 @@ Thumbs.db
 
 # Machine-specific export config (contains keystore paths and passwords)
 export_presets.cfg
+
+# Mail credentials (never commit)
+smtp.cfg
