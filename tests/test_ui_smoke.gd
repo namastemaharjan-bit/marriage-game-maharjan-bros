@@ -71,6 +71,17 @@ func _process(_delta: float) -> bool:
 		check(table.maal_info_label.text != "", "maal details are shown")
 		check(table.maal_dialog.dialog_text != "", "maal dialog explains the wild cards")
 
+		# Start groups can be shown for points.
+		p.pending_shows = [[c(6, 1, 0), c(6, 1, 1), c(6, 1, 2)]]
+		for card4: Card in p.pending_shows[0]:
+			p.hand.append(card4)
+		var melds_before: int = p.melds.size()
+		table._offer_start_shows()
+		check(table.show_dialog.dialog_text != "", "the start-group dialog explains the option")
+		table._on_show_confirmed()
+		check(p.melds.size() == melds_before + 1, "showing a start group lays it down")
+		check(p.bonus_points >= Game.START_SHOW_POINTS, "showing a start group scores")
+
 		# Dragging a card inside the hand places it freely.
 		var hv: HandView = table.hand_view
 		hv.size = Vector2(1048, 330)

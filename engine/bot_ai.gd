@@ -16,10 +16,11 @@ static func take_turn(game: Game, difficulty := Difficulty.NORMAL) -> bool:
 	else:
 		game.draw_stock()
 
-	# See the maal when three pure melds are available (easy bots hesitate).
+	# See the maal when the remaining pure melds are available (easy bots hesitate).
 	if game.can_see(p) and (difficulty != Difficulty.EASY or randf() < 0.5):
-		var pure := MeldFinder.find_pure_melds(p.hand, Game.PURE_MELDS_TO_SEE)
-		if pure.size() >= Game.PURE_MELDS_TO_SEE:
+		var needed := game.pure_melds_needed(p)
+		var pure := MeldFinder.find_pure_melds(p.hand, needed)
+		if pure.size() >= needed:
 			game.see_maal(pure)
 
 	# Go out if possible (easy bots sometimes miss it).

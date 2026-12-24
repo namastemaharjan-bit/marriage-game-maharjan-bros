@@ -27,6 +27,7 @@ func _initialize() -> void:
 	test_see_and_declare()
 	test_bot_game()
 	test_card_names()
+	test_start_shows()
 	test_voice()
 	print("%d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
@@ -281,6 +282,44 @@ func test_card_names() -> void:
 	check(c(12, 1).nepali_name() == "रानी", "queen is रानी")
 	check(c(13, 3).nepali_name() == "राजा", "king is राजा")
 	check(Card.joker(0).nepali_name() == "जोकर", "joker is जोकर")
+
+
+func test_start_shows() -> void:
+	var hand: Array[Card] = [c(5, 1, 0), c(5, 1, 1), c(5, 1, 2), c(8, 0), c(8, 1), c(8, 2), c(9, 3)]
+	var groups: Array = Game.find_start_shows(hand)
+	check(groups.size() == 2, "a tunnela and a trial are found")
+	check(Meld.is_tunnela(groups[0]), "three identical cards form a tunnela")
+	check(Meld.is_trial(groups[1]), "three suits of one rank form a trial")
+	check(Game.find_start_shows([c(2, 0), c(3, 1), c(4, 2)] as Array[Card]).is_empty(),
+		"unrelated cards are not a start group")
+
+	var game := Game.new(2, 9)
+	var p := game.players[0]
+	p.hand.clear()
+	for card: Card in [c(6, 1, 0), c(6, 1, 1), c(6, 1, 2), c(10, 0), c(2, 3)]:
+		p.hand.append(card)
+	p.melds.clear()
+	p.bonus_points = 0
+	p.pending_shows = Game.find_start_shows(p.hand)
+	var hand_size := p.hand.size()
+	check(game.expose_show(0, p.pending_shows[0]), "showing a start group succeeds")
+	check(p.melds.size() == 1, "the shown group is laid on the table")
+	check(p.hand.size() == hand_size - 3, "the shown cards leave the hand")
+	check(p.bonus_points == Game.START_SHOW_POINTS, "showing earns its points")
+	check(p.pending_shows.is_empty(), "the group is no longer pending")
+
+	# A laid pure meld counts toward seeing the maal.
+	var g2 := Game.new(2, 10)
+	var q := g2.players[0]
+	q.hand.clear()
+	q.melds.clear()
+	q.melds.append([c(2, 0), c(3, 0), c(4, 0)])
+	for card: Card in [c(2, 1), c(3, 1), c(4, 1), c(9, 3), c(10, 3), c(11, 3), c(5, 2)]:
+		q.hand.append(card)
+	g2.phase = Game.Phase.ACT
+	g2.drawn = c(5, 2)
+	check(g2.pure_melds_needed(q) == 2, "one laid meld leaves two to find")
+	check(g2.can_see(q), "two more pure melds in hand allow seeing")
 
 
 func test_voice() -> void:

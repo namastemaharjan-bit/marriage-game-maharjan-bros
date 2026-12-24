@@ -12,6 +12,8 @@ const PURE_MELDS_TO_SEE := 3
 
 const GOING_OUT_BONUS := 15
 const UNSEEN_PENALTY := 10
+## Points for showing a same-rank triple at the start.
+const START_SHOW_POINTS := 5
 
 var players: Array[Player] = []
 var stock: Array[Card] = []
@@ -35,6 +37,7 @@ func _init(player_count := 4, seed_value := -1) -> void:
 		var p := Player.new("Player %d" % (i + 1))
 		p.hand.assign(deal["hands"][i])
 		p.sort_hand()
+		p.pending_shows = find_start_shows(p.hand)
 		players.append(p)
 	discard.append(deal["discard"])
 	stock.assign(deal["stock"])
@@ -135,10 +138,106 @@ func _advance_turn() -> void:
 	turn = (turn + 1) % players.size()
 
 
+## Same-rank triples (three identical cards, or three suits of one rank) that
+## a player may show at the start of a hand for points.
+static func find_start_shows(hand: Array[Card]) -> Array:
+	var groups: Array = []
+	var by_rank := {}
+	for c: Card in hand:
+		if not by_rank.has(c.rank):
+			by_rank[c.rank] = []
+		by_rank[c.rank].append(c)
+	for rank: int in by_rank:
+		var pool: Array = (by_rank[rank] as Array).duplicate()
+		while pool.size() >= 3:
+			var group: Array = []
+			var first: Card = pool[0]
+			var same: Array = []
+			for c: Card in pool:
+				if c.suit == first.suit:
+					same.append(c)
+			if same.size() >= 3:
+				group = [same[0], same[1], same[2]]
+			else:
+				var suits := {}
+				for c: Card in pool:
+					if not suits.has(c.suit):
+						suits[c.suit] = true
+						group.append(c)
+					if group.size() == 3:
+						break
+			if group.size() < 3:
+				break
+			groups.append(group)
+			for c: Card in group:
+				pool.erase(c)
+	return groups
+
+
+func _same_meld(a: Array, b: Array) -> bool:
+	if a.size() != b.size():
+		return false
+	for card: Card in a:
+		var found := false
+		for other: Card in b:
+			if card.same_card(other):
+				found = true
+				break
+		if not found:
+			return false
+	return true
+
+
+## Shows one of the start groups: the cards go to the table and the player
+## earns [constant START_SHOW_POINTS].
+func expose_show(player_index: int, meld: Array) -> bool:
+	var p := players[player_index]
+	var pending_index := -1
+	for i in p.pending_shows.size():
+		if _same_meld(p.pending_shows[i], meld):
+			pending_index = i
+			break
+	if pending_index == -1:
+		return false
+	for card: Card in meld:
+		if _index_of(p.hand, card) == -1:
+			return false
+	p.pending_shows.remove_at(pending_index)
+	for card: Card in meld:
+		p.hand.remove_at(_index_of(p.hand, card))
+	var shown: Array[Card] = []
+	shown.assign(meld)
+	p.melds.append(shown)
+	p.bonus_points += START_SHOW_POINTS
+	_log("%s showed a start group for %d points." % [p.name, START_SHOW_POINTS])
+	return true
+
+
+## Keeps everything hidden.
+func keep_shows(player_index: int) -> void:
+	players[player_index].pending_shows.clear()
+
+
+## How many more pure melds a player needs to see the maal.
+func pure_melds_needed(p: Player) -> int:
+	return maxi(0, PURE_MELDS_TO_SEE - _pure_laid(p))
+
+
+func _pure_laid(p: Player) -> int:
+	var count := 0
+	for m: Array in p.melds:
+		if Meld.is_pure(m):
+			count += 1
+	return count
+
+
 func can_see(p: Player) -> bool:
 	if p.seen or phase != Phase.ACT or p != current():
 		return false
-	return MeldFinder.find_pure_melds(p.hand, PURE_MELDS_TO_SEE).size() >= PURE_MELDS_TO_SEE
+	var needed := pure_melds_needed(p)
+	if needed == 0:
+		return true
+	return MeldFinder.find_pure_melds(p.hand, needed).size() >= needed
 
 
 ## Lays [param melds] (pure, disjoint, from hand) down and looks at the tiplu.
@@ -148,7 +247,7 @@ func see_maal(melds: Array) -> bool:
 	var p := current()
 	if p.seen:
 		return false
-	if melds.size() < PURE_MELDS_TO_SEE:
+	if melds.size() < pure_melds_needed(p):
 		return false
 	var indices: Array[int] = []
 	for m: Array in melds:
@@ -260,7 +359,7 @@ func _score_hand() -> void:
 	hand_scores.clear()
 	for i in players.size():
 		var p := players[i]
-		var pts := maal_points(p)
+		var pts := maal_points(p) + p.bonus_points
 		if i == winner:
 			pts += GOING_OUT_BONUS
 		hand_scores.append(pts)

@@ -91,6 +91,9 @@ func start_room(code: String, now := 0.0) -> bool:
 	var game := Game.new(seats.size())
 	for i in seats.size():
 		game.players[i].name = seats[i]
+		# Online, start groups are shown automatically (no dialog).
+		for meld: Array in game.players[i].pending_shows.duplicate():
+			game.expose_show(i, meld)
 	room["game"] = game
 	room["deadline"] = now + TURN_SECONDS
 	return true
@@ -146,7 +149,8 @@ func act(code: String, seat: int, action: Dictionary) -> bool:
 		"draw_discard":
 			return game.draw_discard()
 		"see":
-			var pure := MeldFinder.find_pure_melds(game.players[seat].hand, Game.PURE_MELDS_TO_SEE)
+			var needed := game.pure_melds_needed(game.players[seat])
+			var pure := MeldFinder.find_pure_melds(game.players[seat].hand, needed)
 			return game.see_maal(pure)
 		"discard":
 			if not action.has("card"):

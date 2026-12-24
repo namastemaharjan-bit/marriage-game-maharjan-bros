@@ -20,6 +20,7 @@ var declare_button: Button
 var discard_button: Button
 var results_dialog: AcceptDialog
 var maal_dialog: AcceptDialog
+var show_dialog: ConfirmationDialog
 
 var _selected_card: Card = null
 var _bots_running := false
@@ -138,6 +139,12 @@ func _build_ui() -> void:
 	maal_dialog = AcceptDialog.new()
 	add_child(maal_dialog)
 
+	show_dialog = ConfirmationDialog.new()
+	show_dialog.title = tr("table.show_option_title")
+	show_dialog.confirmed.connect(_on_show_confirmed)
+	show_dialog.canceled.connect(_on_show_kept)
+	add_child(show_dialog)
+
 
 func _make_label(text: String, font_size: int) -> Label:
 	var l := Label.new()
@@ -163,6 +170,42 @@ func _start_game() -> void:
 	Audio.play("shuffle")
 	_refresh()
 	_run_bots()
+	_offer_start_shows()
+
+
+## Same-rank triples dealt at the start may be shown for points. Bots always
+## show theirs; the human is asked.
+func _offer_start_shows() -> void:
+	for i in range(1, game.players.size()):
+		var bot := game.players[i]
+		for meld: Array in bot.pending_shows.duplicate():
+			game.expose_show(i, meld)
+	var human := game.players[0]
+	if human.pending_shows.is_empty():
+		_refresh()
+		return
+	var lines: Array[String] = []
+	for meld: Array in human.pending_shows:
+		var names: Array[String] = []
+		for card: Card in meld:
+			names.append("%s%s" % [card.rank_name(), Card.SUIT_SYMBOLS[card.suit]])
+		lines.append(" ".join(names))
+	show_dialog.dialog_text = (tr("table.show_option_text") % "\n".join(lines)).replace("\\n", "\n")
+	show_dialog.get_ok_button().text = tr("table.show_ok")
+	show_dialog.get_cancel_button().text = tr("table.show_keep")
+	show_dialog.popup_centered()
+
+
+func _on_show_confirmed() -> void:
+	for meld: Array in game.players[0].pending_shows.duplicate():
+		game.expose_show(0, meld)
+	Audio.play("deal")
+	_refresh()
+
+
+func _on_show_kept() -> void:
+	game.keep_shows(0)
+	_refresh()
 
 
 func _clear(box: Node) -> void:
@@ -241,14 +284,18 @@ func _opponent_panel(p: Player, is_turn: bool) -> Control:
 	panel.add_theme_stylebox_override("panel", style)
 
 	var v := VBoxContainer.new()
-	var name_label := _make_label(p.name, 22)
-	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	v.add_child(name_label)
+	v.add_child(_make_label(p.name, 22))
 	v.add_child(_make_label(tr("table.cards") % p.hand.size(), 20))
-	var status := _make_label(
-		tr("table.seen_melds") % p.melds.size() if p.seen else tr("table.not_seen"), 18)
-	status.add_theme_color_override("font_color",
-		Color(1.0, 0.85, 0.3) if p.seen else Color(0.7, 0.7, 0.7))
+	var status: Label
+	if p.seen:
+		status = _make_label(tr("table.seen_melds") % p.melds.size(), 18)
+		status.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	elif p.melds.size() > 0:
+		status = _make_label(tr("table.shown_melds") % p.melds.size(), 18)
+		status.add_theme_color_override("font_color", Color(0.75, 0.85, 0.75))
+	else:
+		status = _make_label(tr("table.not_seen"), 18)
+		status.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
 	v.add_child(status)
 	panel.add_child(v)
 	return panel
@@ -333,7 +380,8 @@ func _on_see() -> void:
 	var human := game.players[0]
 	if not game.can_see(human):
 		return
-	var pure := MeldFinder.find_pure_melds(human.hand, Game.PURE_MELDS_TO_SEE)
+	var needed := game.pure_melds_needed(human)
+	var pure := MeldFinder.find_pure_melds(human.hand, needed)
 	if game.see_maal(pure):
 		Audio.play("see")
 		_refresh()

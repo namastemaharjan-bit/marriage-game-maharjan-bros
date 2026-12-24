@@ -76,3 +76,8 @@ voice.permission_denied	माइक अनुमति दिइएन।	Micro
 table.maal_info	पोप्लु %s · झिप्लु %s · अल्टर %s	Poplu %s · Jhiplu %s · Alter %s
 table.maal_seen	माल हेरियो	Maal seen
 table.maal_dialog	माल: %s\n\nजोकर कार्ड (जुनसुकै ठाउँमा चल्ने): %s\n\nअंक: माल %s, पोप्लु %s, झिप्लु %s, अल्टर %s	Maal: %s\n\nWild cards (play anywhere): %s\n\nPoints: maal %s, poplu %s, jhiplu %s, alter %s
+table.shown_melds	%d समूह देखाइएको	%d melds shown
+table.show_option_title	सुरुको समूह	Start group
+table.show_option_text	तपाईंसँग सुरुमै यी समूह छन्:\n%s\n\nदेखाएको प्रत्येक समूहको 5 अंक हुन्छ। देखाउने हो?	You were dealt these groups:\n%s\n\nEach shown group is worth 5 points. Show them?
+table.show_ok	देखाउनुहोस्	Show
+table.show_keep	नदेखाउनुहोस्	Keep
