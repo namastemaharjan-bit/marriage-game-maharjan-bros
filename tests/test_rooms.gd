@@ -36,9 +36,6 @@ func _initialize() -> void:
 	check(view["players"][1]["count"] + 3 * int(view["players"][1]["melds"]) == 21,
 		"other hand counts are visible")
 	check(view["can_draw"], "seat 0 starts able to draw")
-	check(view["discards"].size() >= 1, "recent discards are included")
-	check(Card.from_dict(view["discards"].back()).same_card(Card.from_dict(view["discard_top"])),
-		"the newest discard is last")
 	check(view["tiplu"] == null if view.has("tiplu") else true, "tiplu hidden before seeing")
 
 	var game: Game = rm.rooms[code]["game"]

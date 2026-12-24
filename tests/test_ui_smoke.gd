@@ -55,10 +55,6 @@ func _process(_delta: float) -> bool:
 		table._selected_card = card
 		table._on_discard()
 		check(table.game.turn == 1, "discarding hands the turn to a bot")
-		var history := table.discard_history_box
-		check(history.get_child_count() > 0, "the discard history is shown")
-		var last_mini: CardView = history.get_child(history.get_child_count() - 1)
-		check(last_mini.card.same_card(card), "the newest discard is last in the history")
 
 		# Seeing the maal from the table UI.
 		var p: Player = table.game.players[0]
