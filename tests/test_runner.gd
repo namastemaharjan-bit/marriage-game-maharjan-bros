@@ -122,6 +122,21 @@ func test_melds() -> void:
 	check(Meld.kind([c(5, 0), c(6, 0), c(8, 0)], maal, true) == Meld.Kind.INVALID,
 		"gap without wild is invalid")
 
+	# After seeing, a joker can stand in for any card: trials and tunnelas too.
+	var joker := Card.joker(0)
+	check(Meld.kind([c(8, 0), c(8, 1), joker], maal, false) == Meld.Kind.INVALID,
+		"joker trial invalid before seeing")
+	check(Meld.kind([c(8, 0), c(8, 1), joker], maal, true) == Meld.Kind.DIRTY_SEQUENCE,
+		"joker completes a trial of 8s")
+	check(Meld.kind([c(9, 2, 0), c(9, 2, 1), joker], maal, true) == Meld.Kind.DIRTY_SEQUENCE,
+		"joker completes a tunnela")
+	check(Meld.kind([c(8, 0), c(9, 0), joker], maal, true) == Meld.Kind.DIRTY_SEQUENCE,
+		"joker completes a sequence")
+	check(Meld.kind([c(8, 0), c(9, 1), joker], maal, true) == Meld.Kind.INVALID,
+		"joker cannot fix mismatched cards")
+	check(Meld.kind([c(6, 1), c(8, 1), c(7, 0, 1)], maal, true) == Meld.Kind.DIRTY_SEQUENCE,
+		"wild card in a sequence still validates")
+
 	# Pure check used for "seeing".
 	check(Meld.is_pure([c(5, 0), c(6, 0), c(7, 0)]), "pure sequence is pure")
 	check(Meld.is_pure([c(7, 1, 0), c(7, 1, 1), c(7, 1, 2)]), "tunnela is pure")

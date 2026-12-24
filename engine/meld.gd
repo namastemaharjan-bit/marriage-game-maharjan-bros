@@ -120,6 +120,46 @@ static func is_dirty_sequence(cards: Array, maal: Maal) -> bool:
 	return false
 
 
+## Any 3-card meld using at least one wild card: the wilds stand in for
+## cards of a sequence, a trial (same rank, different suits) or a tunnela.
+## Only valid once the player has seen the maal.
+static func is_wild_meld(cards: Array, maal: Maal) -> bool:
+	if cards.size() != 3:
+		return false
+	var wilds := 0
+	var real: Array = []
+	for c: Card in cards:
+		if is_wild(c, maal):
+			wilds += 1
+		else:
+			real.append(c)
+	if wilds == 0:
+		return false
+	if real.is_empty():
+		return true
+	if is_dirty_sequence(cards, maal):
+		return true
+	# Trial: the real cards share a rank and have distinct suits.
+	var rank: int = real[0].rank
+	var suits := {}
+	var ok := true
+	for c: Card in real:
+		if c.rank != rank or suits.has(c.suit):
+			ok = false
+			break
+		suits[c.suit] = true
+	if ok:
+		return true
+	# Tunnela: the real cards are copies of one card.
+	var first: Card = real[0]
+	var copies := {}
+	for c: Card in real:
+		if c.rank != first.rank or c.suit != first.suit or copies.has(c.copy):
+			return false
+		copies[c.copy] = true
+	return true
+
+
 ## Classifies a meld. [param seen] gates wild-card melds.
 static func kind(cards: Array, maal: Maal, seen: bool) -> Kind:
 	if cards.size() == 2:
@@ -132,7 +172,7 @@ static func kind(cards: Array, maal: Maal, seen: bool) -> Kind:
 		return Kind.PURE_SEQUENCE
 	if is_trial(cards):
 		return Kind.TRIAL
-	if seen and is_dirty_sequence(cards, maal):
+	if seen and is_wild_meld(cards, maal):
 		return Kind.DIRTY_SEQUENCE
 	return Kind.INVALID
 
