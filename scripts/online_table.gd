@@ -68,6 +68,12 @@ func _build_ui() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
+	# The pile is drawn under the text so labels can never hide behind cards.
+	var pile_layer := Control.new()
+	pile_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pile_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(pile_layer)
+
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "top", "right", "bottom"]:
@@ -105,18 +111,13 @@ func _build_ui() -> void:
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root_box.add_child(spacer)
 
-	var pile_layer := Control.new()
-	pile_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	pile_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(pile_layer)
-
 	var pile_column := VBoxContainer.new()
 	pile_column.add_theme_constant_override("separation", 4)
 	pile_layer.add_child(pile_column)
 	pile_column.anchor_left = 0.5
 	pile_column.anchor_right = 0.5
-	pile_column.anchor_top = 0.42
-	pile_column.anchor_bottom = 0.42
+	pile_column.anchor_top = 0.36
+	pile_column.anchor_bottom = 0.36
 	pile_column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	pile_column.grow_vertical = Control.GROW_DIRECTION_BOTH
 
