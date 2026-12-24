@@ -220,7 +220,7 @@ func keep_shows(player_index: int) -> void:
 
 ## Lays pure melds from the hand on the table (before or after seeing).
 func show_pure_melds(melds: Array) -> bool:
-	if phase != Phase.ACT:
+	if phase != Phase.DRAW and phase != Phase.ACT:
 		return false
 	var p := current()
 	var to_remove: Array[Card] = []
@@ -260,7 +260,7 @@ func _pure_laid(p: Player) -> int:
 
 
 func can_see(p: Player) -> bool:
-	if p.seen or phase != Phase.ACT or p != current():
+	if p.seen or (phase != Phase.DRAW and phase != Phase.ACT) or p != current():
 		return false
 	var needed := pure_melds_needed(p)
 	if needed == 0:
@@ -269,8 +269,9 @@ func can_see(p: Player) -> bool:
 
 
 ## Lays [param melds] (pure, disjoint, from hand) down and looks at the tiplu.
+## Works before or after drawing on your turn.
 func see_maal(melds: Array) -> bool:
-	if phase != Phase.ACT:
+	if phase != Phase.DRAW and phase != Phase.ACT:
 		return false
 	var p := current()
 	if p.seen:

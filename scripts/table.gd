@@ -275,6 +275,12 @@ func _refresh() -> void:
 			message_label.text = tr("table.turn_draw")
 		else:
 			message_label.text = tr("table.turn_discard")
+		if not human.seen:
+			var needed := game.pure_melds_needed(human)
+			if needed == 0:
+				message_label.text += "\n" + tr("table.see_hint")
+			elif not MeldFinder.find_pure_melds(human.hand, 1).is_empty():
+				message_label.text += "\n" + tr("table.need_more") % needed
 	else:
 		message_label.text = tr("table.thinking") % p.name
 	_update_buttons()
@@ -315,8 +321,8 @@ func _opponent_panel(p: Player, is_turn: bool) -> Control:
 func _update_buttons() -> void:
 	var human := game.players[0]
 	var my_turn := not game.is_over() and game.current() == human
-	var can_show := my_turn and game.phase == Game.Phase.ACT \
-		and not MeldFinder.find_pure_melds(human.hand, 1).is_empty()
+	var on_turn := my_turn and (game.phase == Game.Phase.DRAW or game.phase == Game.Phase.ACT)
+	var can_show := on_turn and not MeldFinder.find_pure_melds(human.hand, 1).is_empty()
 	see_button.disabled = not can_show
 	declare_button.disabled = not (my_turn and game.can_declare(human))
 	discard_button.disabled = not (my_turn and game.phase == Game.Phase.ACT and _selected_card != null)
@@ -325,7 +331,9 @@ func _update_buttons() -> void:
 ## Lets the player pick which pure melds to lay on the table.
 func _on_show() -> void:
 	var human := game.players[0]
-	if game.is_over() or game.current() != human or game.phase != Game.Phase.ACT:
+	if game.is_over() or game.current() != human:
+		return
+	if game.phase != Game.Phase.DRAW and game.phase != Game.Phase.ACT:
 		return
 	var found := MeldFinder.find_pure_melds(human.hand, Game.PURE_MELDS_TO_SEE)
 	if found.is_empty():

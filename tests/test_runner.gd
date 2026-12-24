@@ -310,6 +310,21 @@ func test_show_melds() -> void:
 	check(game.pure_melds_needed(p) == 1, "one more pure meld is needed to see")
 	check(not game.show_pure_melds([[c(9, 0), c(10, 1), c(11, 2)]]), "mixed suits are not a pure meld")
 
+	# Seeing before drawing: a shown tunnela plus two sequences in hand.
+	var g3 := Game.new(2, 11)
+	var r := g3.players[0]
+	r.hand.clear()
+	r.melds.clear()
+	r.melds.append([c(6, 3, 0), c(6, 3, 1), c(6, 3, 2)])
+	for card: Card in [c(2, 1), c(3, 1), c(4, 1), c(5, 2), c(6, 2), c(7, 2), c(9, 3)]:
+		r.hand.append(card)
+	g3.phase = Game.Phase.DRAW
+	check(g3.pure_melds_needed(r) == 2, "a shown tunnela leaves two to find")
+	check(g3.can_see(r), "can see the maal before drawing")
+	check(g3.see_maal([[c(2, 1), c(3, 1), c(4, 1)], [c(5, 2), c(6, 2), c(7, 2)]]),
+		"seeing works in the draw phase")
+	check(r.seen, "player is seen after seeing in the draw phase")
+
 
 func test_start_shows() -> void:
 	var hand: Array[Card] = [c(5, 1, 0), c(5, 1, 1), c(5, 1, 2), c(8, 0), c(8, 1), c(8, 2), c(9, 3)]

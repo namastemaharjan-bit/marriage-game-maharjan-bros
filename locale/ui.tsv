@@ -84,3 +84,5 @@ table.show_keep	नदेखाउनुहोस्	Keep
 table.show	देखाउनुहोस्	Show
 table.show_dialog_title	कुन समूह देखाउने?	Which melds to show?
 table.no_pure	शुद्ध समूह भेटिएन।	No pure melds found.
+table.see_hint	माल हेर्न सकिन्छ – "देखाउनुहोस्" थिच्नुहोस्।	You can see the maal – press Show.
+table.need_more	माल हेर्न अझै %d शुद्ध समूह चाहिन्छ।	%d more pure melds needed to see the maal.
