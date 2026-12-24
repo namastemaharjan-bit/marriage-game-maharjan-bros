@@ -109,6 +109,8 @@ func _build_ui() -> void:
 	hand_view.size_flags_vertical = Control.SIZE_FILL
 	hand_view.card_clicked.connect(_on_card_clicked)
 	hand_view.card_confirmed.connect(_on_card_confirmed)
+	hand_view.card_reordered.connect(_on_card_reordered)
+	hand_view.card_dropped_outside.connect(_on_card_dropped_outside)
 	root_box.add_child(hand_view)
 
 	var buttons_row := HBoxContainer.new()
@@ -277,6 +279,31 @@ func _on_card_confirmed(view: CardView) -> void:
 		return
 	_selected_card = view.card
 	_on_discard()
+
+
+## Dragging a card within the hand rearranges it.
+func _on_card_reordered(from_index: int, to_index: int) -> void:
+	var hand := game.players[0].hand
+	if from_index < 0 or from_index >= hand.size():
+		return
+	var card := hand[from_index]
+	hand.remove_at(from_index)
+	hand.insert(clampi(to_index, 0, hand.size()), card)
+	_refresh()
+
+
+## Dragging a card onto the discard pile throws it.
+func _on_card_dropped_outside(view: CardView, at: Vector2) -> void:
+	if view.card == null or game.is_over():
+		return
+	if game.current() != game.players[0] or game.phase != Game.Phase.ACT:
+		_refresh()
+		return
+	if discard_view.get_global_rect().grow(60).has_point(at):
+		_selected_card = view.card
+		_on_discard()
+	else:
+		_refresh()
 
 
 func _on_draw() -> void:

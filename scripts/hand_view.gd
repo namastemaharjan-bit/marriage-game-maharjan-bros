@@ -1,18 +1,26 @@
 class_name HandView
 extends Control
 
-## Fanned rows of cards with single selection. Tapping an already-selected
-## card confirms it (emits [signal card_confirmed]) instead of deselecting.
+## Fanned rows of cards with single selection. Cards can be dragged to
+## rearrange the hand, or dragged out of the hand (e.g. onto the discard
+## pile). Tapping an already-selected card confirms it.
 
 signal card_clicked(view: CardView)
 signal card_confirmed(view: CardView)
+## A card was dropped outside the hand; [param at] is its global centre.
+signal card_dropped_outside(view: CardView, at: Vector2)
+signal card_reordered(from_index: int, to_index: int)
 
 const MAX_STEP := 64.0
 const MIN_STEP := 38.0
-const SELECT_LIFT := 30.0
+const SELECT_LIFT := 40.0
 
 var views: Array[CardView] = []
 var selectable := true
+## Whether dragging a card inside the hand rearranges it.
+var allow_reorder := true
+
+var _drag_index := -1
 
 
 func set_cards(cards: Array, keep_selected: Card = null) -> void:
@@ -25,6 +33,9 @@ func set_cards(cards: Array, keep_selected: Card = null) -> void:
 		add_child(v)
 		if selectable:
 			v.card_pressed.connect(_on_card_pressed)
+			v.drag_started.connect(_on_drag_started)
+			v.drag_moved.connect(_on_drag_moved)
+			v.drag_ended.connect(_on_drag_ended)
 		if keep_selected != null and c.same_card(keep_selected):
 			v.set_selected(true)
 		views.append(v)
@@ -55,6 +66,38 @@ func _on_card_pressed(view: CardView) -> void:
 	view.set_selected(true)
 	layout_cards()
 	card_clicked.emit(view)
+
+
+func _on_drag_started(view: CardView) -> void:
+	_drag_index = views.find(view)
+	view.z_index = 1000
+
+
+func _on_drag_moved(view: CardView, relative: Vector2) -> void:
+	view.position += relative
+
+
+func _on_drag_ended(view: CardView) -> void:
+	var centre := view.position + CardView.CARD_SIZE / 2.0
+	# Before the first layout the control has no size; treat that as inside.
+	var inside := true
+	if size.x > 0.0 and size.y > 0.0:
+		inside = Rect2(Vector2.ZERO, size).has_point(centre)
+	if not inside:
+		card_dropped_outside.emit(view, view.global_position + CardView.CARD_SIZE / 2.0)
+	elif allow_reorder and _drag_index >= 0:
+		var key := centre.y * 100000.0 + centre.x
+		var target := 0
+		for i in views.size():
+			if i == _drag_index:
+				continue
+			var other := views[i].position + CardView.CARD_SIZE / 2.0
+			if other.y * 100000.0 + other.x < key:
+				target += 1
+		if target != _drag_index:
+			card_reordered.emit(_drag_index, target)
+	_drag_index = -1
+	layout_cards()
 
 
 func _notification(what: int) -> void:

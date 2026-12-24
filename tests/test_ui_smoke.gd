@@ -71,5 +71,45 @@ func _process(_delta: float) -> bool:
 		check(table.maal_info_label.text != "", "maal details are shown")
 		check(table.maal_dialog.dialog_text != "", "maal dialog explains the wild cards")
 
+		# Dragging a card within the hand rearranges it.
+		var hv: HandView = table.hand_view
+		hv.size = Vector2(1048, 330)
+		hv.layout_cards()
+		var order_before: Array[String] = []
+		for card3: Card in p.hand:
+			order_before.append(card3.key())
+		var first: CardView = hv.views[0]
+		hv._on_drag_started(first)
+		hv._on_drag_moved(first, Vector2(600, 0))
+		hv._on_drag_ended(first)
+		var order_after: Array[String] = []
+		for card3: Card in p.hand:
+			order_after.append(card3.key())
+		var sorted_before := order_before.duplicate()
+		sorted_before.sort()
+		var sorted_after := order_after.duplicate()
+		sorted_after.sort()
+		check(sorted_before == sorted_after, "reordering keeps every card")
+		check(order_before != order_after, "dragging a card rearranges the hand")
+
+		# Dropping a card outside the hand is reported to the table.
+		var dropped := {"view": null}
+		hv.card_dropped_outside.connect(func(v: CardView, _at: Vector2) -> void: dropped["view"] = v)
+		var far: CardView = hv.views[0]
+		hv._on_drag_started(far)
+		hv._on_drag_moved(far, Vector2(0, -500))
+		hv._on_drag_ended(far)
+		check(dropped["view"] == far, "dropping outside the hand is reported")
+
+		# Dropping a card on the discard pile throws it.
+		table.game.turn = 0
+		table.game.phase = Game.Phase.ACT
+		var dragged: CardView = hv.views[0]
+		var dragged_card: Card = dragged.card
+		var discard_centre: Vector2 = table.discard_view.get_global_rect().get_center()
+		table._on_card_dropped_outside(dragged, discard_centre)
+		check(table.game.discard.back().same_card(dragged_card),
+			"dropping a card on the discard pile throws it")
+
 	print("%d checks, %d failures" % [checks, failures])
 	return true

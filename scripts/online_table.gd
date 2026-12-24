@@ -128,7 +128,7 @@ func _build_ui() -> void:
 
 	root_box.add_child(_make_label(tr("table.your_melds"), 24))
 	meld_box = HFlowContainer.new()
-	meld_box.custom_minimum_size = Vector2(0, 130)
+	meld_box.custom_minimum_size = Vector2(0, 175)
 	meld_box.add_theme_constant_override("h_separation", 6)
 	meld_box.add_theme_constant_override("v_separation", 6)
 	root_box.add_child(meld_box)
@@ -136,8 +136,10 @@ func _build_ui() -> void:
 	hand_view = HandView.new()
 	hand_view.custom_minimum_size = Vector2(0, 330)
 	hand_view.size_flags_vertical = Control.SIZE_FILL
+	hand_view.allow_reorder = false
 	hand_view.card_clicked.connect(_on_card_clicked)
 	hand_view.card_confirmed.connect(_on_card_confirmed)
+	hand_view.card_dropped_outside.connect(_on_card_dropped_outside)
 	root_box.add_child(hand_view)
 
 	var buttons_row := HBoxContainer.new()
@@ -343,6 +345,18 @@ func _on_card_confirmed(view_card: CardView) -> void:
 		return
 	_selected_card = view_card.card
 	_on_discard()
+
+
+## Dragging a card onto the discard pile throws it.
+func _on_card_dropped_outside(view_card: CardView, at: Vector2) -> void:
+	if view_card.card == null:
+		return
+	if int(view.get("turn", -1)) != int(view.get("seat", 0)) \
+			or int(view.get("phase", 0)) != Game.Phase.ACT or bool(view.get("over", false)):
+		return
+	if discard_view.get_global_rect().grow(60).has_point(at):
+		_selected_card = view_card.card
+		_on_discard()
 
 
 func _send_action(action: String, extra := {}) -> void:

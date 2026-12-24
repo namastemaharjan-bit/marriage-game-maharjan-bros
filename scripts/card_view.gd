@@ -1,18 +1,27 @@
 class_name CardView
 extends TextureRect
 
-## A single playing card, drawn from the generated card textures.
+## A single playing card. Taps emit [signal card_pressed]; presses that move
+## turn into a drag ([signal drag_started], [signal drag_moved],
+## [signal drag_ended]).
 
 signal card_pressed(view: CardView)
+signal drag_started(view: CardView)
+signal drag_moved(view: CardView, relative: Vector2)
+signal drag_ended(view: CardView)
 
 const CARD_SIZE := Vector2(110, 160)
 const SUIT_CODES := ["S", "H", "D", "C"]
+const DRAG_THRESHOLD := 12.0
 
 var card: Card = null
 var face_down := false
 var selected := false
 
 var _name_label: Label
+var _pressed := false
+var _dragging := false
+var _drag_distance := 0.0
 
 
 func _init(p_card: Card = null, p_face_down := false) -> void:
@@ -76,9 +85,24 @@ func _draw() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		card_pressed.emit(self)
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_pressed = true
+			_dragging = false
+			_drag_distance = 0.0
+		elif _pressed:
+			_pressed = false
+			if _dragging:
+				_dragging = false
+				drag_ended.emit(self)
+			else:
+				card_pressed.emit(self)
 		accept_event()
-	elif event is InputEventScreenTouch and event.pressed:
-		card_pressed.emit(self)
+	elif event is InputEventMouseMotion and _pressed:
+		_drag_distance += event.relative.length()
+		if not _dragging and _drag_distance > DRAG_THRESHOLD:
+			_dragging = true
+			drag_started.emit(self)
+		if _dragging:
+			drag_moved.emit(self, event.relative)
 		accept_event()
