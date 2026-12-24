@@ -3,6 +3,8 @@ extends Control
 ## Main menu.
 
 const TABLE_SCENE := "res://scenes/table.tscn"
+## Shown at the bottom of the menu so the installed build is identifiable.
+const VERSION := "v1.2"
 
 
 func _ready() -> void:
@@ -81,6 +83,13 @@ func _ready() -> void:
 		Locale.toggle()
 		get_tree().reload_current_scene())
 	v.add_child(language)
+
+	var version := Label.new()
+	version.text = VERSION
+	version.add_theme_font_size_override("font_size", 16)
+	version.add_theme_color_override("font_color", Color(0.7, 0.75, 0.7))
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(version)
 
 
 func _button(text: String, font_size: int) -> Button:
