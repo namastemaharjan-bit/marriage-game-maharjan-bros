@@ -84,9 +84,9 @@ func _process(_delta: float) -> bool:
 			p.hand.append(card4)
 		var melds_before_start: int = p.melds.size()
 		table._offer_start_shows()
-		check(table.show_dialog.dialog_text != "", "the start-group dialog explains the option")
+		check(not table.show_dialog.visible, "the start-group option is off")
 		table._on_show_confirmed()
-		check(p.melds.size() == melds_before_start + 1, "showing a start group lays it down")
+		check(p.melds.size() == melds_before_start + 1, "showing a start group still works when asked")
 		check(p.bonus_points >= Game.START_SHOW_POINTS, "showing a start group scores")
 
 		# Dragging a card inside the hand places it freely.

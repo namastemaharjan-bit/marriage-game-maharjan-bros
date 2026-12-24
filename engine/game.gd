@@ -14,6 +14,8 @@ const GOING_OUT_BONUS := 15
 const UNSEEN_PENALTY := 10
 ## Points for showing a same-rank triple at the start.
 const START_SHOW_POINTS := 5
+## The start-of-hand "show a same-rank triple" option. Turned off for now.
+const START_SHOWS_ENABLED := false
 
 var players: Array[Player] = []
 var stock: Array[Card] = []

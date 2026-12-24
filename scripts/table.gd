@@ -188,6 +188,8 @@ func _start_game() -> void:
 ## Same-rank triples dealt at the start may be shown for points. Bots always
 ## show theirs; the human is asked.
 func _offer_start_shows() -> void:
+	if not Game.START_SHOWS_ENABLED:
+		return
 	for i in range(1, game.players.size()):
 		var bot := game.players[i]
 		for meld: Array in bot.pending_shows.duplicate():

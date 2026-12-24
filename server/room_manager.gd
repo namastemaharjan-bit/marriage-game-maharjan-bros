@@ -91,9 +91,10 @@ func start_room(code: String, now := 0.0) -> bool:
 	var game := Game.new(seats.size())
 	for i in seats.size():
 		game.players[i].name = seats[i]
-		# Online, start groups are shown automatically (no dialog).
-		for meld: Array in game.players[i].pending_shows.duplicate():
-			game.expose_show(i, meld)
+		# Online, start groups are shown automatically (when enabled).
+		if Game.START_SHOWS_ENABLED:
+			for meld: Array in game.players[i].pending_shows.duplicate():
+				game.expose_show(i, meld)
 	room["game"] = game
 	room["deadline"] = now + TURN_SECONDS
 	return true
