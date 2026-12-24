@@ -352,8 +352,12 @@ func declare(discard_index: int) -> bool:
 
 
 func maal_points(p: Player) -> int:
-	if maal == null:
-		return 0
+	return int(maal_breakdown(p)["total"])
+
+
+## Detailed maal points for a player: the card types they hold with their
+## copy counts and points, plus the marriage bonus.
+func maal_breakdown(p: Player) -> Dictionary:
 	var held: Array[Card] = []
 	held.append_array(p.hand)
 	for m: Array in p.melds:
@@ -365,25 +369,32 @@ func maal_points(p: Player) -> int:
 		if card.printed_joker:
 			key = "J%d" % card.copy
 		copies[key] = copies.get(key, 0) + 1
+	var entries: Array = []
 	var total := 0
+	var scored := {}
 	for card: Card in held:
 		var key := "%d/%d" % [card.rank, card.suit]
 		if card.printed_joker:
 			key = "J%d" % card.copy
-		if copies.has(key):
-			total += maal.points_for(card, copies[key])
-			copies.erase(key)  # score each card type once, with its copy count
-	# Marriage bonus: count complete jhiplu + tiplu + poplu triples.
-	var marriage_cards := [
-		"%d/%d" % [maal.jhiplu_rank(), maal.tiplu.suit],
-		"%d/%d" % [maal.rank(), maal.tiplu.suit],
-		"%d/%d" % [maal.poplu_rank(), maal.tiplu.suit],
-	]
-	var marriages := 3
-	for k: String in marriage_cards:
-		marriages = mini(marriages, copies.get(k, 0))
-	total += maal.marriage_points(marriages)
-	return total
+		if scored.has(key):
+			continue
+		scored[key] = true
+		var pts := maal.points_for(card, copies[key]) if maal != null else 0
+		if pts > 0:
+			entries.append({"card": card, "copies": copies[key], "points": pts})
+			total += pts
+	var marriages := 0
+	var marriage_points := 0
+	if maal != null:
+		marriages = 3
+		for k: String in [
+			"%d/%d" % [maal.jhiplu_rank(), maal.tiplu.suit],
+			"%d/%d" % [maal.rank(), maal.tiplu.suit],
+			"%d/%d" % [maal.poplu_rank(), maal.tiplu.suit],
+		]:
+			marriages = mini(marriages, copies.get(k, 0))
+		marriage_points = maal.marriage_points(marriages)
+	return {"entries": entries, "marriage": marriage_points, "total": total + marriage_points}
 
 
 func _score_hand() -> void:

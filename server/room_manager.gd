@@ -223,4 +223,19 @@ func state_view(code: String, seat: int) -> Dictionary:
 	}
 	if me.seen and game.tiplu != null:
 		view["tiplu"] = game.tiplu.to_dict()
+	if game.is_over():
+		var breakdown := []
+		for p: Player in game.players:
+			var b := game.maal_breakdown(p)
+			var entries := []
+			for e in b["entries"]:
+				entries.append({
+					"card": (e["card"] as Card).to_dict(),
+					"copies": e["copies"],
+					"points": e["points"],
+				})
+			breakdown.append({"entries": entries, "marriage": b["marriage"], "total": b["total"]})
+		view["breakdown"] = breakdown
+		if game.tiplu != null:
+			view["tiplu_all"] = game.tiplu.to_dict()
 	return view

@@ -325,6 +325,20 @@ func test_show_melds() -> void:
 		"seeing works in the draw phase")
 	check(r.seen, "player is seen after seeing in the draw phase")
 
+	# The maal calculation.
+	var g4 := Game.new(2, 31)
+	var pl := g4.players[0]
+	pl.hand.clear()
+	pl.melds.clear()
+	for card: Card in [c(7, 1, 0), c(7, 1, 1), c(6, 1), c(8, 1), c(3, 3)]:
+		pl.hand.append(card)
+	g4.tiplu = c(7, 1)
+	g4.maal = Maal.new(g4.tiplu)
+	var bd := g4.maal_breakdown(pl)
+	check(bd["marriage"] == 10, "the marriage bonus is counted")
+	check(int(bd["total"]) == 8 + 2 + 2 + 10, "the breakdown adds cards and marriage")
+	check(g4.maal_points(pl) == int(bd["total"]), "maal_points matches the breakdown")
+
 
 func test_start_shows() -> void:
 	var hand: Array[Card] = [c(5, 1, 0), c(5, 1, 1), c(5, 1, 2), c(8, 0), c(8, 1), c(8, 2), c(9, 3)]

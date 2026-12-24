@@ -445,9 +445,32 @@ func _show_results(v: Dictionary) -> void:
 	var players: Array = v.get("players", [])
 	var scores: Array = v.get("hand_scores", [])
 	var text := tr("table.went_out") % players[winner]["name"] + "\n\n"
+	var breakdown: Array = v.get("breakdown", [])
+	var unseen := 0
 	for i in players.size():
-		text += tr("table.score_line") % [
-			players[i]["name"], int(scores[i]), int(players[i]["score"])] + "\n"
+		if i != winner and not bool(players[i]["seen"]):
+			unseen += 1
+	for i in players.size():
+		var line := "%s: " % players[i]["name"]
+		if i < breakdown.size():
+			var b: Dictionary = breakdown[i]
+			var details: Array[String] = []
+			for e: Dictionary in b.get("entries", []):
+				var card := Card.from_dict(e["card"])
+				details.append("%s%s×%d=%d" % [
+					card.rank_name(), Card.SUIT_SYMBOLS[card.suit], int(e["copies"]), int(e["points"])])
+			if int(b.get("marriage", 0)) > 0:
+				details.append(tr("table.marriage_bonus") % int(b["marriage"]))
+			line += (" ".join(details) if not details.is_empty() else "0") \
+				+ " → " + (tr("table.maal_points") % int(b.get("total", 0)))
+		if i == winner:
+			line += " + %s" % (tr("table.bonus_points") % Game.GOING_OUT_BONUS)
+			if unseen > 0:
+				line += " + %s" % (tr("table.bonus_points") % (Game.UNSEEN_PENALTY * unseen))
+		elif not bool(players[i]["seen"]):
+			line += " − %s" % (tr("table.penalty_points") % Game.UNSEEN_PENALTY)
+		line += " = %+d (%s)" % [int(scores[i]), tr("table.total_points") % int(players[i]["score"])]
+		text += line + "\n"
 	results_dialog.dialog_text = text
 	results_dialog.popup_centered()
 

@@ -92,3 +92,8 @@ lobby.copy	कोड कपी	Copy code
 lobby.copied	कपी भयो।	Copied.
 lobby.email	इमेल	Email
 lobby.phone	फोन	Phone
+table.marriage_bonus	विवाह %d	marriage %d
+table.maal_points	माल %d	maal %d
+table.bonus_points	बोनस %d	bonus %d
+table.penalty_points	जरिवाना %d	penalty %d
+table.total_points	जम्मा %d	total %d

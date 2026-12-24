@@ -564,12 +564,42 @@ func _run_bots() -> void:
 func _show_results() -> void:
 	_results_shown = true
 	var text := tr("table.went_out") % game.players[game.winner].name + "\n\n"
-	for i in game.players.size():
-		text += tr("table.score_line") % [
-			game.players[i].name, game.hand_scores[i], game.players[i].score] + "\n"
+	text += _calculation_text()
 	results_dialog.dialog_text = text
 	results_dialog.ok_button_text = tr("table.new_hand")
 	results_dialog.popup_centered()
+
+
+## Per-player maal calculation for the end-of-hand box.
+func _calculation_text() -> String:
+	var lines: Array[String] = []
+	var unseen := 0
+	for i in game.players.size():
+		if i != game.winner and not game.players[i].seen:
+			unseen += 1
+	for i in game.players.size():
+		var p := game.players[i]
+		var b := game.maal_breakdown(p)
+		var details: Array[String] = []
+		for e in b["entries"]:
+			var card: Card = e["card"]
+			details.append("%s%s×%d=%d" % [
+				card.rank_name(), Card.SUIT_SYMBOLS[card.suit], e["copies"], e["points"]])
+		if int(b["marriage"]) > 0:
+			details.append(tr("table.marriage_bonus") % int(b["marriage"]))
+		var line := "%s: %s → %s" % [
+			p.name,
+			" ".join(details) if not details.is_empty() else "0",
+			tr("table.maal_points") % int(b["total"])]
+		if i == game.winner:
+			line += " + %s" % (tr("table.bonus_points") % Game.GOING_OUT_BONUS)
+			if unseen > 0:
+				line += " + %s" % (tr("table.bonus_points") % (Game.UNSEEN_PENALTY * unseen))
+		elif not p.seen:
+			line += " − %s" % (tr("table.penalty_points") % Game.UNSEEN_PENALTY)
+		line += " = %+d (%s)" % [game.hand_scores[i], tr("table.total_points") % p.score]
+		lines.append(line)
+	return "\n".join(lines)
 
 
 func _on_new_hand() -> void:

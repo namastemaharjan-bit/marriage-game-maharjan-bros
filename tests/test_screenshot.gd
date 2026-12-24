@@ -10,6 +10,7 @@ const SCENES := {
 	"lobby": "res://scenes/lobby.tscn",
 	"lobby_room": "res://scenes/lobby.tscn",
 	"rules": "res://scenes/rules.tscn",
+	"online": "res://scenes/online_table.tscn",
 }
 
 var frames := 0
