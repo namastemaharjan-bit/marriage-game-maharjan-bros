@@ -35,7 +35,7 @@ func _ready() -> void:
 	var text := Label.new()
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.add_theme_font_size_override("font_size", 26)
+	text.add_theme_font_size_override("font_size", 28)
 	var paragraphs: Array[String] = []
 	for i in range(1, 11):
 		var key := "rules.%d" % i

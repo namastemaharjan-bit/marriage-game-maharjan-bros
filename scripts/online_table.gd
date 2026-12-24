@@ -126,7 +126,7 @@ func _build_ui() -> void:
 	stock_col.add_child(_make_label(tr("table.stock_hint"), 24))
 	middle.add_child(stock_col)
 
-	message_label = _make_label("", 32)
+	message_label = _make_label("", 34)
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root_box.add_child(message_label)
@@ -191,19 +191,6 @@ func _make_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(0, 64)
-	b.add_theme_font_size_override("font_size", 26)
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.04, 0.12, 0.07, 0.95)
-	normal.set_corner_radius_all(10)
-	normal.set_border_width_all(2)
-	normal.border_color = Color(0.85, 0.7, 0.35, 0.8)
-	var hover := normal.duplicate()
-	hover.bg_color = Color(0.08, 0.22, 0.12, 0.98)
-	b.add_theme_stylebox_override("normal", normal)
-	b.add_theme_stylebox_override("hover", hover)
-	b.add_theme_stylebox_override("pressed", hover)
-	b.add_theme_color_override("font_color", Color(1, 1, 1))
-	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.35))
 	return b
 
 
