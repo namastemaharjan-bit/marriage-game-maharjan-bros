@@ -1,5 +1,7 @@
 # marriage
 
+Made by **Maharjan Brothers** – Namaste & Sajan.
+
 A digital version of **Marriage**, the Nepali rummy card game: 3 decks,
 21 cards per player, pure melds to see the maal, then meld out to win.
 

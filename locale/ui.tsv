@@ -135,3 +135,4 @@ auth.activated	खाता सक्रिय भयो। अब लग इन
 auth.err_code	कोड मिलेन।	Wrong activation code.
 auth.sending_email	इमेल पठाउँदै...	Sending the email...
 auth.code_emailed	एक्टिभेसन कोड %s मा पठाइयो।	The activation code was sent to %s.
+menu.developed_by	विकासकर्ता: महर्जन बन्धुहरू – नमस्ते र साजन	Developed by Maharjan Brothers – Namaste & Sajan

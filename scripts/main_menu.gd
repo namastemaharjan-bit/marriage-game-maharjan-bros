@@ -4,7 +4,7 @@ extends Control
 
 const TABLE_SCENE := "res://scenes/table.tscn"
 ## Shown at the bottom of the menu so the installed build is identifiable.
-const VERSION := "v4.5"
+const VERSION := "v4.6"
 
 
 func _ready() -> void:
@@ -99,6 +99,13 @@ func _ready() -> void:
 		get_tree().change_scene_to_file("res://scenes/login.tscn"))
 	account_row.add_child(logout)
 	v.add_child(account_row)
+
+	var credit := Label.new()
+	credit.text = tr("menu.developed_by")
+	credit.add_theme_font_size_override("font_size", 20)
+	credit.add_theme_color_override("font_color", Color(0.85, 0.8, 0.65))
+	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(credit)
 
 	var version := Label.new()
 	version.text = VERSION
