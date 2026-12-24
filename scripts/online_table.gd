@@ -110,16 +110,26 @@ func _build_ui() -> void:
 	pile_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(pile_layer)
 
+	var pile_column := VBoxContainer.new()
+	pile_column.add_theme_constant_override("separation", 4)
+	pile_layer.add_child(pile_column)
+	pile_column.anchor_left = 0.5
+	pile_column.anchor_right = 0.5
+	pile_column.anchor_top = 0.42
+	pile_column.anchor_bottom = 0.42
+	pile_column.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	pile_column.grow_vertical = Control.GROW_DIRECTION_BOTH
+
 	var middle := HBoxContainer.new()
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
-	middle.add_theme_constant_override("separation", 36)
-	pile_layer.add_child(middle)
-	middle.anchor_left = 0.5
-	middle.anchor_right = 0.5
-	middle.anchor_top = 0.42
-	middle.anchor_bottom = 0.42
-	middle.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	middle.grow_vertical = Control.GROW_DIRECTION_BOTH
+	middle.add_theme_constant_override("separation", 24)
+	pile_column.add_child(middle)
+
+	# The maal details get their own line under the pile, never over the text.
+	maal_info_label = _make_label("", 20)
+	maal_info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	maal_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pile_column.add_child(maal_info_label)
 
 	var tiplu_col := VBoxContainer.new()
 	tiplu_view = CardView.new(null, true)
@@ -263,10 +273,13 @@ func _apply_state(v: Dictionary) -> void:
 	_last_discard_count = discard_count
 
 	var panels: Array = []
+	var opponent_count := players.size() - 1
 	for i in players.size():
 		if i == seat:
 			continue
-		panels.append(_opponent_panel(players[i], i == int(v.get("turn", -1))))
+		var panel_index := panels.size()
+		var top_seat := panel_index > 0 and panel_index < opponent_count - 1
+		panels.append(_opponent_panel(players[i], i == int(v.get("turn", -1)), top_seat))
 	opponents_layer.set_panels(panels)
 
 	stock_pile.set_count(int(v.get("stock", 0)))
@@ -329,9 +342,7 @@ func _apply_state(v: Dictionary) -> void:
 	rematch_button.visible = over
 
 
-func _opponent_panel(p: Dictionary, is_turn: bool) -> Control:
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4)
+func _opponent_panel(p: Dictionary, is_turn: bool, strip_right := false) -> Control:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(200, 0)
 	var style := StyleBoxFlat.new()
@@ -356,18 +367,29 @@ func _opponent_panel(p: Dictionary, is_turn: bool) -> Control:
 		Color(1.0, 0.85, 0.3) if bool(p["seen"]) else Color(0.7, 0.7, 0.7))
 	box.add_child(status)
 	panel.add_child(box)
-	column.add_child(panel)
-	# The cards thrown this round sit just below the seat.
 	var thrown_cards: Array = p.get("thrown", [])
-	if not thrown_cards.is_empty():
-		var strip := HBoxContainer.new()
-		strip.alignment = BoxContainer.ALIGNMENT_CENTER
-		strip.add_theme_constant_override("separation", 2)
+	if thrown_cards.is_empty():
+		return panel
+	if strip_right:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		row.add_child(panel)
+		var side := VBoxContainer.new()
+		side.add_theme_constant_override("separation", 2)
 		for d: Dictionary in thrown_cards:
-			strip.add_child(CardView.mini(Card.from_dict(d)))
-		column.add_child(strip)
+			side.add_child(CardView.mini(Card.from_dict(d)))
+		row.add_child(side)
+		return row
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	var strip := HBoxContainer.new()
+	strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	strip.add_theme_constant_override("separation", 2)
+	for d: Dictionary in thrown_cards:
+		strip.add_child(CardView.mini(Card.from_dict(d)))
+	column.add_child(strip)
+	column.add_child(panel)
 	return column
-
 
 func _on_card_clicked(view_card: CardView) -> void:
 	_selected_card = view_card.card if view_card.selected else null
