@@ -52,7 +52,7 @@ func _build_ui() -> void:
 
 	var title := Label.new()
 	title.text = tr("lobby.title")
-	title.add_theme_font_size_override("font_size", 56)
+	title.add_theme_font_size_override("font_size", 60)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 
@@ -128,13 +128,13 @@ func _build_ui() -> void:
 	v.add_child(room_box)
 
 	code_label = Label.new()
-	code_label.add_theme_font_size_override("font_size", 40)
+	code_label.add_theme_font_size_override("font_size", 44)
 	code_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	room_box.add_child(code_label)
 
 	seats_label = Label.new()
 	seats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	seats_label.add_theme_font_size_override("font_size", 24)
+	seats_label.add_theme_font_size_override("font_size", 26)
 	room_box.add_child(seats_label)
 
 	qr_view = QRView.new()
@@ -151,7 +151,7 @@ func _build_ui() -> void:
 	invite_label = Label.new()
 	invite_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	invite_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	invite_label.add_theme_font_size_override("font_size", 18)
+	invite_label.add_theme_font_size_override("font_size", 20)
 	room_box.add_child(invite_label)
 
 	var share_row := HBoxContainer.new()

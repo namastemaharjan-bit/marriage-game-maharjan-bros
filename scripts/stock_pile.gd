@@ -35,9 +35,9 @@ func _draw() -> void:
 	draw_arc(centre, 20, 0.0, TAU, 40, Color(1.0, 0.85, 0.35), 2.0)
 	var font := ThemeDB.fallback_font
 	var text := str(count)
-	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
-	draw_string(font, centre + Vector2(-text_size.x / 2.0, 8), text,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
+	draw_string(font, centre + Vector2(-text_size.x / 2.0, 9), text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHITE)
 
 
 func _gui_input(event: InputEvent) -> void:

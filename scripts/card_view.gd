@@ -38,7 +38,7 @@ func _init(p_card: Card = null, p_face_down := false) -> void:
 	_name_label.position = Vector2(0, CARD_SIZE.y - 28)
 	_name_label.size = Vector2(CARD_SIZE.x, 24)
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_label.add_theme_font_size_override("font_size", 17)
+	_name_label.add_theme_font_size_override("font_size", 18)
 	_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_name_label)
 

@@ -11,5 +11,5 @@ static func setup(control: Control) -> void:
 	latin.fallbacks = [devanagari]
 	var theme := Theme.new()
 	theme.default_font = latin
-	theme.default_font_size = 24
+	theme.default_font_size = 26
 	control.theme = theme

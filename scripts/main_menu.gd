@@ -4,7 +4,7 @@ extends Control
 
 const TABLE_SCENE := "res://scenes/table.tscn"
 ## Shown at the bottom of the menu so the installed build is identifiable.
-const VERSION := "v2.8"
+const VERSION := "v2.9"
 
 
 func _ready() -> void:
@@ -32,7 +32,7 @@ func _ready() -> void:
 
 	var sub := Label.new()
 	sub.text = tr("menu.subtitle")
-	sub.add_theme_font_size_override("font_size", 28)
+	sub.add_theme_font_size_override("font_size", 30)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 
@@ -51,7 +51,7 @@ func _ready() -> void:
 	difficulty.custom_minimum_size = Vector2(320, 56)
 	v.add_child(difficulty)
 
-	var play := _button(tr("menu.offline"), 28)
+	var play := _button(tr("menu.offline"), 30)
 	play.pressed.connect(func() -> void:
 		Audio.play("tap")
 		Session.player_count = 2 + players.selected
@@ -59,7 +59,7 @@ func _ready() -> void:
 		get_tree().change_scene_to_file(TABLE_SCENE))
 	v.add_child(play)
 
-	var online := _button(tr("menu.online"), 24)
+	var online := _button(tr("menu.online"), 26)
 	online.pressed.connect(func() -> void:
 		Audio.play("tap")
 		get_tree().change_scene_to_file("res://scenes/lobby.tscn"))
@@ -72,13 +72,13 @@ func _ready() -> void:
 	nepali_cards.toggled.connect(func(on: bool) -> void: Session.nepali_ranks = on)
 	v.add_child(nepali_cards)
 
-	var rules := _button(tr("menu.rules"), 24)
+	var rules := _button(tr("menu.rules"), 26)
 	rules.pressed.connect(func() -> void:
 		Audio.play("tap")
 		get_tree().change_scene_to_file("res://scenes/rules.tscn"))
 	v.add_child(rules)
 
-	var language := _button(tr("menu.language"), 22)
+	var language := _button(tr("menu.language"), 24)
 	language.pressed.connect(func() -> void:
 		Locale.toggle()
 		get_tree().reload_current_scene())

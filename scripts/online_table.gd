@@ -102,8 +102,8 @@ func _build_ui() -> void:
 
 	var tiplu_col := VBoxContainer.new()
 	tiplu_view = CardView.new(null, true)
-	tiplu_label = _make_label(tr("table.tiplu_hidden"), 22)
-	maal_info_label = _make_label("", 18)
+	tiplu_label = _make_label(tr("table.tiplu_hidden"), 24)
+	maal_info_label = _make_label("", 22)
 	maal_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	maal_info_label.custom_minimum_size = Vector2(200, 0)
 	tiplu_col.add_child(tiplu_view)
@@ -114,7 +114,7 @@ func _build_ui() -> void:
 	var discard_col := VBoxContainer.new()
 	discard_view = CardView.new()
 	discard_view.card_pressed.connect(func(_v: CardView) -> void: _send_action("draw_discard"))
-	discard_count_label = _make_label("", 22)
+	discard_count_label = _make_label("", 24)
 	discard_col.add_child(discard_view)
 	discard_col.add_child(discard_count_label)
 	middle.add_child(discard_col)
@@ -123,15 +123,15 @@ func _build_ui() -> void:
 	stock_pile = StockPile.new()
 	stock_pile.pressed.connect(func() -> void: _send_action("draw_stock"))
 	stock_col.add_child(stock_pile)
-	stock_col.add_child(_make_label(tr("table.stock_hint"), 22))
+	stock_col.add_child(_make_label(tr("table.stock_hint"), 24))
 	middle.add_child(stock_col)
 
-	message_label = _make_label("", 28)
+	message_label = _make_label("", 32)
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root_box.add_child(message_label)
 
-	root_box.add_child(_make_label(tr("table.your_melds"), 24))
+	root_box.add_child(_make_label(tr("table.your_melds"), 28))
 	meld_box = HFlowContainer.new()
 	meld_box.custom_minimum_size = Vector2(0, 175)
 	meld_box.add_theme_constant_override("h_separation", 6)
@@ -191,7 +191,7 @@ func _make_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(0, 64)
-	b.add_theme_font_size_override("font_size", 24)
+	b.add_theme_font_size_override("font_size", 26)
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color(0.04, 0.12, 0.07, 0.95)
 	normal.set_corner_radius_all(10)
@@ -330,12 +330,12 @@ func _opponent_panel(p: Dictionary, is_turn: bool) -> Control:
 	panel.add_theme_stylebox_override("panel", style)
 
 	var box := VBoxContainer.new()
-	var name_label := _make_label(str(p["name"]), 22)
+	var name_label := _make_label(str(p["name"]), 24)
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	box.add_child(name_label)
-	box.add_child(_make_label(tr("table.cards") % int(p["count"]), 20))
+	box.add_child(_make_label(tr("table.cards") % int(p["count"]), 22))
 	var status := _make_label(
-		tr("table.seen_melds") % int(p["melds"]) if bool(p["seen"]) else tr("table.not_seen"), 18)
+		tr("table.seen_melds") % int(p["melds"]) if bool(p["seen"]) else tr("table.not_seen"), 20)
 	status.add_theme_color_override("font_color",
 		Color(1.0, 0.85, 0.3) if bool(p["seen"]) else Color(0.7, 0.7, 0.7))
 	box.add_child(status)

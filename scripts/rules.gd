@@ -23,7 +23,7 @@ func _ready() -> void:
 
 	var title := Label.new()
 	title.text = tr("rules.title")
-	title.add_theme_font_size_override("font_size", 44)
+	title.add_theme_font_size_override("font_size", 48)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 
@@ -35,7 +35,7 @@ func _ready() -> void:
 	var text := Label.new()
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.add_theme_font_size_override("font_size", 22)
+	text.add_theme_font_size_override("font_size", 26)
 	var paragraphs: Array[String] = []
 	for i in range(1, 11):
 		var key := "rules.%d" % i
