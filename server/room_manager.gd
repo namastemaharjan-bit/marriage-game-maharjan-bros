@@ -251,6 +251,7 @@ func state_view(code: String, seat: int) -> Dictionary:
 			"seen": p.seen,
 			"score": p.score,
 			"melds": p.melds.size(),
+			"last_thrown": p.last_thrown.to_dict() if p.last_thrown != null else null,
 		})
 	var me := game.players[seat]
 	var view := {

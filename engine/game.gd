@@ -129,6 +129,7 @@ func discard_card(card: Card) -> bool:
 		return false
 	p.hand.remove_at(idx)
 	discard.append(card)
+	p.last_thrown = card
 	drawn = null
 	_advance_turn()
 	return true

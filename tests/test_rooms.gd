@@ -43,6 +43,8 @@ func _initialize() -> void:
 	check(rm.act(code, 0, {"a": "draw_stock"}), "seat 0 draws from the stock")
 	var drawn: Card = game.players[0].hand.back()
 	check(rm.act(code, 0, {"a": "discard", "card": drawn.to_dict()}), "seat 0 discards")
+	var after := rm.state_view(code, 0)
+	check(after["players"][0]["last_thrown"] != null, "the last thrown card is shared with the table")
 	check(not rm.act(code, 0, {"a": "draw_stock"}), "seat 0 cannot draw out of turn")
 	check(rm.act(code, 1, {"a": "draw_stock"}), "seat 1 draws")
 	var drawn1: Card = game.players[1].hand.back()

@@ -17,11 +17,23 @@ const DRAG_THRESHOLD := 12.0
 var card: Card = null
 var face_down := false
 var selected := false
+var compact := false
 
 var _name_label: Label
 var _pressed := false
 var _dragging := false
 var _drag_distance := 0.0
+
+
+## A small, non-interactive card for lists and seat displays.
+static func mini(p_card: Card, p_face_down := false) -> CardView:
+	var v := CardView.new(p_card, p_face_down)
+	v.custom_minimum_size = Vector2(50, 73)
+	v.size = v.custom_minimum_size
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.compact = true
+	v._refresh()
+	return v
 
 
 func _init(p_card: Card = null, p_face_down := false) -> void:
@@ -71,7 +83,7 @@ func _refresh() -> void:
 	else:
 		var rank_name: String = card.rank_name()
 		texture = load("res://assets/cards/%s_%s.png" % [rank_name, SUIT_CODES[card.suit]])
-	if Session.nepali_ranks:
+	if Session.nepali_ranks and not compact:
 		_name_label.text = card.nepali_name()
 		var red := card.suit == Card.Suit.HEARTS or card.suit == Card.Suit.DIAMONDS
 		_name_label.add_theme_color_override("font_color",

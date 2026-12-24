@@ -34,8 +34,9 @@ var _last_discard_count := 0
 
 
 func _ready() -> void:
-	# The card table is the only landscape screen.
+	# The card table is the only landscape screen, and it is drawn larger.
 	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
+	get_window().content_scale_factor = 1.25
 	UiTheme.setup(self)
 	net = Session.net
 	_build_ui()
@@ -70,8 +71,8 @@ func _build_ui() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
-	margin.add_theme_constant_override("margin_bottom", 28)
+		margin.add_theme_constant_override("margin_" + side, 12)
+	margin.add_theme_constant_override("margin_bottom", 20)
 	add_child(margin)
 
 	var root_box := VBoxContainer.new()
@@ -141,7 +142,7 @@ func _build_ui() -> void:
 	root_box.add_child(meld_box)
 
 	hand_view = HandView.new()
-	hand_view.custom_minimum_size = Vector2(0, 280)
+	hand_view.custom_minimum_size = Vector2(0, 220)
 	hand_view.size_flags_vertical = Control.SIZE_FILL
 	hand_view.card_clicked.connect(_on_card_clicked)
 	hand_view.card_confirmed.connect(_on_card_confirmed)
@@ -334,6 +335,10 @@ func _opponent_panel(p: Dictionary, is_turn: bool) -> Control:
 	status.add_theme_color_override("font_color",
 		Color(1.0, 0.85, 0.3) if bool(p["seen"]) else Color(0.7, 0.7, 0.7))
 	box.add_child(status)
+	if p.get("last_thrown") != null:
+		var thrown := CardView.mini(Card.from_dict(p["last_thrown"]))
+		thrown.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		box.add_child(thrown)
 	panel.add_child(box)
 	return panel
 

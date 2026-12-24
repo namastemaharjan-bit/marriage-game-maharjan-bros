@@ -12,6 +12,8 @@ var melds: Array = []
 var pending_shows: Array = []
 ## Extra points earned by showing groups at the start.
 var bonus_points := 0
+## The card this player threw most recently (shown beside their seat).
+var last_thrown: Card = null
 var seen := false
 var finished := false
 var score := 0

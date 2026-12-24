@@ -13,7 +13,7 @@ const SPOTS := {
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(0, 240)
+	custom_minimum_size = Vector2(0, 200)
 
 
 ## Replaces the seats with [param panels] (already-built controls).
