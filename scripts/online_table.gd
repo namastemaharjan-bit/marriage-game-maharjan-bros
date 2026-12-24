@@ -181,6 +181,7 @@ func _build_ui() -> void:
 	add_child(results_dialog)
 
 	maal_dialog = AcceptDialog.new()
+	maal_dialog.exclusive = false
 	add_child(maal_dialog)
 
 

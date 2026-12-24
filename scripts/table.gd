@@ -156,15 +156,18 @@ func _build_ui() -> void:
 	add_child(results_dialog)
 
 	maal_dialog = AcceptDialog.new()
+	maal_dialog.exclusive = false
 	add_child(maal_dialog)
 
 	show_dialog = ConfirmationDialog.new()
+	show_dialog.exclusive = false
 	show_dialog.title = tr("table.show_option_title")
 	show_dialog.confirmed.connect(_on_show_confirmed)
 	show_dialog.canceled.connect(_on_show_kept)
 	add_child(show_dialog)
 
 	show_chooser = ConfirmationDialog.new()
+	show_chooser.exclusive = false
 	show_chooser.title = tr("table.show_dialog_title")
 	show_chooser.confirmed.connect(_on_show_chooser_confirmed)
 	show_chooser_box = VBoxContainer.new()
