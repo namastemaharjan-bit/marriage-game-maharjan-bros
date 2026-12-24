@@ -2,9 +2,6 @@ extends Control
 
 ## The offline table: one human (seat 0) against bot players.
 
-## Coins earned by winning a hand offline.
-const WIN_REWARD := 50
-
 var game: Game
 var player_count := 4
 
@@ -632,8 +629,11 @@ func _show_results() -> void:
 	_results_shown = true
 	var text := tr("table.went_out") % game.players[game.winner].name + "\n\n"
 	if game.winner == 0 and Session.username != "":
-		var balance := Accounts.add_coins(Session.username, WIN_REWARD)
-		text += tr("table.coins_won") % [WIN_REWARD, balance] + "\n\n"
+		var maal_total := int(game.maal_breakdown(game.players[0])["total"]) + game.players[0].bonus_points
+		var reward := Game.win_coins(maal_total)
+		var balance := Accounts.add_coins(Session.username, reward)
+		text += tr("table.coins_won") % [reward, balance] + "\n"
+		text += tr("table.coins_breakdown") % [Game.WIN_BASE_COINS, maal_total, Game.COINS_PER_MAAL] + "\n\n"
 	text += _calculation_text()
 	results_dialog.dialog_text = text
 	results_dialog.ok_button_text = tr("table.new_hand")

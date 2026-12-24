@@ -14,6 +14,10 @@ const GOING_OUT_BONUS := 15
 const UNSEEN_PENALTY := 10
 ## Points for showing a same-rank triple at the start.
 const START_SHOW_POINTS := 5
+## The coin economy: one maal point is worth this many coins to the winner,
+## on top of a base reward for winning.
+const COINS_PER_MAAL := 2
+const WIN_BASE_COINS := 10
 ## The start-of-hand "show a same-rank triple" option. Turned off for now.
 const START_SHOWS_ENABLED := false
 
@@ -421,3 +425,8 @@ func _score_hand() -> void:
 			hand_scores[winner] += UNSEEN_PENALTY
 	for i in players.size():
 		players[i].score += hand_scores[i]
+
+
+## Coins earned for winning a hand with [param maal_total] maal points.
+static func win_coins(maal_total: int) -> int:
+	return WIN_BASE_COINS + maxi(0, maal_total) * COINS_PER_MAAL
