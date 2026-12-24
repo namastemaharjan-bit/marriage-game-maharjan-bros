@@ -80,11 +80,12 @@ func quick_join(player_name: String, now: float) -> Dictionary:
 		if room["public"] and room["game"] == null and room["seats"].size() < room["max"]:
 			var joined := join_room(code, player_name)
 			if not joined.has("error"):
-				if joined["seats"].size() >= MIN_PLAYERS and float(joined["auto_start"]) < 0.0:
+				if float(joined["auto_start"]) < 0.0:
 					joined["auto_start"] = now + 5.0
 				return joined
 	var room := create_room(player_name, 4)
 	room["public"] = true
+	room["auto_start"] = now + 5.0
 	return room
 
 
@@ -98,23 +99,28 @@ func room_info(room: Dictionary) -> Dictionary:
 	}
 
 
-## Creates the Game for a room. Also used for a rematch.
+## Creates the Game for a room. Also used for a rematch. Public rooms fill
+## empty seats with bots so a game always starts.
 func start_room(code: String, now := 0.0) -> bool:
 	if not rooms.has(code):
 		return false
 	var room: Dictionary = rooms[code]
 	var seats: Array = room["seats"]
-	if seats.size() < MIN_PLAYERS:
+	if seats.size() < MIN_PLAYERS and not room["public"]:
 		return false
+	var humans := seats.size()
+	if room["public"]:
+		while seats.size() < 4:
+			seats.append("Bot %d" % (seats.size() - humans + 1))
+			room["tokens"].append("")
 	var game := Game.new(seats.size())
 	for i in seats.size():
 		game.players[i].name = seats[i]
-		# Online, start groups are shown automatically (when enabled).
-		if Game.START_SHOWS_ENABLED:
-			for meld: Array in game.players[i].pending_shows.duplicate():
-				game.expose_show(i, meld)
+		if i >= humans:
+			game.players[i].is_bot = true
 	room["game"] = game
 	room["deadline"] = now + TURN_SECONDS
+	room["bot_next"] = now + 0.8
 	return true
 
 
@@ -125,8 +131,7 @@ func process_timeouts(now: float) -> Array:
 	for code: String in rooms:
 		var room: Dictionary = rooms[code]
 		if room["game"] == null:
-			if float(room["auto_start"]) > 0.0 and now >= float(room["auto_start"]) \
-					and room["seats"].size() >= MIN_PLAYERS:
+			if float(room["auto_start"]) > 0.0 and now >= float(room["auto_start"]):
 				room["auto_start"] = -1.0
 				start_room(code, now)
 				changed.append(code)
@@ -136,6 +141,14 @@ func process_timeouts(now: float) -> Array:
 		var game: Game = room["game"]
 		if game.is_over():
 			room["deadline"] = 0.0
+			continue
+		# Bots play their own turns.
+		if game.current().is_bot:
+			if now >= float(room.get("bot_next", 0.0)):
+				BotAI.take_turn(game, BotAI.Difficulty.NORMAL)
+				room["bot_next"] = now + 0.8
+				room["deadline"] = now + TURN_SECONDS
+				changed.append(code)
 			continue
 		if now < room["deadline"]:
 			continue

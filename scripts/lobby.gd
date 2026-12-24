@@ -63,6 +63,21 @@ func _build_ui() -> void:
 	server_edit.custom_minimum_size = Vector2(0, 60)
 	v.add_child(server_edit)
 
+	var quick_button := Button.new()
+	quick_button.text = tr("lobby.quick")
+	quick_button.custom_minimum_size = Vector2(0, 64)
+	quick_button.pressed.connect(func() -> void:
+		Session.clear_token()
+		_connect_then({"t": "quick"}))
+	v.add_child(quick_button)
+
+	if Session.load_token() != "":
+		var reconnect_button := Button.new()
+		reconnect_button.text = tr("lobby.reconnect")
+		reconnect_button.custom_minimum_size = Vector2(0, 56)
+		reconnect_button.pressed.connect(func() -> void: _connect_then({}))
+		v.add_child(reconnect_button)
+
 	var create_row := HBoxContainer.new()
 	create_row.add_theme_constant_override("separation", 10)
 	players_option = OptionButton.new()
@@ -93,11 +108,6 @@ func _build_ui() -> void:
 	join_row.add_child(join_button)
 	v.add_child(join_row)
 
-	var quick_button := Button.new()
-	quick_button.text = tr("lobby.quick")
-	quick_button.custom_minimum_size = Vector2(0, 60)
-	quick_button.pressed.connect(func() -> void: _connect_then({"t": "quick"}))
-	v.add_child(quick_button)
 
 	status_label = Label.new()
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -164,6 +174,7 @@ func _build_ui() -> void:
 
 
 func _on_create() -> void:
+	Session.clear_token()
 	_connect_then({"t": "create", "players": 2 + players_option.selected})
 
 
@@ -172,6 +183,7 @@ func _on_join() -> void:
 	if code == "":
 		status_label.text = tr("lobby.enter_code")
 		return
+	Session.clear_token()
 	_connect_then({"t": "join", "code": code.to_upper()})
 
 
@@ -196,7 +208,7 @@ func _connect_then(action: Dictionary) -> void:
 func _on_open() -> void:
 	Session.player_name = name_edit.text.strip_edges() if name_edit.text.strip_edges() != "" else "Player"
 	net.send({"t": "hello", "name": Session.player_name})
-	if Session.load_token() != "":
+	if _pending.is_empty() and Session.load_token() != "":
 		status_label.text = tr("lobby.reconnecting")
 		net.send({"t": "reconnect", "token": Session.reconnect_token})
 	else:
@@ -221,7 +233,8 @@ func _on_message(msg: Dictionary) -> void:
 			# A stale token: forget it and continue with the requested action.
 			if Session.reconnect_token != "":
 				Session.clear_token()
-				net.send(_pending)
+				if not _pending.is_empty():
+					net.send(_pending)
 
 
 func _show_room() -> void:
