@@ -9,6 +9,8 @@ signal card_clicked(view: CardView)
 signal card_confirmed(view: CardView)
 ## A card was dropped outside the hand; [param at] is its global centre.
 signal card_dropped_outside(view: CardView, at: Vector2)
+## A card was dropped between the others and should slot into the hand.
+signal card_reordered(from_index: int, to_index: int)
 
 const MAX_STEP := 64.0
 const MIN_STEP := 38.0
@@ -95,15 +97,27 @@ func _on_drag_ended(view: CardView) -> void:
 		inside = Rect2(Vector2.ZERO, size).has_point(centre)
 	if not inside:
 		card_dropped_outside.emit(view, view.global_position + CardView.CARD_SIZE / 2.0)
-	elif view.card != null:
-		# Exact placement in the hand: the card stays where it was dropped,
-		# and the most recently placed card is on top.
-		var key := view.card.key()
-		_free_positions[key] = _clamp_to_table(view.position)
-		_z_counter += 1
-		_free_z[key] = _z_counter
+	elif view.card != null and _drag_index >= 0:
+		# Inside the hand the card always aligns into the row: it takes the
+		# slot at the drop position and the others shift over.
+		var target := _insertion_index(centre)
+		if target != _drag_index:
+			card_reordered.emit(_drag_index, target)
 	_drag_index = -1
 	layout_cards()
+
+
+## Row-major insertion position for a dropped card.
+func _insertion_index(centre: Vector2) -> int:
+	var key := centre.y * 100000.0 + centre.x
+	var target := 0
+	for i in views.size():
+		if i == _drag_index:
+			continue
+		var other := views[i].position + CardView.CARD_SIZE / 2.0
+		if other.y * 100000.0 + other.x < key:
+			target += 1
+	return target
 
 
 func _effective_position(v: CardView) -> Vector2:
