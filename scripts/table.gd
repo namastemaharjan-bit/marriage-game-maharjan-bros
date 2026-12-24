@@ -94,8 +94,8 @@ func _build_ui() -> void:
 	pile_layer.add_child(pile_column)
 	pile_column.anchor_left = 0.5
 	pile_column.anchor_right = 0.5
-	pile_column.anchor_top = 0.42
-	pile_column.anchor_bottom = 0.42
+	pile_column.anchor_top = 0.36
+	pile_column.anchor_bottom = 0.36
 	pile_column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	pile_column.grow_vertical = Control.GROW_DIRECTION_BOTH
 

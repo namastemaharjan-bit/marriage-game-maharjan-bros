@@ -6,9 +6,9 @@ extends Control
 
 const SPOTS := {
 	1: [Vector2(0.5, 0.08)],
-	2: [Vector2(0.09, 0.35), Vector2(0.91, 0.35)],
-	3: [Vector2(0.09, 0.35), Vector2(0.5, 0.06), Vector2(0.91, 0.35)],
-	4: [Vector2(0.09, 0.42), Vector2(0.32, 0.06), Vector2(0.68, 0.06), Vector2(0.91, 0.42)],
+	2: [Vector2(0.09, 0.26), Vector2(0.91, 0.26)],
+	3: [Vector2(0.09, 0.26), Vector2(0.5, 0.06), Vector2(0.91, 0.26)],
+	4: [Vector2(0.09, 0.34), Vector2(0.32, 0.06), Vector2(0.68, 0.06), Vector2(0.91, 0.34)],
 }
 
 
