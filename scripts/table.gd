@@ -31,6 +31,8 @@ var _results_shown := false
 
 
 func _ready() -> void:
+	# The card table is the only landscape screen.
+	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 	UiTheme.setup(self)
 	player_count = Session.player_count
 	_build_ui()

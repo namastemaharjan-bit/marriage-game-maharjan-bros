@@ -34,6 +34,8 @@ var _last_discard_count := 0
 
 
 func _ready() -> void:
+	# The card table is the only landscape screen.
+	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 	UiTheme.setup(self)
 	net = Session.net
 	_build_ui()

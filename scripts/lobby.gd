@@ -23,6 +23,9 @@ var invite_label: Label
 
 
 func _ready() -> void:
+	# This screen is portrait; only the game tables go landscape.
+	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
+
 	UiTheme.setup(self)
 	_build_ui()
 

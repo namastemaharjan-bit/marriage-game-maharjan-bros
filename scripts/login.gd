@@ -22,6 +22,9 @@ var error_label: Label
 
 
 func _ready() -> void:
+	# This screen is portrait; only the game tables go landscape.
+	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
+
 	UiTheme.setup(self)
 
 	var saved := Accounts.remembered()
@@ -105,6 +108,13 @@ func _ready() -> void:
 		Locale.toggle()
 		get_tree().reload_current_scene())
 	v.add_child(language)
+
+	var credit := Label.new()
+	credit.text = tr("menu.developed_by")
+	credit.add_theme_font_size_override("font_size", 18)
+	credit.add_theme_color_override("font_color", Color(0.85, 0.8, 0.65))
+	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(credit)
 
 	for field: LineEdit in [username_edit, password_edit, email_edit, confirm_edit, activation_edit]:
 		field.add_theme_font_size_override("font_size", 32)

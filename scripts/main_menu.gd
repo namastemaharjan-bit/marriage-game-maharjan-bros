@@ -4,10 +4,13 @@ extends Control
 
 const TABLE_SCENE := "res://scenes/table.tscn"
 ## Shown at the bottom of the menu so the installed build is identifiable.
-const VERSION := "v4.9"
+const VERSION := "v5.0"
 
 
 func _ready() -> void:
+	# This screen is portrait; only the game tables go landscape.
+	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
+
 	UiTheme.setup(self)
 
 	var bg := ColorRect.new()

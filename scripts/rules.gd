@@ -4,6 +4,9 @@ extends Control
 
 
 func _ready() -> void:
+	# This screen is portrait; only the game tables go landscape.
+	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_PORTRAIT)
+
 	UiTheme.setup(self)
 
 	var bg := ColorRect.new()
