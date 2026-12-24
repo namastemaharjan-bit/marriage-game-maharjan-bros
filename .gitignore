@@ -20,3 +20,6 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# Machine-specific export config (contains keystore paths and passwords)
+export_presets.cfg

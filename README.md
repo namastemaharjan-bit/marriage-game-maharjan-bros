@@ -58,19 +58,34 @@ Players choose **Online multiplayer** in the menu, enter the server address
 The server is authoritative: it redacts other players' hands and only sends
 each player what they are allowed to know.
 
+- **Reconnect**: each seat gets a token. If a player drops mid-game their seat
+  is held and marked offline; the client stores the token and reconnects
+  automatically (the token is kept in `user://session.cfg`).
+- **Turn timer**: a player who takes longer than 60 seconds has their turn
+  played for them by the server.
+
 ## Android
 
 ```sh
+# debug build
 ~/bin/godot-bin --headless --export-debug "Android" build/marriage.apk
+
+# release build (signed with the release keystore)
+~/bin/godot-bin --headless --export-release "Android" build/marriage-release.apk
 ```
 
-Output: `build/marriage.apk` (package `com.marriage.game`). Requires the
-Android SDK (configured in Godot editor settings), export templates and a
-debug keystore. iOS export needs macOS with Xcode.
+Output: `build/marriage.apk` and `build/marriage-release.apk` (package
+`com.marriage.game`). Requires the Android SDK (configured in Godot editor
+settings), export templates and keystores. `export_presets.cfg` is machine
+specific and git-ignored; copy `export_presets.cfg.example` and fill in your
+paths and passwords. The release keystore lives in
+`~/.local/share/godot/keystores/release.keystore`; its password is in
+`~/.config/opencode/marriage_release_pass`. Keep that keystore safe: updates
+to the published app must be signed with it. iOS export needs macOS with Xcode.
 
 ## Roadmap
 
 1. Rules engine + tests (done: 83 checks)
 2. Offline play: bot opponents and table UI (done)
-3. Online multiplayer: authoritative server, rooms, tables (v1 done; reconnect and turn timers pending)
-4. Android build (done: debug APK); iOS-export-ready project
+3. Online multiplayer: authoritative server, rooms, tables, reconnect, turn timers (done)
+4. Android builds: debug and release APKs (done); iOS-export-ready project

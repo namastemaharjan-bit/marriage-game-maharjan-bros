@@ -52,5 +52,23 @@ func _initialize() -> void:
 	check(view1["seat"] == 1, "viewer seat is reported")
 	check(view1["can_draw"] == false, "seat 1 is not the current player")
 
+	# Reconnect tokens.
+	var token: String = rm.rooms[code]["tokens"][1]
+	var found := rm.find_token(token)
+	check(found.get("code") == code and found.get("seat") == 1, "token maps back to its seat")
+	check(rm.find_token("nope").is_empty(), "unknown token is rejected")
+	check(rm.rooms[code]["tokens"].size() == 3, "every seat has a token")
+
+	# Turn timers.
+	rm.refresh_deadline(code, 100.0)
+	var deadline: float = rm.rooms[code]["deadline"]
+	check(is_equal_approx(deadline, 100.0 + RoomManager.TURN_SECONDS), "deadline is set")
+	var turn_before: int = game.turn
+	check(rm.process_timeouts(deadline - 1.0).is_empty(), "no timeout before the deadline")
+	var changed := rm.process_timeouts(deadline + 1.0)
+	check(changed.has(code), "timeout is reported for the room")
+	check(game.turn != turn_before, "the server played a turn on timeout")
+	check(rm.rooms[code]["deadline"] > deadline, "deadline is renewed after a timeout")
+
 	print("%d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)

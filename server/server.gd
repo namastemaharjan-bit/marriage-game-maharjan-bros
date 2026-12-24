@@ -7,9 +7,13 @@ const DEFAULT_PORT := 9080
 
 var port := DEFAULT_PORT
 var tcp := TCPServer.new()
-var clients := {}  # id -> {ws, name, room, seat}
+var clients := {}  # id -> {ws, name, room, seat, token}
 var rooms := RoomManager.new()
 var next_id := 1
+
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
 
 
 func _initialize() -> void:
@@ -33,7 +37,7 @@ func _process(_delta: float) -> bool:
 			continue
 		var id := next_id
 		next_id += 1
-		clients[id] = {"ws": ws, "name": "", "room": "", "seat": -1}
+		clients[id] = {"ws": ws, "name": "", "room": "", "seat": -1, "token": ""}
 
 	for id: int in clients.keys():
 		var ws: WebSocketPeer = clients[id]["ws"]
@@ -44,6 +48,10 @@ func _process(_delta: float) -> bool:
 				_handle(id, ws.get_packet().get_string_from_utf8())
 		elif st == WebSocketPeer.STATE_CLOSED:
 			_drop(id)
+
+	# Turn timers: the server plays for anyone who takes too long.
+	for code: String in rooms.process_timeouts(_now()):
+		_broadcast_state(code)
 	return false
 
 
@@ -70,6 +78,22 @@ func _handle(id: int, text: String) -> void:
 				player_name = "Player"
 			clients[id]["name"] = player_name.substr(0, 20)
 			_send(id, {"t": "welcome", "id": id})
+		"reconnect":
+			var found := rooms.find_token(str(msg.get("token", "")))
+			if found.is_empty():
+				_error(id, "That session has expired.")
+				return
+			var rcode: String = found["code"]
+			var rseat: int = found["seat"]
+			clients[id]["room"] = rcode
+			clients[id]["seat"] = rseat
+			clients[id]["token"] = str(msg.get("token", ""))
+			var seat_name: String = rooms.rooms[rcode]["seats"][rseat]
+			if seat_name.ends_with(" (offline)"):
+				rooms.rooms[rcode]["seats"][rseat] = seat_name.trim_suffix(" (offline)")
+			_send(id, {"t": "reconnected", "code": rcode, "seat": rseat})
+			_broadcast_room(rcode)
+			_broadcast_state(rcode)
 		"create":
 			if clients[id]["room"] != "":
 				_error(id, "You are already at a table.")
@@ -77,6 +101,8 @@ func _handle(id: int, text: String) -> void:
 			var room := rooms.create_room(clients[id]["name"], int(msg.get("players", 4)))
 			clients[id]["room"] = room["code"]
 			clients[id]["seat"] = 0
+			clients[id]["token"] = room["tokens"][0]
+			_send(id, {"t": "token", "token": clients[id]["token"]})
 			_broadcast_room(room["code"])
 		"join":
 			if clients[id]["room"] != "":
@@ -89,13 +115,15 @@ func _handle(id: int, text: String) -> void:
 				return
 			clients[id]["room"] = code
 			clients[id]["seat"] = room["seats"].size() - 1
+			clients[id]["token"] = room["tokens"].back()
+			_send(id, {"t": "token", "token": clients[id]["token"]})
 			_broadcast_room(code)
 		"start":
 			var code: String = clients[id]["room"]
 			if code == "" or clients[id]["seat"] != rooms.rooms[code]["host"]:
 				_error(id, "Only the host can start the game.")
 				return
-			if not rooms.start_room(code):
+			if not rooms.start_room(code, _now()):
 				_error(id, "Need at least %d players to start." % RoomManager.MIN_PLAYERS)
 				return
 			_broadcast_room(code)
@@ -105,7 +133,7 @@ func _handle(id: int, text: String) -> void:
 			if code == "" or clients[id]["seat"] != rooms.rooms[code]["host"]:
 				_error(id, "Only the host can start a rematch.")
 				return
-			rooms.start_room(code)
+			rooms.start_room(code, _now())
 			_broadcast_room(code)
 			_broadcast_state(code)
 		"action":
@@ -116,6 +144,8 @@ func _handle(id: int, text: String) -> void:
 			var ok := rooms.act(code, clients[id]["seat"], msg)
 			if not ok:
 				_error(id, "That move is not allowed.")
+			else:
+				rooms.refresh_deadline(code, _now())
 			_broadcast_state(code)
 		"leave":
 			_leave_room(id)
@@ -163,6 +193,8 @@ func _leave_room(id: int) -> void:
 		# Before the game starts, free the seat and shift the ones after it.
 		if seat >= 0 and seat < room["seats"].size():
 			room["seats"].remove_at(seat)
+			if seat < room["tokens"].size():
+				room["tokens"].remove_at(seat)
 		for other_id: int in clients.keys():
 			var other: Dictionary = clients[other_id]
 			if other["room"] == code and other["seat"] > seat:
@@ -173,9 +205,12 @@ func _leave_room(id: int) -> void:
 		else:
 			_broadcast_room(code)
 	else:
-		# Mid-game the seat stays reserved so indices do not shift.
+		# Mid-game the seat stays reserved so indices do not shift; the
+		# player can reconnect with their token.
 		if seat >= 0 and seat < room["seats"].size():
-			room["seats"][seat] = room["seats"][seat] + " (offline)"
+			var seat_name: String = room["seats"][seat]
+			if not seat_name.ends_with(" (offline)"):
+				room["seats"][seat] = seat_name + " (offline)"
 		_broadcast_room(code)
 		_broadcast_state(code)
 	c["room"] = ""

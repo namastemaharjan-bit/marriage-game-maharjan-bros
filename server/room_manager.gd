@@ -7,8 +7,14 @@ extends RefCounted
 const MIN_PLAYERS := 2
 const MAX_PLAYERS := 5
 const CODE_LENGTH := 4
+## Seconds a player has to make a move before the server plays for them.
+const TURN_SECONDS := 60.0
 
 var rooms := {}  # code -> room
+
+
+func _new_token() -> String:
+	return "%08x%08x" % [randi(), randi()]
 
 
 func _make_code() -> String:
@@ -29,9 +35,11 @@ func create_room(host_name: String, max_players := 4) -> Dictionary:
 	var room := {
 		"code": code,
 		"seats": [host_name] as Array,
+		"tokens": [_new_token()] as Array,
 		"max": clampi(max_players, MIN_PLAYERS, MAX_PLAYERS),
 		"game": null,
 		"host": 0,
+		"deadline": 0.0,
 	}
 	rooms[code] = room
 	return room
@@ -46,7 +54,20 @@ func join_room(code: String, player_name: String) -> Dictionary:
 	if room["seats"].size() >= room["max"]:
 		return {"error": "That table is full."}
 	room["seats"].append(player_name)
+	room["tokens"].append(_new_token())
 	return room
+
+
+## Finds the seat for a reconnect token. Returns {code, seat} or {}.
+func find_token(token: String) -> Dictionary:
+	if token == "":
+		return {}
+	for code: String in rooms:
+		var tokens: Array = rooms[code]["tokens"]
+		for seat in tokens.size():
+			if tokens[seat] == token:
+				return {"code": code, "seat": seat}
+	return {}
 
 
 func room_info(room: Dictionary) -> Dictionary:
@@ -60,7 +81,7 @@ func room_info(room: Dictionary) -> Dictionary:
 
 
 ## Creates the Game for a room. Also used for a rematch.
-func start_room(code: String) -> bool:
+func start_room(code: String, now := 0.0) -> bool:
 	if not rooms.has(code):
 		return false
 	var room: Dictionary = rooms[code]
@@ -71,7 +92,40 @@ func start_room(code: String) -> bool:
 	for i in seats.size():
 		game.players[i].name = seats[i]
 	room["game"] = game
+	room["deadline"] = now + TURN_SECONDS
 	return true
+
+
+## Plays for anyone whose turn timer ran out. Returns the rooms that changed.
+func process_timeouts(now: float) -> Array:
+	var changed := []
+	for code: String in rooms:
+		var room: Dictionary = rooms[code]
+		if room["game"] == null or room["deadline"] <= 0.0:
+			continue
+		var game: Game = room["game"]
+		if game.is_over():
+			room["deadline"] = 0.0
+			continue
+		if now < room["deadline"]:
+			continue
+		var p := game.current()
+		if game.phase == Game.Phase.DRAW:
+			game.draw_stock()
+		if game.phase == Game.Phase.ACT:
+			var card: Card = game.drawn if game.drawn != null else p.hand.back()
+			if not game.discard_card(card):
+				game.discard_card(p.hand.back())
+		game.log_lines.append("%s ran out of time; the server played for them." % p.name)
+		room["deadline"] = now + TURN_SECONDS
+		changed.append(code)
+	return changed
+
+
+## Restarts the turn timer after a player action or a reconnect.
+func refresh_deadline(code: String, now: float) -> void:
+	if rooms.has(code) and rooms[code]["game"] != null:
+		rooms[code]["deadline"] = now + TURN_SECONDS
 
 
 ## Applies a player action. [param seat] is the player's seat index.

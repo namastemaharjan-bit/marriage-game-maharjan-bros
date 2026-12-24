@@ -156,7 +156,11 @@ func _connect_then(action: Dictionary) -> void:
 func _on_open() -> void:
 	Session.player_name = name_edit.text.strip_edges() if name_edit.text.strip_edges() != "" else "Player"
 	net.send({"t": "hello", "name": Session.player_name})
-	net.send(_pending)
+	if Session.load_token() != "":
+		status_label.text = "Reconnecting to your table..."
+		net.send({"t": "reconnect", "token": Session.reconnect_token})
+	else:
+		net.send(_pending)
 
 
 func _on_message(msg: Dictionary) -> void:
@@ -168,8 +172,16 @@ func _on_message(msg: Dictionary) -> void:
 			Session.net = net
 			Session.last_state = msg["view"]
 			get_tree().change_scene_to_file("res://scenes/online_table.tscn")
+		"token":
+			Session.save_token(str(msg.get("token", "")))
+		"reconnected":
+			status_label.text = "Reconnected."
 		"error":
 			status_label.text = msg.get("msg", "Error")
+			# A stale token: forget it and continue with the requested action.
+			if Session.reconnect_token != "":
+				Session.clear_token()
+				net.send(_pending)
 
 
 func _show_room() -> void:

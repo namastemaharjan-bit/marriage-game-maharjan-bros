@@ -2,10 +2,11 @@ extends SceneTree
 
 ## End-to-end online test. Needs the server running:
 ##   ~/bin/godot-bin --headless --path . -s res://server/server.gd &
-##   ~/bin/godot-bin --headless --path . -s tests/test_online.gd
+##   ~/bin/godot-bin --headless --path . -s res://tests/test_online.gd
 
 var a: NetClient
 var b: NetClient
+var b2: NetClient
 var checks := 0
 var failures := 0
 var frames := 0
@@ -13,7 +14,9 @@ var code := ""
 var joined := false
 var started := false
 var a_states := 0
+var b_token := ""
 var b_drew := false
+var b_reconnected := false
 var done := false
 
 
@@ -41,6 +44,10 @@ func _on_a(msg: Dictionary) -> void:
 			a.send({"t": "create", "players": 2})
 		"room":
 			code = msg["room"]["code"]
+			if started:
+				for seat_name in msg["room"]["seats"]:
+					if str(seat_name).ends_with(" (offline)"):
+						check(true, "the seat is marked offline while disconnected")
 		"state":
 			a_states += 1
 			var v: Dictionary = msg["view"]
@@ -60,6 +67,8 @@ func _on_a(msg: Dictionary) -> void:
 
 func _on_b(msg: Dictionary) -> void:
 	match msg.get("t", ""):
+		"token":
+			b_token = msg["token"]
 		"room":
 			var room: Dictionary = msg["room"]
 			if room["seats"].size() == 2 and not started:
@@ -70,17 +79,43 @@ func _on_b(msg: Dictionary) -> void:
 			if int(v["turn"]) == 1 and int(v["phase"]) == 0 and not b_drew:
 				b_drew = true
 				b.send({"t": "action", "a": "draw_stock"})
-			elif int(v["turn"]) == 1 and int(v["phase"]) == 1:
+			elif int(v["turn"]) == 1 and int(v["phase"]) == 1 and not b_reconnected:
 				check(v["hand"].size() == 22, "Bob holds 22 after drawing")
-				done = true
+				check(b_token != "", "Bob received a reconnect token")
+				# Drop the connection mid-game and come back with the token.
+				b.close()
+				b2 = NetClient.new()
+				b2.opened.connect(func() -> void:
+					b2.send({"t": "hello", "name": "Bob"})
+					b2.send({"t": "reconnect", "token": b_token}))
+				b2.message.connect(_on_b2)
+				b2.connect_to_url("ws://127.0.0.1:9080")
+				b_reconnected = true
 		"error":
 			check(false, "server error: " + str(msg.get("msg")))
+
+
+func _on_b2(msg: Dictionary) -> void:
+	match msg.get("t", ""):
+		"reconnected":
+			check(int(msg["seat"]) == 1, "reconnect restores Bob's seat")
+			check(str(msg["code"]) == code, "reconnect restores the room")
+		"state":
+			var v: Dictionary = msg["view"]
+			check(int(v["seat"]) == 1, "reconnected client sees Bob's seat")
+			check(v["hand"].size() == 22, "reconnected client gets Bob's hand back")
+			check(int(v["turn"]) == 1, "it is still Bob's turn after reconnecting")
+			done = true
+		"error":
+			check(false, "reconnect error: " + str(msg.get("msg")))
 
 
 func _process(_delta: float) -> bool:
 	frames += 1
 	a.poll()
 	b.poll()
+	if b2 != null:
+		b2.poll()
 	if code != "" and b.is_open() and not joined:
 		joined = true
 		b.send({"t": "join", "code": code})
