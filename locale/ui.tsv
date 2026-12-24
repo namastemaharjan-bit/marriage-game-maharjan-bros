@@ -125,3 +125,4 @@ auth.email	इमेल	Email
 auth.identifier	प्रयोगकर्ता नाम वा इमेल	Username or email
 auth.err_email	इमेल ठीक छैन।	Invalid email.
 lobby.game_running	खेल चल्दै छ – सकिने पर्खनुहोस्।	A game is running – wait for it to finish.
+auth.err_email_required	इमेल अनिवार्य छ।	An email is required.

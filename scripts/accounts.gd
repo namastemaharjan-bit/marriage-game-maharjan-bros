@@ -39,12 +39,14 @@ static func sign_up(username: String, password: String, confirm := "", email := 
 	if confirm != "" and confirm != password:
 		return "auth.err_confirm"
 	email = email.strip_edges().to_lower()
-	if email != "" and not _valid_email(email):
+	if email == "":
+		return "auth.err_email_required"
+	if not _valid_email(email):
 		return "auth.err_email"
 	var cfg := _load()
 	if cfg.has_section_key("users", username):
 		return "auth.err_exists"
-	if email != "" and _find_by_email(cfg, email) != "":
+	if _find_by_email(cfg, email) != "":
 		return "auth.err_exists"
 	var salt := Crypto.new().generate_random_bytes(8).hex_encode()
 	cfg.set_value("users", username, {"salt": salt, "hash": _hash(password, salt), "email": email})
