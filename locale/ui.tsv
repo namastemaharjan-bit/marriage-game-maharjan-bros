@@ -136,3 +136,8 @@ auth.err_code	कोड मिलेन।	Wrong activation code.
 auth.sending_email	इमेल पठाउँदै...	Sending the email...
 auth.code_emailed	एक्टिभेसन कोड %s मा पठाइयो।	The activation code was sent to %s.
 menu.developed_by	विकासकर्ता: महर्जन बन्धुहरू – नमस्ते र साजन	Developed by Maharjan Brothers – Namaste & Sajan
+menu.coins	सिक्का: %d	Coins: %d
+menu.shop	सिक्का पसल	Coin shop
+menu.coin_pack	%d सिक्का	%d coins
+menu.shop_note	खरिद Google Play संस्करणसँग आउनेछ।	Purchases will come with the Google Play release.
+table.coins_won	+%d सिक्का (जम्मा %d)	+%d coins (total %d)

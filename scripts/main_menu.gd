@@ -87,6 +87,19 @@ func _ready() -> void:
 		get_tree().reload_current_scene())
 	v.add_child(language)
 
+	var coins_row := HBoxContainer.new()
+	coins_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	coins_row.add_theme_constant_override("separation", 12)
+	var coins_label := Label.new()
+	coins_label.text = tr("menu.coins") % Accounts.get_coins(Session.username)
+	coins_label.add_theme_font_size_override("font_size", 24)
+	coins_row.add_child(coins_label)
+	var shop := _button(tr("menu.shop"), 20)
+	shop.custom_minimum_size = Vector2(160, 48)
+	shop.pressed.connect(_open_shop)
+	coins_row.add_child(shop)
+	v.add_child(coins_row)
+
 	var account_row := HBoxContainer.new()
 	account_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	account_row.add_theme_constant_override("separation", 14)
@@ -124,3 +137,30 @@ func _button(text: String, font_size: int) -> Button:
 	b.custom_minimum_size = Vector2(320, 60)
 	b.add_theme_font_size_override("font_size", font_size)
 	return b
+
+
+## Coin packs. Real purchases arrive with the Google Play release
+## (Play Billing); for now the shop shows what will be on offer.
+func _open_shop() -> void:
+	var dialog := AcceptDialog.new()
+	dialog.title = tr("menu.shop")
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	var balance := Label.new()
+	balance.text = tr("menu.coins") % Accounts.get_coins(Session.username)
+	balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(balance)
+	for amount in [100, 500, 1200]:
+		var pack := Button.new()
+		pack.text = tr("menu.coin_pack") % amount
+		pack.custom_minimum_size = Vector2(0, 56)
+		pack.disabled = true
+		v.add_child(pack)
+	var note := Label.new()
+	note.text = tr("menu.shop_note")
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(note)
+	dialog.add_child(v)
+	add_child(dialog)
+	dialog.popup_centered()

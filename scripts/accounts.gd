@@ -161,3 +161,26 @@ static func remembered() -> String:
 static func forget() -> void:
 	var cfg := ConfigFile.new()
 	cfg.save(session_path)
+
+
+## The player's coin balance.
+static func get_coins(username: String) -> int:
+	var cfg := _load()
+	username = _clean(username)
+	if not cfg.has_section_key("users", username):
+		return 0
+	var record: Dictionary = cfg.get_value("users", username)
+	return int(record.get("coins", 0))
+
+
+## Adds (or spends, with a negative amount) coins. Returns the new balance.
+static func add_coins(username: String, amount: int) -> int:
+	var cfg := _load()
+	username = _clean(username)
+	if not cfg.has_section_key("users", username):
+		return 0
+	var record: Dictionary = cfg.get_value("users", username)
+	record["coins"] = maxi(0, int(record.get("coins", 0)) + amount)
+	cfg.set_value("users", username, record)
+	cfg.save(file_path)
+	return int(record["coins"])
