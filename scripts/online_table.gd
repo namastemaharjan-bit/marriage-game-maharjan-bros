@@ -136,7 +136,6 @@ func _build_ui() -> void:
 	hand_view.size_flags_vertical = Control.SIZE_FILL
 	hand_view.card_clicked.connect(_on_card_clicked)
 	hand_view.card_confirmed.connect(_on_card_confirmed)
-	hand_view.card_reordered.connect(_on_card_reordered)
 	hand_view.card_dropped_outside.connect(_on_card_dropped_outside)
 	root_box.add_child(hand_view)
 
@@ -343,20 +342,6 @@ func _on_card_confirmed(view_card: CardView) -> void:
 		return
 	_selected_card = view_card.card
 	_on_discard()
-
-
-## Reordering is local: the server keeps the hand order.
-func _on_card_reordered(from_index: int, to_index: int) -> void:
-	var hand: Array = view.get("hand", [])
-	if from_index < 0 or from_index >= hand.size():
-		return
-	var card = hand[from_index]
-	hand.remove_at(from_index)
-	hand.insert(clampi(to_index, 0, hand.size()), card)
-	var cards: Array = []
-	for d: Dictionary in hand:
-		cards.append(Card.from_dict(d))
-	hand_view.set_cards(cards)
 
 
 ## Dragging a card onto the discard pile throws it; anywhere else on the
