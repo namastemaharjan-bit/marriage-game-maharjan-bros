@@ -150,7 +150,7 @@ func _open_shop() -> void:
 	balance.text = tr("menu.coins") % Accounts.get_coins(Session.username)
 	balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(balance)
-	for amount in [100, 500, 1200]:
+	for amount in [5000, 10000, 15000]:
 		var pack := Button.new()
 		pack.text = tr("menu.coin_pack") % amount
 		pack.custom_minimum_size = Vector2(0, 56)

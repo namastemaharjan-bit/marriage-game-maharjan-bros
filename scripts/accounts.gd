@@ -5,6 +5,8 @@ extends RefCounted
 ## Errors are returned as translation keys ("" means success).
 
 const FILE := "user://accounts.cfg"
+## Coins every new account starts with.
+const WELCOME_COINS := 1000
 const SESSION_FILE := "user://session_user.cfg"
 
 ## Overridable so tests never touch real accounts.
@@ -55,6 +57,7 @@ static func sign_up(username: String, password: String, confirm := "", email := 
 		"email": email,
 		"active": false,
 		"code": _new_code(),
+		"coins": WELCOME_COINS,
 	})
 	var err := cfg.save(file_path)
 	if err != OK:
