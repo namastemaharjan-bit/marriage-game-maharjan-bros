@@ -6,6 +6,7 @@ var game: Game
 var player_count := 4
 
 var opponents_layer: SeatLayer
+var stake_label: Label
 var tiplu_view: CardView
 var tiplu_label: Label
 var maal_info_label: Label
@@ -74,6 +75,10 @@ func _build_ui() -> void:
 		Audio.play("tap")
 		get_tree().change_scene_to_file("res://scenes/main.tscn"))
 	header.add_child(menu_button)
+	stake_label = _make_label("", 22)
+	stake_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	stake_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(stake_label)
 	root_box.add_child(header)
 
 
@@ -295,6 +300,10 @@ func _refresh() -> void:
 	opponents_layer.set_panels(panels)
 
 	stock_pile.set_count(game.stock.size())
+	var rate_text := tr("table.practice") if Session.coins_per_maal <= 0 \
+		else tr("table.stake_line") % Session.coins_per_maal
+	var balance := Accounts.get_coins(Session.username) if Session.username != "" else 0
+	stake_label.text = "%s · %s" % [rate_text, tr("table.your_coins") % balance]
 	if game.discard.is_empty():
 		discard_view.set_face_down(true)
 	else:

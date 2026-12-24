@@ -374,6 +374,7 @@ func _opponent_panel(p: Dictionary, is_turn: bool, strip_right := false) -> Cont
 	status.add_theme_color_override("font_color",
 		Color(1.0, 0.85, 0.3) if bool(p["seen"]) else Color(0.7, 0.7, 0.7))
 	box.add_child(status)
+	box.add_child(_make_label(tr("table.player_points") % int(p.get("score", 0)), 18))
 	panel.add_child(box)
 	var thrown_cards: Array = p.get("thrown", [])
 	if thrown_cards.is_empty():

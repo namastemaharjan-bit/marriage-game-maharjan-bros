@@ -144,3 +144,8 @@ table.coins_won	+%d सिक्का (जम्मा %d)	+%d coins (total %d)
 table.coins_breakdown	बोनस %d + माल %d × %d सिक्का	Bonus %d + maal %d × %d coins
 menu.stake_practice	अभ्यास (सिक्का छैन)	Practice (no coins)
 menu.stake_rate	1 माल = %d सिक्का	1 maal = %d coins
+table.stake_line	सट्टा: 1 माल = %d सिक्का	Stake: 1 maal = %d coins
+table.practice	अभ्यास	Practice
+table.your_coins	तपाईंको सिक्का: %d	Your coins: %d
+table.player_points	अंक %d	Points %d
+table.player_coins	सिक्का %d	Coins %d

@@ -61,6 +61,7 @@ func _process(_delta: float) -> bool:
 	if table.game != null:
 		check(table.game.players.size() == 3, "table uses the selected player count")
 		check(table.game.players[1].is_bot, "other seats are bots")
+		check(table.stake_label.text != "", "the stake rate and coin balance are shown")
 		check(table.opponents_layer.get_child_count() == 2, "two bot seats are shown")
 		if table.opponents_layer.get_child_count() == 2:
 			var left_seat: Control = table.opponents_layer.get_child(0)
