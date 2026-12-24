@@ -409,6 +409,8 @@ func _update_buttons() -> void:
 	var my_turn := not game.is_over() and game.current() == human
 	var on_turn := my_turn and (game.phase == Game.Phase.DRAW or game.phase == Game.Phase.ACT)
 	var has_pure := not MeldFinder.find_pure_melds(human.hand, 1).is_empty()
+	# After the maal is seen the button only lays down more melds.
+	see_button.text = tr("table.show") if human.seen else tr("table.see")
 	see_button.disabled = not (on_turn and (game.can_see(human) or has_pure))
 	declare_button.disabled = not (my_turn and game.can_declare(human))
 	discard_button.disabled = not (my_turn and game.phase == Game.Phase.ACT and _selected_card != null)

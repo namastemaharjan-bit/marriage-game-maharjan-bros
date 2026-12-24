@@ -91,6 +91,11 @@ func _process(_delta: float) -> bool:
 		check(table.game.tiplu != null, "tiplu is revealed after seeing")
 		check(table.maal_info_label.text != "", "maal details are shown")
 		check(table.maal_dialog.dialog_text != "", "maal dialog explains the wild cards")
+		var tiplu_before: Card = table.game.tiplu
+		table._update_buttons()
+		check(table.see_button.text == tr("table.show"), "the button becomes 'show' after seeing")
+		table._on_see_or_show()
+		check(table.game.tiplu == tiplu_before, "the maal cannot be seen twice")
 
 		# The show dialog lets the player pick which melds to lay.
 		table._on_show()
