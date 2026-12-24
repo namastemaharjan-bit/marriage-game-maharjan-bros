@@ -94,8 +94,8 @@ func _build_ui() -> void:
 	pile_layer.add_child(pile_column)
 	pile_column.anchor_left = 0.5
 	pile_column.anchor_right = 0.5
-	pile_column.anchor_top = 0.30
-	pile_column.anchor_bottom = 0.30
+	pile_column.anchor_top = 0.33
+	pile_column.anchor_bottom = 0.33
 	pile_column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	pile_column.grow_vertical = Control.GROW_DIRECTION_BOTH
 
@@ -136,20 +136,28 @@ func _build_ui() -> void:
 	stock_col.add_child(_make_label(tr("table.stock_hint"), 24))
 	middle.add_child(stock_col)
 
+	# The turn message floats just below the pile, in red.
 	message_label = _make_label("", 34)
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root_box.add_child(message_label)
+	message_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
+	pile_layer.add_child(message_label)
+	message_label.anchor_left = 0.02
+	message_label.anchor_right = 0.98
+	message_label.anchor_top = 0.53
+	message_label.anchor_bottom = 0.53
+	message_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	message_label.grow_vertical = Control.GROW_DIRECTION_END
 
 	root_box.add_child(_make_label(tr("table.your_melds"), 28))
 	meld_box = HFlowContainer.new()
-	meld_box.custom_minimum_size = Vector2(0, 100)
+	meld_box.custom_minimum_size = Vector2(0, 90)
 	meld_box.add_theme_constant_override("h_separation", 6)
 	meld_box.add_theme_constant_override("v_separation", 6)
 	root_box.add_child(meld_box)
 
 	hand_view = HandView.new()
-	hand_view.custom_minimum_size = Vector2(0, 220)
+	hand_view.custom_minimum_size = Vector2(0, 190)
 	hand_view.size_flags_vertical = Control.SIZE_FILL
 	hand_view.card_clicked.connect(_on_card_clicked)
 	hand_view.card_confirmed.connect(_on_card_confirmed)
@@ -217,7 +225,7 @@ func _make_label(text: String, font_size: int) -> Label:
 func _make_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 64)
+	b.custom_minimum_size = Vector2(0, 56)
 	return b
 
 
