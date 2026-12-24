@@ -29,6 +29,12 @@ func _process(_delta: float) -> bool:
 	check(menu.get_child_count() > 0, "menu builds its UI")
 	menu.queue_free()
 
+	var rules_scene: PackedScene = load("res://scenes/rules.tscn")
+	var rules := rules_scene.instantiate()
+	root.add_child(rules)
+	check(rules.get_child_count() > 0, "rules screen builds its UI")
+	rules.queue_free()
+
 	var table_scene: PackedScene = load("res://scenes/table.tscn")
 	var table := table_scene.instantiate()
 	root.add_child(table)

@@ -18,7 +18,7 @@ func _ready() -> void:
 	add_child(center)
 
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 24)
+	v.add_theme_constant_override("separation", 18)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_child(v)
 
@@ -41,10 +41,19 @@ func _ready() -> void:
 	players.custom_minimum_size = Vector2(320, 56)
 	v.add_child(players)
 
+	var difficulty := OptionButton.new()
+	difficulty.add_item(tr("menu.diff_easy"), BotAI.Difficulty.EASY)
+	difficulty.add_item(tr("menu.diff_normal"), BotAI.Difficulty.NORMAL)
+	difficulty.add_item(tr("menu.diff_hard"), BotAI.Difficulty.HARD)
+	difficulty.select(clampi(Session.bot_difficulty, 0, 2))
+	difficulty.custom_minimum_size = Vector2(320, 56)
+	v.add_child(difficulty)
+
 	var play := _button(tr("menu.offline"), 28)
 	play.pressed.connect(func() -> void:
 		Audio.play("tap")
 		Session.player_count = 2 + players.selected
+		Session.bot_difficulty = difficulty.get_item_id(difficulty.selected)
 		get_tree().change_scene_to_file(TABLE_SCENE))
 	v.add_child(play)
 
@@ -53,6 +62,19 @@ func _ready() -> void:
 		Audio.play("tap")
 		get_tree().change_scene_to_file("res://scenes/lobby.tscn"))
 	v.add_child(online)
+
+	var nepali_cards := CheckButton.new()
+	nepali_cards.text = tr("menu.nepali_cards")
+	nepali_cards.button_pressed = Session.nepali_ranks
+	nepali_cards.custom_minimum_size = Vector2(320, 48)
+	nepali_cards.toggled.connect(func(on: bool) -> void: Session.nepali_ranks = on)
+	v.add_child(nepali_cards)
+
+	var rules := _button(tr("menu.rules"), 24)
+	rules.pressed.connect(func() -> void:
+		Audio.play("tap")
+		get_tree().change_scene_to_file("res://scenes/rules.tscn"))
+	v.add_child(rules)
 
 	var language := _button(tr("menu.language"), 22)
 	language.pressed.connect(func() -> void:
@@ -64,6 +86,6 @@ func _ready() -> void:
 func _button(text: String, font_size: int) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(320, 64)
+	b.custom_minimum_size = Vector2(320, 60)
 	b.add_theme_font_size_override("font_size", font_size)
 	return b

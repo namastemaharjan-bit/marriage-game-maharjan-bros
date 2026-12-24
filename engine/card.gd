@@ -7,6 +7,9 @@ enum Suit { SPADES, HEARTS, DIAMONDS, CLUBS }
 
 const RANK_NAMES := ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
 const SUIT_SYMBOLS := ["♠", "♥", "♦", "♣"]
+## Traditional Nepali card names: एक्का, दुक्का, तिक्का, ...
+const NEPALI_NAMES := ["एक्का", "दुक्का", "तिक्का", "चौका", "पन्जा", "छक्का", "सत्ता",
+	"अट्ठा", "नहला", "दहला", "गुलाम", "रानी", "राजा"]
 
 ## 1 = Ace ... 13 = King. 0 for a printed joker.
 var rank := 0
@@ -42,6 +45,13 @@ func suit_symbol() -> String:
 	if printed_joker:
 		return "★"
 	return SUIT_SYMBOLS[suit]
+
+
+## Traditional Nepali name of the card, e.g. सत्ता for 7.
+func nepali_name() -> String:
+	if printed_joker:
+		return "जोकर"
+	return NEPALI_NAMES[rank - 1]
 
 
 func _to_string() -> String:

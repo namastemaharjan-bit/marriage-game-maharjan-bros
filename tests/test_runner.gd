@@ -26,6 +26,7 @@ func _initialize() -> void:
 	test_game_flow()
 	test_see_and_declare()
 	test_bot_game()
+	test_card_names()
 	print("%d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
 
@@ -229,3 +230,22 @@ func test_bot_game() -> void:
 	check(turns < 400 or game.is_over(), "bot game terminates or hits the cap")
 	if game.is_over():
 		check(game.winner >= 0, "bot game produced a winner")
+
+	for diff in [BotAI.Difficulty.EASY, BotAI.Difficulty.NORMAL, BotAI.Difficulty.HARD]:
+		var g := Game.new(4, 500 + diff)
+		var t := 0
+		while not g.is_over() and t < 600:
+			BotAI.take_turn(g, diff)
+			t += 1
+		check(g.is_over(), "difficulty %d game finishes (%d turns)" % [diff, t])
+
+
+func test_card_names() -> void:
+	check(c(1, 0).nepali_name() == "एक्का", "ace is एक्का")
+	check(c(2, 0).nepali_name() == "दुक्का", "two is दुक्का")
+	check(c(7, 2).nepali_name() == "सत्ता", "seven is सत्ता")
+	check(c(10, 0).nepali_name() == "दहला", "ten is दहला")
+	check(c(11, 1).nepali_name() == "गुलाम", "jack is गुलाम")
+	check(c(12, 1).nepali_name() == "रानी", "queen is रानी")
+	check(c(13, 3).nepali_name() == "राजा", "king is राजा")
+	check(Card.joker(0).nepali_name() == "जोकर", "joker is जोकर")

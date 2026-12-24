@@ -5,6 +5,11 @@ menu.offline	अफलाइन खेल्नुहोस्	Play offline
 menu.online	अनलाइन खेल	Online multiplayer
 menu.language	English	नेपाली
 menu.tap_to_start	खेल्न थिच्नुहोस्	Tap to play
+menu.diff_easy	सजिलो	Easy
+menu.diff_normal	सामान्य	Normal
+menu.diff_hard	कठिन	Hard
+menu.nepali_cards	नेपाली कार्ड नाम	नेपाली कार्ड नाम (Nepali card names)
+menu.rules	खेलका नियम	Rules
 table.stock	थुप्रो %d	STOCK %d
 table.stock_hint	थुप्रो (तान्न ट्याप गर्नुहोस्)	Stock (tap to draw)
 table.discard	फालिएको (%d)	Discard (%d)
@@ -53,3 +58,15 @@ online.not_connected	सर्भरमा जडान भएको छैन�
 online.closed	सर्भरबाट जडान टुट्यो।	Disconnected from the server.
 online.playing	%s खेल्दै...	%s is playing...
 online.close	बन्द गर्नुहोस्	Close
+rules.title	खेलका नियम	Rules of Marriage
+rules.back	फर्कनुहोस्	Back
+rules.1	खेलाडी र कार्ड: २ देखि ५ जना खेलाडी। तीन डेक (१५६ कार्ड) मिसाएर प्रत्येक खेलाडीलाई २१ कार्ड बाँडिन्छ। बाँकी कार्ड थुप्रो बन्छ र एउटा कार्ड फालेर खेल सुरु हुन्छ।	Players and cards: 2 to 5 players. Three decks (156 cards) are shuffled and each player is dealt 21 cards. The rest form the stock and one card starts the discard pile.
+rules.2	समूह (मेल्ड): तीन कार्डको समूह। एकै कार्डका तीन प्रति (टनेल), एउटै रङका लगातार तीन कार्ड (शुद्ध क्रम), वा एउटै दर्जाका तीन फरक रङ (ट्रायल)।	Melds: groups of three cards - three copies of one card (tunnela), three cards in a row of one suit (pure sequence), or three cards of one rank in different suits (trial).
+rules.3	माल हेर्न: आफ्नो पालोमा तीन शुद्ध समूह (शुद्ध क्रम वा टनेल) राखेपछि तिप्लु हेर्न पाइन्छ। तिप्लु हेरेपछि मात्र जोकर कार्डले काम गर्छ।	Seeing the maal: on your turn, lay down three pure melds (pure sequences or tunnelas) to look at the tiplu. Wild cards only work after you have seen it.
+rules.4	तिप्लु र माल: तिप्लुको दर्जा, त्यसको माथिल्लो (पोप्लु) र तल्लो (झिप्लु) कार्ड, र त्यही दर्जाको अर्को रङ (अल्टर) जोकर हुन्छन् र अंक दिन्छन्।	Tiplu and maal: every card of the tiplu's rank, the card above (poplu) and below (jhiplu) it in the same suit, and the same rank in the other colour (alter) are wild and worth points.
+rules.5	पालो: थुप्रोबाट वा फालिएको कार्ड तान्नुहोस्, अनि एउटा कार्ड फाल्नुहोस्। भर्खर तानेको कार्ड फाल्न पाइँदैन।	A turn: draw the top of the stock or the last discard, then discard one card. You cannot throw back the card you just picked up.
+rules.6	हेर्नुअघि: फालिएको कार्ड तब मात्र लिन सकिन्छ जब त्यसले तुरुन्तै शुद्ध क्रम वा टनेल पूरा गर्छ।	Before seeing: you may only take the discard if it immediately completes a pure sequence or tunnela.
+rules.7	जित्न: सबै कार्ड समूहमा मिलाएर अन्तिम कार्ड फाल्नुहोस् (७ समूह), वा ८ डब्ली पूरा गर्नुहोस्।	Going out: arrange all your cards into melds and discard the last card (7 melds), or complete an 8th dublee.
+rules.8	अंक: खेल सक्नेले बोनस पाउँछ; माल कार्डले अंक दिन्छ; माल नहेर्नेले जरिवाना तिर्छ। सबैभन्दा बढी अंक भएको जित्छ।	Scoring: the winner gets a bonus, maal cards are worth points, and players who never saw the maal pay a penalty. The highest total wins.
+rules.9	जोकर: तिप्लु हेरेपछि माल कार्ड जुनसुकै कार्डको ठाउँमा राख्न मिल्छ।	Jokers: after seeing the maal you can use wild cards in place of any card.
+rules.10	सुझाव: बटनहरू तपाईंको पालोमा मात्र चल्छन्। "माल हेर्नुहोस्" तीन शुद्ध समूह भएपछि मात्र खुल्छ। कार्ड थिचेर छान्नुहोस् र "छानिएको फाल्नुहोस्" थिच्नुहोस्।	Tips: the buttons are only active on your turn. "See maal" unlocks once you hold three pure melds. Tap a card to select it, then "Discard selected".

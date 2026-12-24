@@ -7,6 +7,7 @@ const SCENES := {
 	"menu": "res://scenes/main.tscn",
 	"table": "res://scenes/table.tscn",
 	"lobby": "res://scenes/lobby.tscn",
+	"rules": "res://scenes/rules.tscn",
 }
 
 var frames := 0

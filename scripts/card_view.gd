@@ -12,6 +12,8 @@ var card: Card = null
 var face_down := false
 var selected := false
 
+var _name_label: Label
+
 
 func _init(p_card: Card = null, p_face_down := false) -> void:
 	card = p_card
@@ -22,6 +24,15 @@ func _init(p_card: Card = null, p_face_down := false) -> void:
 	stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+	_name_label = Label.new()
+	_name_label.position = Vector2(0, CARD_SIZE.y - 28)
+	_name_label.size = Vector2(CARD_SIZE.x, 24)
+	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name_label.add_theme_font_size_override("font_size", 17)
+	_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_name_label)
+
 	_refresh()
 
 
@@ -42,14 +53,21 @@ func set_selected(v: bool) -> void:
 
 
 func _refresh() -> void:
+	_name_label.visible = false
 	if face_down or card == null:
 		texture = load("res://assets/cards/back.png")
 		return
 	if card.printed_joker:
 		texture = load("res://assets/cards/joker.png")
-		return
-	var rank_name: String = card.rank_name()
-	texture = load("res://assets/cards/%s_%s.png" % [rank_name, SUIT_CODES[card.suit]])
+	else:
+		var rank_name: String = card.rank_name()
+		texture = load("res://assets/cards/%s_%s.png" % [rank_name, SUIT_CODES[card.suit]])
+	if Session.nepali_ranks:
+		_name_label.text = card.nepali_name()
+		var red := card.suit == Card.Suit.HEARTS or card.suit == Card.Suit.DIAMONDS
+		_name_label.add_theme_color_override("font_color",
+			Color(0.65, 0.1, 0.12) if red and not card.printed_joker else Color(0.15, 0.15, 0.18))
+		_name_label.visible = true
 
 
 func _draw() -> void:

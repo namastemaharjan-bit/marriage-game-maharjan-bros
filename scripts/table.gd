@@ -327,7 +327,7 @@ func _run_bots() -> void:
 	while not game.is_over() and game.current().is_bot:
 		await get_tree().create_timer(0.6).timeout
 		var was_draw := game.phase == Game.Phase.DRAW
-		BotAI.take_turn(game)
+		BotAI.take_turn(game, Session.bot_difficulty as BotAI.Difficulty)
 		Audio.play("draw" if was_draw else "discard", 0.9, -10.0)
 		if game.is_over():
 			Audio.play("win")

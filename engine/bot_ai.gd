@@ -1,47 +1,53 @@
 class_name BotAI
 extends RefCounted
 
-## Simple heuristic opponent. Plays a whole turn: draw, maybe see, maybe
-## declare, discard.
+## Bot opponents with three difficulty levels.
 
-const SET_ORDER := [Card.Suit.SPADES, Card.Suit.HEARTS, Card.Suit.DIAMONDS, Card.Suit.CLUBS]
+enum Difficulty { EASY, NORMAL, HARD }
 
 
 ## Plays the current player's turn. Returns true if the bot went out.
-static func take_turn(game: Game) -> bool:
+static func take_turn(game: Game, difficulty := Difficulty.NORMAL) -> bool:
 	var p := game.current()
 
-	# Draw: take the discard only when allowed (after seeing, or when it
-	# completes a pure meld), otherwise from the stock.
-	if not game.discard.is_empty() and game.can_take_discard():
-		if p.seen or _discard_helps(game, p):
-			game.draw_discard()
-		else:
-			game.draw_stock()
+	# Draw: take the discard only when it actually helps.
+	if not game.discard.is_empty() and game.can_take_discard() and _wants_discard(game, p, difficulty):
+		game.draw_discard()
 	else:
 		game.draw_stock()
 
-	# See the maal as soon as three pure melds are available.
-	if game.can_see(p):
+	# See the maal when three pure melds are available (easy bots hesitate).
+	if game.can_see(p) and (difficulty != Difficulty.EASY or randf() < 0.5):
 		var pure := MeldFinder.find_pure_melds(p.hand, Game.PURE_MELDS_TO_SEE)
 		if pure.size() >= Game.PURE_MELDS_TO_SEE:
 			game.see_maal(pure)
 
-	# Go out if possible.
-	if game.can_declare(p):
+	# Go out if possible (easy bots sometimes miss it).
+	if game.can_declare(p) and (difficulty != Difficulty.EASY or randf() < 0.6):
 		for i in p.hand.size():
 			var rest: Array = p.hand.duplicate()
 			rest.remove_at(i)
 			if MeldFinder.can_partition(rest, game.maal):
 				return game.declare(i)
 
-	# Discard the least useful card.
-	var worst := _worst_card(game, p)
-	game.discard_card(worst)
+	game.discard_card(_worst_card(game, p, difficulty))
 	return false
 
 
-static func _discard_helps(game: Game, p: Player) -> bool:
+static func _wants_discard(game: Game, p: Player, difficulty: Difficulty) -> bool:
+	if not p.seen:
+		return _discard_completes_pure(game, p)
+	var top: Card = game.discard.back()
+	match difficulty:
+		Difficulty.EASY:
+			return randf() < 0.3
+		Difficulty.NORMAL:
+			return _discard_completes_pure(game, p)
+		_:
+			return _discard_completes_any(game, p, top)
+
+
+static func _discard_completes_pure(game: Game, p: Player) -> bool:
 	var top: Card = game.discard.back()
 	for i in p.hand.size():
 		for j in range(i + 1, p.hand.size()):
@@ -50,32 +56,61 @@ static func _discard_helps(game: Game, p: Player) -> bool:
 	return false
 
 
-## Usefulness: how many cards in hand it can form a meld with (after seeing,
-## wild cards count as useful).
-static func _usefulness(game: Game, p: Player, card: Card) -> int:
+static func _discard_completes_any(game: Game, p: Player, top: Card) -> bool:
+	for i in p.hand.size():
+		for j in range(i + 1, p.hand.size()):
+			if Meld.kind([top, p.hand[i], p.hand[j]], game.maal, p.seen) != Meld.Kind.INVALID:
+				return true
+	return false
+
+
+## Higher means more worth keeping.
+static func _keep_score(game: Game, p: Player, card: Card, difficulty: Difficulty) -> int:
 	if p.seen and game.maal != null and game.maal.is_wild(card):
 		return 100
-	var score := 0
-	for other: Card in p.hand:
-		if other.same_card(card):
+	if difficulty != Difficulty.HARD:
+		var score := 0
+		for other: Card in p.hand:
+			if other.same_card(card):
+				continue
+			if other.rank == card.rank:
+				score += 2
+			if other.suit == card.suit and absi(other.rank - card.rank) <= 2:
+				score += 2
+			if other.suit == card.suit and absi(other.rank - card.rank) == 1:
+				score += 1
+		return score
+	# Hard: count how many melds this card could complete with two others.
+	var melds := 0
+	var near := 0
+	for i in p.hand.size():
+		if p.hand[i].same_card(card):
 			continue
-		if other.rank == card.rank:
-			score += 2
-		if other.suit == card.suit and absi(other.rank - card.rank) <= 2:
-			score += 2
-		if other.suit == card.suit and (other.rank == card.rank + 1 or other.rank == card.rank - 1):
-			score += 1
-	return score
+		for j in range(i + 1, p.hand.size()):
+			if p.hand[j].same_card(card):
+				continue
+			if Meld.kind([card, p.hand[i], p.hand[j]], game.maal, p.seen) != Meld.Kind.INVALID:
+				melds += 1
+			elif Meld.is_pure([card, p.hand[i], p.hand[j]]) == false:
+				near += 1
+	return melds * 10 + near
 
 
-static func _worst_card(game: Game, p: Player) -> Card:
-	var worst: Card = p.hand[0]
-	var worst_score := 1 << 30
+static func _worst_card(game: Game, p: Player, difficulty: Difficulty) -> Card:
+	var candidates: Array[Card] = []
 	for card: Card in p.hand:
 		# Never throw back the card just drawn from the discard pile.
 		if game.drawn != null and game.drawn_from_discard and card.same_card(game.drawn):
 			continue
-		var s := _usefulness(game, p, card)
+		candidates.append(card)
+	if candidates.is_empty():
+		return p.hand[0]
+	if difficulty == Difficulty.EASY and randf() < 0.5:
+		return candidates[randi() % candidates.size()]
+	var worst: Card = candidates[0]
+	var worst_score := 1 << 30
+	for card in candidates:
+		var s := _keep_score(game, p, card, difficulty)
 		if s < worst_score:
 			worst_score = s
 			worst = card

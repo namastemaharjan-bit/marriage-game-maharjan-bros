@@ -8,6 +8,10 @@ static var player_name := "Player"
 static var net: NetClient = null
 static var last_state: Dictionary = {}
 static var reconnect_token := ""
+## BotAI.Difficulty value for offline games.
+static var bot_difficulty := 1
+## Overlay the traditional Nepali card names (एक्का, दुक्का, ...) on the cards.
+static var nepali_ranks := true
 
 
 const SESSION_FILE := "user://session.cfg"
