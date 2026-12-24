@@ -142,3 +142,5 @@ menu.coin_pack	%d सिक्का	%d coins
 menu.shop_note	खरिद Google Play संस्करणसँग आउनेछ।	Purchases will come with the Google Play release.
 table.coins_won	+%d सिक्का (जम्मा %d)	+%d coins (total %d)
 table.coins_breakdown	बोनस %d + माल %d × %d सिक्का	Bonus %d + maal %d × %d coins
+menu.stake_practice	अभ्यास (सिक्का छैन)	Practice (no coins)
+menu.stake_rate	1 माल = %d सिक्का	1 maal = %d coins

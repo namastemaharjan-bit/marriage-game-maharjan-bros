@@ -54,11 +54,21 @@ func _ready() -> void:
 	difficulty.custom_minimum_size = Vector2(320, 56)
 	v.add_child(difficulty)
 
+	var stake := OptionButton.new()
+	stake.add_item(tr("menu.stake_practice"), 0)
+	for rate in [2, 5, 10]:
+		stake.add_item(tr("menu.stake_rate") % rate, rate)
+	var rate_ids := [0, 2, 5, 10]
+	stake.select(maxi(0, rate_ids.find(Session.coins_per_maal)))
+	stake.custom_minimum_size = Vector2(320, 56)
+	v.add_child(stake)
+
 	var play := _button(tr("menu.offline"), 30)
 	play.pressed.connect(func() -> void:
 		Audio.play("tap")
 		Session.player_count = 2 + players.selected
 		Session.bot_difficulty = difficulty.get_item_id(difficulty.selected)
+		Session.coins_per_maal = stake.get_item_id(stake.selected)
 		get_tree().change_scene_to_file(TABLE_SCENE))
 	v.add_child(play)
 

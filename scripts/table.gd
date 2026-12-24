@@ -628,12 +628,12 @@ func _run_bots() -> void:
 func _show_results() -> void:
 	_results_shown = true
 	var text := tr("table.went_out") % game.players[game.winner].name + "\n\n"
-	if game.winner == 0 and Session.username != "":
+	if game.winner == 0 and Session.username != "" and Session.coins_per_maal > 0:
 		var maal_total := int(game.maal_breakdown(game.players[0])["total"]) + game.players[0].bonus_points
-		var reward := Game.win_coins(maal_total)
+		var reward := Game.win_coins(maal_total, Session.coins_per_maal)
 		var balance := Accounts.add_coins(Session.username, reward)
 		text += tr("table.coins_won") % [reward, balance] + "\n"
-		text += tr("table.coins_breakdown") % [Game.WIN_BASE_COINS, maal_total, Game.COINS_PER_MAAL] + "\n\n"
+		text += tr("table.coins_breakdown") % [Game.WIN_BASE_COINS, maal_total, Session.coins_per_maal] + "\n\n"
 	text += _calculation_text()
 	results_dialog.dialog_text = text
 	results_dialog.ok_button_text = tr("table.new_hand")

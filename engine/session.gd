@@ -11,6 +11,8 @@ static var last_state: Dictionary = {}
 static var reconnect_token := ""
 ## BotAI.Difficulty value for offline games.
 static var bot_difficulty := 1
+## Selected माल-to-सिक्का exchange rate (0 = practice, no coins).
+static var coins_per_maal := 2
 ## Overlay the traditional Nepali card names (एक्का, दुक्का, ...) on the cards.
 static var nepali_ranks := true
 

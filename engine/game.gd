@@ -427,6 +427,9 @@ func _score_hand() -> void:
 		players[i].score += hand_scores[i]
 
 
-## Coins earned for winning a hand with [param maal_total] maal points.
-static func win_coins(maal_total: int) -> int:
-	return WIN_BASE_COINS + maxi(0, maal_total) * COINS_PER_MAAL
+## Coins earned for winning a hand with [param maal_total] maal points, at
+## the selected exchange rate (0 = practice, no coins).
+static func win_coins(maal_total: int, coins_per_maal := COINS_PER_MAAL) -> int:
+	if coins_per_maal <= 0:
+		return 0
+	return WIN_BASE_COINS + maxi(0, maal_total) * coins_per_maal

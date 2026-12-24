@@ -431,6 +431,8 @@ func test_accounts() -> void:
 	check(Accounts.get_coins("trial") == Accounts.WELCOME_COINS, "the trial coins are not granted twice")
 	check(Game.win_coins(0) == Game.WIN_BASE_COINS, "a win without maal pays the base")
 	check(Game.win_coins(25) == 10 + 25 * 2, "one maal point is worth two coins")
+	check(Game.win_coins(25, 5) == 10 + 25 * 5, "the exchange rate can be raised")
+	check(Game.win_coins(25, 0) == 0, "practice games pay no coins")
 	check(Game.win_coins(-5) == Game.WIN_BASE_COINS, "negative maal never removes coins")
 	check(Accounts.get_coins("kaji") == Accounts.WELCOME_COINS, "new accounts get the welcome coins")
 	check(Accounts.add_coins("kaji", 100) == Accounts.WELCOME_COINS + 100, "coins are added")
