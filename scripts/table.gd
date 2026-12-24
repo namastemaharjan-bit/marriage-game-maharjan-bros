@@ -25,6 +25,7 @@ var _results_shown := false
 
 
 func _ready() -> void:
+	UiTheme.setup(self)
 	player_count = Session.player_count
 	_build_ui()
 	_start_game()
@@ -39,7 +40,7 @@ func _build_ui() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 20)
+		margin.add_theme_constant_override("margin_" + side, 16)
 	add_child(margin)
 
 	var root_box := VBoxContainer.new()
@@ -58,7 +59,7 @@ func _build_ui() -> void:
 
 	var tiplu_col := VBoxContainer.new()
 	tiplu_view = CardView.new(null, true)
-	tiplu_label = _make_label("Tiplu (hidden)", 22)
+	tiplu_label = _make_label(tr("table.tiplu_hidden"), 22)
 	tiplu_col.add_child(tiplu_view)
 	tiplu_col.add_child(tiplu_label)
 	middle.add_child(tiplu_col)
@@ -66,7 +67,7 @@ func _build_ui() -> void:
 	var discard_col := VBoxContainer.new()
 	discard_view = CardView.new()
 	discard_view.card_pressed.connect(func(_v: CardView) -> void: _on_take_discard())
-	discard_count_label = _make_label("Discard", 22)
+	discard_count_label = _make_label("", 22)
 	discard_col.add_child(discard_view)
 	discard_col.add_child(discard_count_label)
 	middle.add_child(discard_col)
@@ -77,23 +78,23 @@ func _build_ui() -> void:
 	stock_button.add_theme_font_size_override("font_size", 26)
 	stock_button.pressed.connect(_on_draw)
 	stock_col.add_child(stock_button)
-	stock_col.add_child(_make_label("Stock (tap to draw)", 22))
+	stock_col.add_child(_make_label(tr("table.stock_hint"), 22))
 	middle.add_child(stock_col)
 
 	message_label = _make_label("", 28)
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root_box.add_child(message_label)
 
-	var meld_title := _make_label("Your melds", 24)
-	root_box.add_child(meld_title)
+	root_box.add_child(_make_label(tr("table.your_melds"), 24))
 	meld_box = HFlowContainer.new()
-	meld_box.custom_minimum_size = Vector2(0, 180)
+	meld_box.custom_minimum_size = Vector2(0, 130)
 	meld_box.add_theme_constant_override("h_separation", 6)
 	meld_box.add_theme_constant_override("v_separation", 6)
 	root_box.add_child(meld_box)
 
 	hand_view = HandView.new()
-	hand_view.custom_minimum_size = Vector2(0, 200)
+	hand_view.custom_minimum_size = Vector2(0, 260)
 	hand_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hand_view.card_clicked.connect(_on_card_clicked)
 	root_box.add_child(hand_view)
@@ -103,21 +104,21 @@ func _build_ui() -> void:
 	buttons_row.add_theme_constant_override("separation", 12)
 	root_box.add_child(buttons_row)
 
-	var sort_button := _make_button("Sort")
-	sort_button.pressed.connect(_on_sort)
-	buttons_row.add_child(sort_button)
-
-	see_button = _make_button("See maal")
+	see_button = _make_button(tr("table.see"))
 	see_button.pressed.connect(_on_see)
 	buttons_row.add_child(see_button)
 
-	declare_button = _make_button("Declare")
+	declare_button = _make_button(tr("table.declare"))
 	declare_button.pressed.connect(_on_declare)
 	buttons_row.add_child(declare_button)
 
-	discard_button = _make_button("Discard selected")
+	discard_button = _make_button(tr("table.discard_selected"))
 	discard_button.pressed.connect(_on_discard)
 	buttons_row.add_child(discard_button)
+
+	var sort_button := _make_button(tr("table.sort"))
+	sort_button.pressed.connect(_on_sort)
+	buttons_row.add_child(sort_button)
 
 	results_dialog = AcceptDialog.new()
 	results_dialog.confirmed.connect(_on_new_hand)
@@ -134,7 +135,7 @@ func _make_label(text: String, font_size: int) -> Label:
 func _make_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 56)
+	b.custom_minimum_size = Vector2(0, 64)
 	b.add_theme_font_size_override("font_size", 24)
 	return b
 
@@ -145,6 +146,7 @@ func _start_game() -> void:
 		game.players[i].is_bot = true
 	_selected_card = null
 	_results_shown = false
+	Audio.play("shuffle")
 	_refresh()
 	_run_bots()
 
@@ -162,20 +164,20 @@ func _refresh() -> void:
 	for i in range(1, game.players.size()):
 		opponents_box.add_child(_opponent_panel(game.players[i], i == game.turn))
 
-	stock_button.text = "STOCK\n%d" % game.stock.size()
+	stock_button.text = tr("table.stock") % game.stock.size()
 	if game.discard.is_empty():
 		discard_view.set_face_down(true)
 	else:
 		discard_view.set_card(game.discard.back())
-	discard_count_label.text = "Discard (%d)" % game.discard.size()
+	discard_count_label.text = tr("table.discard") % game.discard.size()
 
 	var human := game.players[0]
 	if human.seen and game.tiplu != null:
 		tiplu_view.set_card(game.tiplu)
-		tiplu_label.text = "Tiplu: %s%s" % [game.tiplu.rank_name(), ["S", "H", "D", "C"][game.tiplu.suit]]
+		tiplu_label.text = tr("table.tiplu") % ("%s%s" % [game.tiplu.rank_name(), ["S", "H", "D", "C"][game.tiplu.suit]])
 	else:
 		tiplu_view.set_face_down(true)
-		tiplu_label.text = "Tiplu (hidden)"
+		tiplu_label.text = tr("table.tiplu_hidden")
 
 	_clear(meld_box)
 	for m: Array in human.melds:
@@ -187,7 +189,7 @@ func _refresh() -> void:
 		_selected_card = null
 
 	if game.is_over():
-		message_label.text = "Hand over."
+		message_label.text = tr("table.hand_over")
 		_update_buttons()
 		if not _results_shown:
 			_show_results()
@@ -195,11 +197,11 @@ func _refresh() -> void:
 	var p := game.current()
 	if p == human:
 		if game.phase == Game.Phase.DRAW:
-			message_label.text = "Your turn: draw from the stock or take the discard."
+			message_label.text = tr("table.turn_draw")
 		else:
-			message_label.text = "Your turn: discard a card."
+			message_label.text = tr("table.turn_discard")
 	else:
-		message_label.text = "%s is thinking..." % p.name
+		message_label.text = tr("table.thinking") % p.name
 	_update_buttons()
 
 
@@ -217,15 +219,13 @@ func _opponent_panel(p: Player, is_turn: bool) -> Control:
 	panel.add_theme_stylebox_override("panel", style)
 
 	var v := VBoxContainer.new()
-	var name_label := _make_label(p.name, 24)
-	var count_label := _make_label("%d cards" % p.hand.size(), 22)
-	var status_label := _make_label(
-		"SEEN · %d melds" % p.melds.size() if p.seen else "not seen", 20)
-	status_label.add_theme_color_override("font_color",
+	v.add_child(_make_label(p.name, 24))
+	v.add_child(_make_label(tr("table.cards") % p.hand.size(), 22))
+	var status := _make_label(
+		tr("table.seen_melds") % p.melds.size() if p.seen else tr("table.not_seen"), 20)
+	status.add_theme_color_override("font_color",
 		Color(1.0, 0.85, 0.3) if p.seen else Color(0.7, 0.7, 0.7))
-	v.add_child(name_label)
-	v.add_child(count_label)
-	v.add_child(status_label)
+	v.add_child(status)
 	panel.add_child(v)
 	return panel
 
@@ -240,6 +240,7 @@ func _update_buttons() -> void:
 
 func _on_card_clicked(view: CardView) -> void:
 	_selected_card = view.card if view.selected else null
+	Audio.play("tap", 1.4, -8.0)
 	_update_buttons()
 
 
@@ -247,6 +248,7 @@ func _on_draw() -> void:
 	if game.is_over() or game.current() != game.players[0] or game.phase != Game.Phase.DRAW:
 		return
 	game.draw_stock()
+	Audio.play("draw")
 	_refresh()
 
 
@@ -254,9 +256,10 @@ func _on_take_discard() -> void:
 	if game.is_over() or game.current() != game.players[0] or game.phase != Game.Phase.DRAW:
 		return
 	if not game.can_take_discard():
-		message_label.text = "Before seeing, you can only take the discard if it completes a pure meld."
+		message_label.text = tr("table.cannot_take")
 		return
 	game.draw_discard()
+	Audio.play("draw", 1.1)
 	_refresh()
 
 
@@ -267,12 +270,14 @@ func _on_discard() -> void:
 		return
 	if game.discard_card(_selected_card):
 		_selected_card = null
+		Audio.play("discard")
 		_refresh()
 		_run_bots()
 
 
 func _on_sort() -> void:
 	game.players[0].sort_hand()
+	Audio.play("tap")
 	_refresh()
 
 
@@ -282,6 +287,7 @@ func _on_see() -> void:
 		return
 	var pure := MeldFinder.find_pure_melds(human.hand, Game.PURE_MELDS_TO_SEE)
 	if game.see_maal(pure):
+		Audio.play("see")
 		_refresh()
 
 
@@ -302,6 +308,7 @@ func _on_declare() -> void:
 		rest.remove_at(i)
 		if MeldFinder.can_partition(rest, game.maal):
 			game.declare(i)
+			Audio.play("win")
 			_refresh()
 			return
 
@@ -319,19 +326,23 @@ func _run_bots() -> void:
 	_bots_running = true
 	while not game.is_over() and game.current().is_bot:
 		await get_tree().create_timer(0.6).timeout
+		var was_draw := game.phase == Game.Phase.DRAW
 		BotAI.take_turn(game)
+		Audio.play("draw" if was_draw else "discard", 0.9, -10.0)
+		if game.is_over():
+			Audio.play("win")
 		_refresh()
 	_bots_running = false
 
 
 func _show_results() -> void:
 	_results_shown = true
-	var text := "%s went out!\n\n" % game.players[game.winner].name
+	var text := tr("table.went_out") % game.players[game.winner].name + "\n\n"
 	for i in game.players.size():
-		text += "%s: %+d this hand, %d total\n" % [
-			game.players[i].name, game.hand_scores[i], game.players[i].score]
+		text += tr("table.score_line") % [
+			game.players[i].name, game.hand_scores[i], game.players[i].score] + "\n"
 	results_dialog.dialog_text = text
-	results_dialog.ok_button_text = "New hand"
+	results_dialog.ok_button_text = tr("table.new_hand")
 	results_dialog.popup_centered()
 
 

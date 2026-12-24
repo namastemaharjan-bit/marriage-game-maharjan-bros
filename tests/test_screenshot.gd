@@ -1,0 +1,39 @@
+extends SceneTree
+
+## Renders a scene to a PNG for visual checks (needs a display):
+##   ~/bin/godot-bin --path . -s res://tests/test_screenshot.gd -- table
+
+const SCENES := {
+	"menu": "res://scenes/main.tscn",
+	"table": "res://scenes/table.tscn",
+	"lobby": "res://scenes/lobby.tscn",
+}
+
+var frames := 0
+var scene_name := "menu"
+var out_path := ""
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		scene_name = args[0]
+	out_path = "res://build/screenshot_%s.png" % scene_name
+	Session.player_count = 4
+	DisplayServer.window_set_size(Vector2i(540, 960))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build"))
+	root.add_child(load(SCENES[scene_name]).instantiate())
+
+
+func _process(_delta: float) -> bool:
+	frames += 1
+	if frames == 12:
+		var img := root.get_texture().get_image()
+		img.save_png(out_path)
+		var scene := root.get_child(root.get_child_count() - 1)
+		if scene.has_method("_refresh") and scene.get("hand_view") != null:
+			print("hand_view pos=%s size=%s" % [scene.hand_view.global_position, scene.hand_view.size])
+			print("window size=%s" % root.size)
+		print("saved %s %dx%d" % [out_path, img.get_width(), img.get_height()])
+		return true
+	return false

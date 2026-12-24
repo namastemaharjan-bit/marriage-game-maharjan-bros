@@ -1,11 +1,12 @@
 class_name HandView
 extends Control
 
-## Fanned row of cards with single selection.
+## Fanned rows of cards with single selection. Wide hands wrap into two rows.
 
 signal card_clicked(view: CardView)
 
 const MAX_STEP := 46.0
+const MIN_STEP := 30.0
 const SELECT_LIFT := 30.0
 
 var views: Array[CardView] = []
@@ -60,13 +61,36 @@ func layout_cards() -> void:
 	if n == 0:
 		return
 	var card_w := CardView.CARD_SIZE.x
-	var step := MAX_STEP
-	if n > 1:
-		step = minf(MAX_STEP, (size.x - card_w - 20.0) / (n - 1))
-	var total := card_w + step * (n - 1)
-	var start_x := (size.x - total) / 2.0
-	var base_y := size.y - CardView.CARD_SIZE.y
-	for i in n:
-		var v := views[i]
-		v.position = Vector2(start_x + i * step, base_y - (SELECT_LIFT if v.selected else 0.0))
-		v.z_index = 100 if v.selected else i
+	var card_h := CardView.CARD_SIZE.y
+	var available := maxf(size.x - card_w - 20.0, 1.0)
+
+	var rows := 1
+	if n > 1 and available / (n - 1) < MIN_STEP:
+		rows = 2
+	var step_y := 0.0
+	if rows == 2:
+		step_y = clampf(size.y - card_h, 60.0, 120.0)
+
+	var row_counts: Array[int] = []
+	if rows == 1:
+		row_counts = [n]
+	else:
+		var first := ceili(n / 2.0)
+		row_counts = [first, n - first]
+
+	var top_y := size.y - card_h - step_y * (rows - 1)
+	var idx := 0
+	for r in rows:
+		var count: int = row_counts[r]
+		var step := MAX_STEP
+		if count > 1:
+			step = minf(MAX_STEP, available / (count - 1))
+		var total := card_w + step * (count - 1)
+		var start_x := (size.x - total) / 2.0
+		for i in count:
+			var v := views[idx]
+			v.position = Vector2(
+				start_x + i * step,
+				top_y + r * step_y - (SELECT_LIFT if v.selected else 0.0))
+			v.z_index = 100 if v.selected else idx
+			idx += 1

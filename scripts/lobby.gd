@@ -18,6 +18,7 @@ var _room: Dictionary = {}
 
 
 func _ready() -> void:
+	UiTheme.setup(self)
 	_build_ui()
 
 
@@ -42,33 +43,34 @@ func _build_ui() -> void:
 	center.add_child(v)
 
 	var title := Label.new()
-	title.text = "Online multiplayer"
+	title.text = tr("lobby.title")
 	title.add_theme_font_size_override("font_size", 56)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 
 	name_edit = LineEdit.new()
-	name_edit.placeholder_text = "Your name"
+	name_edit.placeholder_text = tr("lobby.name")
 	name_edit.text = Session.player_name
-	name_edit.custom_minimum_size = Vector2(0, 56)
+	name_edit.custom_minimum_size = Vector2(0, 60)
 	v.add_child(name_edit)
 
 	server_edit = LineEdit.new()
+	server_edit.placeholder_text = tr("lobby.server")
 	server_edit.text = "ws://127.0.0.1:9080"
-	server_edit.custom_minimum_size = Vector2(0, 56)
+	server_edit.custom_minimum_size = Vector2(0, 60)
 	v.add_child(server_edit)
 
 	var create_row := HBoxContainer.new()
 	create_row.add_theme_constant_override("separation", 10)
 	players_option = OptionButton.new()
 	for n in range(2, 6):
-		players_option.add_item("%d players" % n, n)
+		players_option.add_item(tr("menu.players") % n, n)
 	players_option.select(clampi(Session.player_count - 2, 0, 3))
-	players_option.custom_minimum_size = Vector2(220, 56)
+	players_option.custom_minimum_size = Vector2(220, 60)
 	create_row.add_child(players_option)
 	var create_button := Button.new()
-	create_button.text = "Create room"
-	create_button.custom_minimum_size = Vector2(0, 56)
+	create_button.text = tr("lobby.create")
+	create_button.custom_minimum_size = Vector2(0, 60)
 	create_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	create_button.pressed.connect(_on_create)
 	create_row.add_child(create_button)
@@ -77,12 +79,12 @@ func _build_ui() -> void:
 	var join_row := HBoxContainer.new()
 	join_row.add_theme_constant_override("separation", 10)
 	code_edit = LineEdit.new()
-	code_edit.placeholder_text = "Room code"
-	code_edit.custom_minimum_size = Vector2(220, 56)
+	code_edit.placeholder_text = tr("lobby.code")
+	code_edit.custom_minimum_size = Vector2(220, 60)
 	join_row.add_child(code_edit)
 	var join_button := Button.new()
-	join_button.text = "Join room"
-	join_button.custom_minimum_size = Vector2(0, 56)
+	join_button.text = tr("lobby.join")
+	join_button.custom_minimum_size = Vector2(0, 60)
 	join_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	join_button.pressed.connect(_on_join)
 	join_row.add_child(join_button)
@@ -109,13 +111,13 @@ func _build_ui() -> void:
 	room_box.add_child(seats_label)
 
 	start_button = Button.new()
-	start_button.text = "Start game"
+	start_button.text = tr("lobby.start")
 	start_button.custom_minimum_size = Vector2(0, 64)
 	start_button.pressed.connect(func() -> void: net.send({"t": "start"}))
 	room_box.add_child(start_button)
 
 	var back := Button.new()
-	back.text = "Back to menu"
+	back.text = tr("lobby.back")
 	back.custom_minimum_size = Vector2(0, 56)
 	back.pressed.connect(func() -> void:
 		if net != null:
@@ -131,33 +133,33 @@ func _on_create() -> void:
 func _on_join() -> void:
 	var code := code_edit.text.strip_edges()
 	if code == "":
-		status_label.text = "Enter a room code first."
+		status_label.text = tr("lobby.enter_code")
 		return
 	_connect_then({"t": "join", "code": code.to_upper()})
 
 
 func _connect_then(action: Dictionary) -> void:
 	_pending = action
-	status_label.text = "Connecting..."
+	status_label.text = tr("lobby.connecting")
 	if net != null:
 		net.close()
 	net = NetClient.new()
 	net.opened.connect(_on_open)
 	net.message.connect(_on_message)
-	net.closed.connect(func() -> void: status_label.text = "Disconnected.")
+	net.closed.connect(func() -> void: status_label.text = tr("lobby.disconnected"))
 	var url := server_edit.text.strip_edges()
 	if not url.begins_with("ws://") and not url.begins_with("wss://"):
 		url = "ws://" + url
 	var err := net.connect_to_url(url)
 	if err != OK:
-		status_label.text = "Invalid server address."
+		status_label.text = tr("lobby.invalid_server")
 
 
 func _on_open() -> void:
 	Session.player_name = name_edit.text.strip_edges() if name_edit.text.strip_edges() != "" else "Player"
 	net.send({"t": "hello", "name": Session.player_name})
 	if Session.load_token() != "":
-		status_label.text = "Reconnecting to your table..."
+		status_label.text = tr("lobby.reconnecting")
 		net.send({"t": "reconnect", "token": Session.reconnect_token})
 	else:
 		net.send(_pending)
@@ -175,7 +177,7 @@ func _on_message(msg: Dictionary) -> void:
 		"token":
 			Session.save_token(str(msg.get("token", "")))
 		"reconnected":
-			status_label.text = "Reconnected."
+			status_label.text = tr("lobby.reconnected")
 		"error":
 			status_label.text = msg.get("msg", "Error")
 			# A stale token: forget it and continue with the requested action.
@@ -186,16 +188,16 @@ func _on_message(msg: Dictionary) -> void:
 
 func _show_room() -> void:
 	room_box.visible = true
-	code_label.text = "Room: " + str(_room["code"])
+	code_label.text = tr("lobby.room") % str(_room["code"])
 	var lines: Array[String] = []
 	var seats: Array = _room["seats"]
 	for i in seats.size():
-		var marker := " (you)" if i == int(_room["you"]) else ""
-		var host := " [host]" if i == int(_room["host"]) else ""
-		lines.append("%d. %s%s%s" % [i + 1, seats[i], host, marker])
+		var marker: String = tr("lobby.you") if i == int(_room["you"]) else ""
+		var host: String = tr("lobby.host") if i == int(_room["host"]) else ""
+		lines.append((tr("lobby.seat") % [i + 1, seats[i]]) + host + marker)
 	for i in range(seats.size(), int(_room["max"])):
-		lines.append("%d. (waiting for player)" % (i + 1))
+		lines.append(tr("lobby.waiting") % (i + 1))
 	seats_label.text = "\n".join(lines)
 	start_button.visible = int(_room["you"]) == int(_room["host"])
 	start_button.disabled = seats.size() < RoomManager.MIN_PLAYERS
-	status_label.text = "Share the room code with your friends."
+	status_label.text = tr("lobby.share")

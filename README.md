@@ -11,9 +11,32 @@ Built with **Godot 4** (GDScript).
 ```
 engine/     rules engine (cards, deck, meld validation, scoring)
 scenes/     Godot scenes and UI
-tests/      headless test runner
-server/     online multiplayer server (planned)
+scripts/    UI scenes, theme, audio, locale, net client
+server/     online multiplayer server
+assets/     card textures, sound effects, fonts
+locale/     UI strings (Nepali + English) and translations
+tools/      asset and translation generators
+tests/      headless test runners
 docs/       rules reference
+```
+
+## Language
+
+The UI is Nepali first; the language button on the main menu switches to
+English and the choice is remembered. Strings live in `locale/ui.tsv`
+(`key<TAB>nepali<TAB>english`); after editing them rebuild the translations:
+
+```sh
+~/bin/godot-bin --headless --path . -s res://tools/build_translations.gd
+```
+
+## Art and sound
+
+Card textures and sound effects are generated (no external assets):
+
+```sh
+python3 tools/gen_cards.py    # assets/cards/*.png
+python3 tools/gen_sounds.py   # assets/sounds/*.wav
 ```
 
 ## Rules

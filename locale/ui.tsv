@@ -1,0 +1,55 @@
+# key<TAB>nepali<TAB>english
+menu.subtitle	नेपाली रम्मी · 3 डेक · 21 कार्ड	Nepali rummy · 3 decks · 21 cards
+menu.players	%d खेलाडी	%d players
+menu.offline	अफलाइन खेल्नुहोस्	Play offline
+menu.online	अनलाइन खेल	Online multiplayer
+menu.language	English	नेपाली
+menu.tap_to_start	खेल्न थिच्नुहोस्	Tap to play
+table.stock	थुप्रो %d	STOCK %d
+table.stock_hint	थुप्रो (तान्न ट्याप गर्नुहोस्)	Stock (tap to draw)
+table.discard	फालिएको (%d)	Discard (%d)
+table.tiplu_hidden	तिप्लु (लुकाइएको)	Tiplu (hidden)
+table.tiplu	तिप्लु: %s	Tiplu: %s
+table.your_melds	तपाईंका समूह	Your melds
+table.turn_draw	तपाईंको पालो: थुप्रोबाट तान्नुहोस् वा फालिएको कार्ड लिनुहोस्।	Your turn: draw from the stock or take the discard.
+table.turn_discard	तपाईंको पालो: एउटा कार्ड फाल्नुहोस्।	Your turn: discard a card.
+table.thinking	%s सोच्दै...	%s is thinking...
+table.hand_over	हात सकियो।	Hand over.
+table.sort	मिलाउनुहोस्	Sort
+table.see	माल हेर्नुहोस्	See maal
+table.declare	घोषणा	Declare
+table.discard_selected	छानिएको फाल्नुहोस्	Discard selected
+table.cards	%d कार्ड	%d cards
+table.seen_melds	हेरेको · %d समूह	SEEN · %d melds
+table.not_seen	हेरेको छैन	not seen
+table.cannot_take	हेर्नुअघि फालिएको कार्ड तब मात्र लिन सकिन्छ जब त्यसले शुद्ध समूह पूरा गर्छ।	Before seeing, you can only take the discard if it completes a pure meld.
+table.went_out	%s ले खेल सक्यो!	%s went out!
+table.score_line	%s: यो हात %+d, जम्मा %d	%s: %+d this hand, %d total
+table.new_hand	नयाँ हात	New hand
+lobby.title	अनलाइन खेल	Online multiplayer
+lobby.name	तपाईंको नाम	Your name
+lobby.server	सर्भर	Server
+lobby.create	कोठा बनाउनुहोस्	Create room
+lobby.join	कोठामा जोडिनुहोस्	Join room
+lobby.code	कोठा कोड	Room code
+lobby.start	खेल सुरु गर्नुहोस्	Start game
+lobby.back	मेनुमा फर्कनुहोस्	Back to menu
+lobby.connecting	जोडिँदै...	Connecting...
+lobby.disconnected	जडान टुट्यो।	Disconnected.
+lobby.invalid_server	सर्भर ठेगाना मिलेन।	Invalid server address.
+lobby.room	कोठा: %s	Room: %s
+lobby.share	कोठा कोड साथीहरूलाई पठाउनुहोस्।	Share the room code with your friends.
+lobby.waiting	%d. (खेलाडी पर्खाइमा)	%d. (waiting for player)
+lobby.seat	%d. %s	%d. %s
+lobby.you	 (तपाईं)	 (you)
+lobby.host	 (होस्ट)	 [host]
+lobby.enter_code	पहिले कोठा कोड लेख्नुहोस्।	Enter a room code first.
+lobby.reconnecting	तपाईंको टेबुलमा जोडिँदै...	Reconnecting to your table...
+lobby.reconnected	जडान भयो।	Reconnected.
+online.leave	छोड्नुहोस्	Leave
+online.rematch	फेरि खेल्नुहोस्	Rematch
+online.room_seat	कोठा %s · सिट %d	Room %s · seat %d
+online.not_connected	सर्भरमा जडान भएको छैन।	Not connected to a server.
+online.closed	सर्भरबाट जडान टुट्यो।	Disconnected from the server.
+online.playing	%s खेल्दै...	%s is playing...
+online.close	बन्द गर्नुहोस्	Close
