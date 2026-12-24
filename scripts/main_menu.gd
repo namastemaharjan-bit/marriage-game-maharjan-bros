@@ -4,7 +4,7 @@ extends Control
 
 const TABLE_SCENE := "res://scenes/table.tscn"
 ## Shown at the bottom of the menu so the installed build is identifiable.
-const VERSION := "v3.1"
+const VERSION := "v4.0"
 
 
 func _ready() -> void:
@@ -83,6 +83,22 @@ func _ready() -> void:
 		Locale.toggle()
 		get_tree().reload_current_scene())
 	v.add_child(language)
+
+	var account_row := HBoxContainer.new()
+	account_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	account_row.add_theme_constant_override("separation", 14)
+	var user_label := Label.new()
+	user_label.text = tr("auth.logged_in_as") % (Session.username if Session.username != "" else "-")
+	user_label.add_theme_font_size_override("font_size", 22)
+	account_row.add_child(user_label)
+	var logout := _button(tr("auth.logout"), 20)
+	logout.custom_minimum_size = Vector2(160, 48)
+	logout.pressed.connect(func() -> void:
+		Accounts.forget()
+		Session.username = ""
+		get_tree().change_scene_to_file("res://scenes/login.tscn"))
+	account_row.add_child(logout)
+	v.add_child(account_row)
 
 	var version := Label.new()
 	version.text = VERSION

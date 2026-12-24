@@ -102,3 +102,22 @@ lobby.reconnect	पछिल्लो खेलमा जोडिनुहो�
 table.menu	मेनु	Menu
 lobby.localhost_phone	फोनबाट खेल्न सर्भरको ठेगाना लेख्नुहोस् (जस्तै ws://192.168.1.20:9080)। 127.0.0.1 फोनमै हुन्छ।	To play from the phone enter the server address (e.g. ws://192.168.1.20:9080). 127.0.0.1 means the phone itself.
 lobby.check_server	सर्भर ठेगाना जाँच्नुहोस्।	Check the server address.
+auth.login_title	लग इन	Log in
+auth.signup_title	साइन अप	Sign up
+auth.username	प्रयोगकर्ता नाम	Username
+auth.password	पासवर्ड	Password
+auth.confirm	पासवर्ड फेरि	Confirm password
+auth.remember	मलाई सम्झिराख्नुहोस्	Remember me
+auth.login	लग इन	Log in
+auth.signup	खाता खोल्नुहोस्	Create account
+auth.to_signup	खाता छैन? साइन अप गर्नुहोस्	No account? Sign up
+auth.to_login	खाता छ? लग इन गर्नुहोस्	Have an account? Log in
+auth.logged_in_as	लग इन: %s	Logged in: %s
+auth.logout	लग आउट	Log out
+auth.err_username	नाम ३–१६ अक्षरको हुनुपर्छ।	Username must be 3-16 characters.
+auth.err_password_short	पासवर्ड कम्तीमा ४ अक्षरको हुनुपर्छ।	Password must be at least 4 characters.
+auth.err_confirm	पासवर्ड मिलेन (पुष्टि)।	Passwords do not match.
+auth.err_exists	यो नाम पहिले नै छ।	That username is taken.
+auth.err_no_user	यो प्रयोगकर्ता भेटिएन।	No such user.
+auth.err_password	पासवर्ड मिलेन।	Wrong password.
+auth.err_save	खाता सुरक्षित हुन सकेन।	Could not save the account.

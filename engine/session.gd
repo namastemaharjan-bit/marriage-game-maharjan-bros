@@ -5,6 +5,7 @@ extends RefCounted
 
 static var player_count := 4
 static var player_name := "Player"
+static var username := ""
 static var net: NetClient = null
 static var last_state: Dictionary = {}
 static var reconnect_token := ""

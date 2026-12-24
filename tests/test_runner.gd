@@ -29,6 +29,7 @@ func _initialize() -> void:
 	test_card_names()
 	test_start_shows()
 	test_show_melds()
+	test_accounts()
 	test_voice()
 	print("%d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
@@ -376,6 +377,32 @@ func test_start_shows() -> void:
 	g2.drawn = c(5, 2)
 	check(g2.pure_melds_needed(q) == 2, "one laid meld leaves two to find")
 	check(g2.can_see(q), "two more pure melds in hand allow seeing")
+
+
+func test_accounts() -> void:
+	Accounts.file_path = "user://test_accounts.cfg"
+	Accounts.session_path = "user://test_session.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Accounts.file_path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Accounts.session_path))
+	check(Accounts.sign_up("ab", "1234") == "auth.err_username", "short usernames are rejected")
+	check(Accounts.sign_up("kaji", "12") == "auth.err_password_short", "short passwords are rejected")
+	check(Accounts.sign_up("kaji", "1234", "9999") == "auth.err_confirm", "mismatched confirmation is rejected")
+	check(Accounts.sign_up("kaji", "1234", "1234") == "", "sign up succeeds")
+	check(Accounts.sign_up("kaji", "1234") == "auth.err_exists", "duplicate usernames are rejected")
+	check(Accounts.login("kaji", "wrong") == "auth.err_password", "wrong password is rejected")
+	check(Accounts.login("nobody", "1234") == "auth.err_no_user", "unknown user is rejected")
+	check(Accounts.login("Kaji", "1234") == "", "login succeeds (case-insensitive)")
+	var cfg := ConfigFile.new()
+	cfg.load(Accounts.file_path)
+	var record: Dictionary = cfg.get_value("users", "kaji")
+	check(str(record["hash"]) != "1234", "the password is not stored in plain text")
+	check(str(record["hash"]).length() == 64, "the password is a SHA-256 hash")
+	Accounts.remember("kaji")
+	check(Accounts.remembered() == "kaji", "the session is remembered")
+	Accounts.forget()
+	check(Accounts.remembered() == "", "logging out forgets the session")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Accounts.file_path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Accounts.session_path))
 
 
 func test_voice() -> void:

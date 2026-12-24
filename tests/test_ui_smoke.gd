@@ -26,6 +26,13 @@ func _process(_delta: float) -> bool:
 	_ran = true
 
 	Session.player_count = 3
+	# Keep the login screen from auto-entering the menu in the test.
+	Accounts.session_path = "user://no_session.cfg"
+	var login_scene: PackedScene = load("res://scenes/login.tscn")
+	var login := login_scene.instantiate()
+	root.add_child(login)
+	check(login.get_child_count() > 0, "login screen builds its UI")
+	login.queue_free()
 
 	var menu_scene: PackedScene = load("res://scenes/main.tscn")
 	var menu := menu_scene.instantiate()

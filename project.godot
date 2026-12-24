@@ -13,7 +13,7 @@ config_version=5
 config/name="Marriage"
 config/description="Nepali Marriage rummy card game - offline and online multiplayer."
 config/icon="res://icon.svg"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/login.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]

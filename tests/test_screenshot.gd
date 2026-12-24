@@ -4,6 +4,7 @@ extends SceneTree
 ##   ~/bin/godot-bin --path . -s res://tests/test_screenshot.gd -- table
 
 const SCENES := {
+	"login": "res://scenes/login.tscn",
 	"menu": "res://scenes/main.tscn",
 	"table": "res://scenes/table.tscn",
 	"table_seen": "res://scenes/table.tscn",
