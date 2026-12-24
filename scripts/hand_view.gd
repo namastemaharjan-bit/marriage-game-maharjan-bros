@@ -9,13 +9,19 @@ signal card_clicked(view: CardView)
 signal card_confirmed(view: CardView)
 ## A card was dropped outside the hand; [param at] is its global centre.
 signal card_dropped_outside(view: CardView, at: Vector2)
+## A card was dropped near the others and should slot into the hand.
+signal card_reordered(from_index: int, to_index: int)
 
 const MAX_STEP := 64.0
 const MIN_STEP := 38.0
 const SELECT_LIFT := 40.0
+## Dropping closer than this to another card slots it into the fan.
+const SNAP_DISTANCE := 90.0
 
 var views: Array[CardView] = []
 var selectable := true
+## Whether dropping near other cards reorders the hand instead of placing.
+var allow_reorder := true
 
 var _drag_index := -1
 ## Cards the player placed by hand: card key -> position. Cleared by
@@ -92,11 +98,46 @@ func _on_drag_ended(view: CardView) -> void:
 	if not inside:
 		card_dropped_outside.emit(view, view.global_position + CardView.CARD_SIZE / 2.0)
 	elif view.card != null:
-		# Free placement: the card stays exactly where it was dropped.
-		var clamped := view.position.clamp(Vector2.ZERO, size - CardView.CARD_SIZE)
-		_free_positions[view.card.key()] = clamped
+		if allow_reorder and _nearest_card_distance(view) < SNAP_DISTANCE:
+			# Fits in with the other cards: slot into the fan instead of
+			# covering them.
+			var target := _insertion_index(centre)
+			if target != _drag_index:
+				card_reordered.emit(_drag_index, target)
+		else:
+			# Open space: the card stays exactly where it was dropped.
+			var clamped := view.position.clamp(Vector2.ZERO, size - CardView.CARD_SIZE)
+			_free_positions[view.card.key()] = clamped
 	_drag_index = -1
 	layout_cards()
+
+
+func _nearest_card_distance(view: CardView) -> float:
+	var best := INF
+	for v in views:
+		if v == view or v.card == null:
+			continue
+		best = minf(best, _effective_position(v).distance_to(view.position))
+	return best
+
+
+## Row-major insertion position for a dropped card.
+func _insertion_index(centre: Vector2) -> int:
+	var key := centre.y * 100000.0 + centre.x
+	var target := 0
+	for i in views.size():
+		if i == _drag_index:
+			continue
+		var other := views[i].position + CardView.CARD_SIZE / 2.0
+		if other.y * 100000.0 + other.x < key:
+			target += 1
+	return target
+
+
+func _effective_position(v: CardView) -> Vector2:
+	if v.card != null and _free_positions.has(v.card.key()):
+		return _free_positions[v.card.key()]
+	return v.position
 
 
 ## Drops every manual placement, e.g. after sorting.
