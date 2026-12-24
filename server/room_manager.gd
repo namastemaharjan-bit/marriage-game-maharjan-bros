@@ -51,7 +51,7 @@ func join_room(code: String, player_name: String) -> Dictionary:
 	if not rooms.has(code):
 		return {"error": "No room with that code."}
 	var room: Dictionary = rooms[code]
-	if room["game"] != null:
+	if room["game"] != null and not (room["game"] as Game).is_over():
 		return {"error": "That game has already started."}
 	if room["seats"].size() >= room["max"]:
 		return {"error": "That table is full."}
@@ -72,17 +72,21 @@ func find_token(token: String) -> Dictionary:
 	return {}
 
 
-## Quick play: join a waiting public room, or open a new one. Public rooms
-## start on their own once two players are in.
+## Quick play: join a waiting public room (or one whose game just ended), or
+## open a new one. Public rooms start on their own.
 func quick_join(player_name: String, now: float) -> Dictionary:
 	for code: String in rooms:
 		var room: Dictionary = rooms[code]
-		if room["public"] and room["game"] == null and room["seats"].size() < room["max"]:
-			var joined := join_room(code, player_name)
-			if not joined.has("error"):
-				if float(joined["auto_start"]) < 0.0:
-					joined["auto_start"] = now + 5.0
-				return joined
+		if not room["public"] or room["seats"].size() >= room["max"]:
+			continue
+		var joinable: bool = room["game"] == null or (room["game"] as Game).is_over()
+		if not joinable:
+			continue
+		var joined := join_room(code, player_name)
+		if not joined.has("error"):
+			if joined["game"] == null and float(joined["auto_start"]) < 0.0:
+				joined["auto_start"] = now + 5.0
+			return joined
 	var room := create_room(player_name, 4)
 	room["public"] = true
 	room["auto_start"] = now + 5.0
@@ -99,28 +103,35 @@ func room_info(room: Dictionary) -> Dictionary:
 	}
 
 
-## Creates the Game for a room. Also used for a rematch. Public rooms fill
-## empty seats with bots so a game always starts.
+## Creates the Game for a room. Also used for a rematch. Public rooms keep two
+## bots at the table when only one person is playing.
 func start_room(code: String, now := 0.0) -> bool:
 	if not rooms.has(code):
 		return false
 	var room: Dictionary = rooms[code]
 	var seats: Array = room["seats"]
-	if seats.size() < MIN_PLAYERS and not room["public"]:
+	var humans := 0
+	for seat_name in seats:
+		if not str(seat_name).begins_with("Bot "):
+			humans += 1
+	if humans == 0:
 		return false
-	var humans := seats.size()
+	if not room["public"] and seats.size() < MIN_PLAYERS:
+		return false
 	if room["public"]:
-		while seats.size() < 4:
-			seats.append("Bot %d" % (seats.size() - humans + 1))
+		var target := clampi(maxi(humans, 3), MIN_PLAYERS, 4)
+		while seats.size() < target:
+			seats.append("Bot %d" % (seats.size() + 1))
 			room["tokens"].append("")
 	var game := Game.new(seats.size())
 	for i in seats.size():
 		game.players[i].name = seats[i]
-		if i >= humans:
+		if str(seats[i]).begins_with("Bot "):
 			game.players[i].is_bot = true
 	room["game"] = game
 	room["deadline"] = now + TURN_SECONDS
 	room["bot_next"] = now + 0.8
+	room["auto_start"] = -1.0
 	return true
 
 

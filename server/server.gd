@@ -301,6 +301,7 @@ func _handle(id: int, text: String) -> void:
 			clients[id]["token"] = room["tokens"].back()
 			_send(id, {"t": "token", "token": clients[id]["token"]})
 			_broadcast_room(room["code"])
+			_broadcast_state(room["code"])
 		"start":
 			var code: String = clients[id]["room"]
 			if code == "" or clients[id]["seat"] != rooms.rooms[code]["host"]:
@@ -313,7 +314,12 @@ func _handle(id: int, text: String) -> void:
 			_broadcast_state(code)
 		"rematch":
 			var code: String = clients[id]["room"]
-			if code == "" or clients[id]["seat"] != rooms.rooms[code]["host"]:
+			if code == "" or not rooms.rooms.has(code):
+				_error(id, "You are not at a table.")
+				return
+			var room: Dictionary = rooms.rooms[code]
+			var is_host: bool = int(clients[id]["seat"]) == int(room["host"])
+			if not is_host and not room["public"]:
 				_error(id, "Only the host can start a rematch.")
 				return
 			rooms.start_room(code, _now())

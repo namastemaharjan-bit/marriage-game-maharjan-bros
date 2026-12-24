@@ -164,7 +164,7 @@ func _build_ui() -> void:
 	discard_button.pressed.connect(_on_discard)
 	buttons_row.add_child(discard_button)
 
-	rematch_button = _make_button(tr("online.rematch"))
+	rematch_button = _make_button("+ " + tr("online.rematch"))
 	rematch_button.visible = false
 	rematch_button.pressed.connect(func() -> void: net.send({"t": "rematch"}))
 	buttons_row.add_child(rematch_button)
@@ -312,7 +312,7 @@ func _apply_state(v: Dictionary) -> void:
 	see_button.disabled = not bool(v.get("can_see", false))
 	declare_button.disabled = not bool(v.get("can_declare", false))
 	discard_button.disabled = not (my_turn and int(v.get("phase", 0)) == Game.Phase.ACT and _selected_card != null)
-	rematch_button.visible = over and seat == int(v.get("host", 0))
+	rematch_button.visible = over
 
 
 func _opponent_panel(p: Dictionary, is_turn: bool) -> Control:

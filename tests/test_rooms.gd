@@ -84,10 +84,17 @@ func _initialize() -> void:
 	check(started.has(r1["code"]), "the public room starts after the delay")
 	var pub_game: Game = qm.rooms[r1["code"]]["game"]
 	check(pub_game != null, "the public game exists")
-	check(pub_game.players.size() == 4, "bots fill the public table")
-	check(pub_game.players[3].is_bot, "the extra seats are bots")
+	check(pub_game.players.size() == 3, "two players plus one bot")
+	check(pub_game.players[2].is_bot, "the extra seat is a bot")
 	var r3 := qm.quick_join("Cid", 21.0)
-	check(r3["code"] != r1["code"], "a new public room opens when the old one is playing")
+	check(r3["code"] != r1["code"], "a new public room opens while the old one is playing")
+
+	# After the game ends the same room accepts players and can restart.
+	pub_game.phase = Game.Phase.OVER
+	var r4 := qm.quick_join("Dan", 30.0)
+	check(r4["code"] == r1["code"], "a newcomer joins the room after the game ends")
+	check(float(r4["auto_start"]) < 0.0, "an ended room does not auto-start")
+	check(qm.start_room(r1["code"], 31.0), "the table can start the next round")
 
 	print("%d checks, %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
