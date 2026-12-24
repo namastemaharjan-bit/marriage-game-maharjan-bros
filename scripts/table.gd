@@ -50,6 +50,7 @@ func _build_ui() -> void:
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "top", "right", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 16)
+	margin.add_theme_constant_override("margin_bottom", 28)
 	add_child(margin)
 
 	var root_box := VBoxContainer.new()
@@ -102,13 +103,13 @@ func _build_ui() -> void:
 
 	root_box.add_child(_make_label(tr("table.your_melds"), 24))
 	meld_box = HFlowContainer.new()
-	meld_box.custom_minimum_size = Vector2(0, 130)
+	meld_box.custom_minimum_size = Vector2(0, 120)
 	meld_box.add_theme_constant_override("h_separation", 6)
 	meld_box.add_theme_constant_override("v_separation", 6)
 	root_box.add_child(meld_box)
 
 	hand_view = HandView.new()
-	hand_view.custom_minimum_size = Vector2(0, 330)
+	hand_view.custom_minimum_size = Vector2(0, 280)
 	hand_view.size_flags_vertical = Control.SIZE_FILL
 	hand_view.card_clicked.connect(_on_card_clicked)
 	hand_view.card_confirmed.connect(_on_card_confirmed)
@@ -163,6 +164,9 @@ func _make_label(text: String, font_size: int) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", font_size)
+	# Outline so text stays readable on the carpet.
+	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.02, 0.9))
 	return l
 
 
@@ -171,6 +175,18 @@ func _make_button(text: String) -> Button:
 	b.text = text
 	b.custom_minimum_size = Vector2(0, 64)
 	b.add_theme_font_size_override("font_size", 24)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.04, 0.12, 0.07, 0.95)
+	normal.set_corner_radius_all(10)
+	normal.set_border_width_all(2)
+	normal.border_color = Color(0.85, 0.7, 0.35, 0.8)
+	var hover := normal.duplicate()
+	hover.bg_color = Color(0.08, 0.22, 0.12, 0.98)
+	b.add_theme_stylebox_override("normal", normal)
+	b.add_theme_stylebox_override("hover", hover)
+	b.add_theme_stylebox_override("pressed", hover)
+	b.add_theme_color_override("font_color", Color(1, 1, 1))
+	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.35))
 	return b
 
 
@@ -296,7 +312,7 @@ func _opponent_panel(p: Player, is_turn: bool) -> Control:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(230, 0)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.16, 0.1)
+	style.bg_color = Color(0.05, 0.12, 0.07, 0.92)
 	style.set_corner_radius_all(8)
 	style.set_border_width_all(3 if is_turn else 1)
 	style.border_color = Color(1.0, 0.8, 0.2) if is_turn else Color(0.3, 0.45, 0.3)
