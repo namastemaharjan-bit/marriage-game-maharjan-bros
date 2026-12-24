@@ -56,6 +56,12 @@ func _build_ui() -> void:
 	margin.add_theme_constant_override("margin_bottom", 20)
 	add_child(margin)
 
+	# Seats float over the table so they can sit on its sides.
+	opponents_layer = SeatLayer.new()
+	opponents_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	opponents_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(opponents_layer)
+
 	var root_box := VBoxContainer.new()
 	root_box.add_theme_constant_override("separation", 10)
 	margin.add_child(root_box)
@@ -70,8 +76,6 @@ func _build_ui() -> void:
 	header.add_child(menu_button)
 	root_box.add_child(header)
 
-	opponents_layer = SeatLayer.new()
-	root_box.add_child(opponents_layer)
 
 	# The stock, discard and tiplu sit in the middle of the table.
 	var table_area := CenterContainer.new()
