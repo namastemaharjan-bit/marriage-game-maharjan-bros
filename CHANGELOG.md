@@ -1,5 +1,25 @@
 # Changelog
 
+## v7.2 — Login Redesign + Auto-Update + Bug Fixes
+
+**New Features**
+- Auto-update system: app checks server for new versions on startup and prompts to download/install
+- Server `/version` endpoint returns version info and download URL
+
+**New Design**
+- Redesigned login/signup page with modern card-style layout
+- Gradient background with floating card-suit decorations (♠ ♥ ♦ ♣)
+- Card container with rounded corners, gold border, and drop shadow
+- Decorative title with card suit symbols
+- Improved visual hierarchy, spacing, and typography
+
+**Bug Fixes**
+- Fixed gradient overlay crash (ColorRect → TextureRect)
+- Fixed potential memory leak in activation email handler (NetClient not freed on connection failure)
+
+**Downloads**
+- `marriage-7.2.apk` — latest
+
 ## v7.1 (updated) — Login Redesign + Bug Fixes
 
 **New Design**

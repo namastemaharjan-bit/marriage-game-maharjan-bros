@@ -3,8 +3,8 @@ extends RefCounted
 
 ## Checks the game server for a newer APK and prompts the user to update.
 
-const CURRENT_VERSION_CODE := 71
-const CURRENT_VERSION_NAME := "7.1"
+const CURRENT_VERSION_CODE := 72
+const CURRENT_VERSION_NAME := "7.2"
 
 var _http: HTTPRequest
 var _parent: Node

@@ -5,9 +5,9 @@ extends SceneTree
 
 const DEFAULT_PORT := 9080
 const HTTP_DEFAULT_PORT := 9081
-const APP_VERSION_CODE := 71
-const APP_VERSION_NAME := "7.1"
-const APP_APK_NAME := "marriage-7.1.apk"
+const APP_VERSION_CODE := 72
+const APP_VERSION_NAME := "7.2"
+const APP_APK_NAME := "marriage-7.2.apk"
 const HTTP_CHUNK := 1 << 18  # bytes sent per frame
 const DOWNLOAD_EXTS := ["apk", "idsig", "png"]
 
