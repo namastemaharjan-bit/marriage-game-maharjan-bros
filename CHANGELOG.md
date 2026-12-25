@@ -1,5 +1,22 @@
 # Changelog
 
+## v7.2 (updated) — Complete Login Redesign + English Default
+
+**New Design**
+- Completely redesigned login/signup page with modern, clean layout
+- Gradient background with radial glow
+- Floating card-suit decorations (♠ ♥ ♦ ♣) in background
+- Card-style container with rounded corners, gold border, drop shadow
+- Decorative title with card suit symbols flanking "MARRIAGE"
+- Subtitle "Nepali Card Game"
+- Improved visual hierarchy: title → subtitle → divider → form → buttons
+- Flat-style switch button and language button for cleaner look
+- Better spacing and typography throughout
+
+**Changes**
+- Default language changed from Nepali to English
+- Login page no longer uses the old flat VBox layout
+
 ## v7.2 — Login Redesign + Auto-Update + Bug Fixes
 
 **New Features**
