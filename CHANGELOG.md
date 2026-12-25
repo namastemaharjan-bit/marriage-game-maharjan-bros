@@ -1,0 +1,31 @@
+# Changelog
+
+All notable releases of **Marriage** (Maharjan Brothers).
+
+## v7.1 — 2026-12-25
+
+**Fix**
+- Keep cards in the hand row: dropping a card off the hand returns it to the fan (no more lost/misplaced cards).
+
+**Gameplay / economy (recent v7.x work)**
+- Coin stakes: pick a maal-to-coin stake before entering a game.
+- Show the stake rate, your coin balance, and each seat's points/coins at the table.
+- Deduct coins when losing a hand at a stake.
+- New accounts start with 1000 coins; one-time 1000-coin grant for pre-coin accounts.
+- Coin shop packs set to 5000 / 10000 / 15000.
+
+**Downloads (Android)**
+- `marriage-7.1.apk` (latest) — https://github.com/namastemaharjan-bit/marriage-game-maharjan-bros/releases/download/v7.1/marriage-7.1.apk
+- `marriage-6.9.apk` (previous) — https://github.com/namastemaharjan-bit/marriage-game-maharjan-bros/releases/download/v7.1/marriage-6.9.apk
+
+## v6.9
+
+- Previous Android APK build (packaged in the v7.1 release). Superseded by v7.1.
+
+## Earlier milestones
+
+- **v6.x–v5.x**: table layout/landscape polish, seat/throw/pile positioning, turn-message and popup fixes, maal/show-melds flow.
+- **Online**: authoritative server, rooms, reconnect tokens, 60s turn timer, voice chat relay.
+- **Accounts**: email sign-up/login with activation codes (SMTP), hashed local accounts.
+- **UI**: Nepali-first UI with English toggle, larger text, unified theme, card art/sound generators.
+- **Engine**: Marriage/Nepali rummy rules engine with headless tests.

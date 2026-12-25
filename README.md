@@ -121,6 +121,11 @@ paths and passwords. The release keystore lives in
 `~/.config/opencode/marriage_release_pass`. Keep that keystore safe: updates
 to the published app must be signed with it. iOS export needs macOS with Xcode.
 
+## Releases
+
+See [CHANGELOG.md](CHANGELOG.md) for version history and APK download links.
+Latest release: [v7.1](https://github.com/namastemaharjan-bit/marriage-game-maharjan-bros/releases/tag/v7.1).
+
 ## Roadmap
 
 1. Rules engine + tests (done: 83 checks)
