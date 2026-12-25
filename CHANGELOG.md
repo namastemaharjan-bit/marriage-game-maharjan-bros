@@ -1,5 +1,19 @@
 # Changelog
 
+## v7.1 (updated) — Login Redesign + Bug Fixes
+
+**New Design**
+- Redesigned login/signup page with modern card-style layout
+- Gradient background with floating card-suit decorations (♠ ♥ ♦ ♣)
+- Card container with rounded corners, gold border, and drop shadow
+- Decorative title with card suit symbols flanking "Marriage" text
+- Improved visual hierarchy, spacing, and typography
+- Language/credit moved below the card for cleaner layout
+
+**Bug Fixes**
+- Fixed gradient overlay (ColorRect → TextureRect, invalid texture property)
+- Fixed potential memory leak in activation email handler (NetClient not freed on connection failure)
+
 All notable releases of **Marriage** (Maharjan Brothers).
 
 ## v7.1 — 2026-12-25
