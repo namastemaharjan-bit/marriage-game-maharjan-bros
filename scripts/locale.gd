@@ -4,7 +4,7 @@ extends Node
 ## remembered in user://prefs.cfg.
 
 const PREFS := "user://prefs.cfg"
-const DEFAULT_LOCALE := "ne"
+const DEFAULT_LOCALE := "en"
 
 
 func _ready() -> void:
