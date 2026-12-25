@@ -13,6 +13,9 @@ func _ready() -> void:
 
 	UiTheme.setup(self)
 
+	# Check for updates on startup.
+	UpdateChecker.check(self, Session.DEFAULT_SERVERS[0])
+
 	var bg := ColorRect.new()
 	bg.color = Color(0.05, 0.25, 0.12)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)

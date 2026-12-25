@@ -28,6 +28,9 @@ func _ready() -> void:
 
 	UiTheme.setup(self)
 
+	# Check for updates on startup.
+	UpdateChecker.check(self, Session.DEFAULT_SERVERS[0])
+
 	var saved := Accounts.remembered()
 	if saved != "":
 		Session.username = saved

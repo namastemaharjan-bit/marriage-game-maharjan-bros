@@ -5,6 +5,9 @@ extends SceneTree
 
 const DEFAULT_PORT := 9080
 const HTTP_DEFAULT_PORT := 9081
+const APP_VERSION_CODE := 71
+const APP_VERSION_NAME := "7.1"
+const APP_APK_NAME := "marriage-7.1.apk"
 const HTTP_CHUNK := 1 << 18  # bytes sent per frame
 const DOWNLOAD_EXTS := ["apk", "idsig", "png"]
 
@@ -136,6 +139,16 @@ func _prepare_http_response(d: Dictionary, header_text: String) -> void:
 	if method != "GET" and not head_only:
 		status = "405 Method Not Allowed"
 		body = "<h1>405 Method Not Allowed</h1>".to_utf8_buffer()
+	elif path == "/version" or path == "/version.json":
+		var info := {
+			"version_code": APP_VERSION_CODE,
+			"version_name": APP_VERSION_NAME,
+			"apk_name": APP_APK_NAME,
+			"download_url": "http://%s:%d/%s" % [_local_ip(), http_port, APP_APK_NAME],
+			"changelog": "Login redesign + bug fixes",
+		}
+		body = JSON.stringify(info).to_utf8_buffer()
+		content_type = "application/json"
 	elif path == "/" or path == "/index.html":
 		body = _index_html().to_utf8_buffer()
 	else:
