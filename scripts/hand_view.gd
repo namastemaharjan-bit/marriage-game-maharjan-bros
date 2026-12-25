@@ -100,6 +100,8 @@ func _on_drag_ended(view: CardView) -> void:
 	elif view.card != null and _drag_index >= 0:
 		# Inside the hand the card always aligns into the row: it takes the
 		# slot at the drop position and the others shift over.
+		_free_positions.erase(view.card.key())
+		_free_z.erase(view.card.key())
 		var target := _insertion_index(centre)
 		if target != _drag_index:
 			card_reordered.emit(_drag_index, target)

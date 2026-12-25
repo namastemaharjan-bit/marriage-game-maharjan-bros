@@ -456,8 +456,8 @@ func _on_sort() -> void:
 	Audio.play("tap")
 
 
-## Dragging a card onto the discard pile throws it; anywhere else on the
-## table keeps it where it was dropped.
+## Dragging a card onto the discard pile throws it; anywhere else puts it
+## back in its hand row.
 func _on_card_dropped_outside(view_card: CardView, at: Vector2) -> void:
 	if view_card.card == null:
 		return
@@ -467,7 +467,8 @@ func _on_card_dropped_outside(view_card: CardView, at: Vector2) -> void:
 		_selected_card = view_card.card
 		_on_discard()
 	else:
-		hand_view.place_free(view_card, view_card.position)
+		hand_view.clear_free_positions()
+		hand_view.layout_cards()
 
 
 func _send_action(action: String, extra := {}) -> void:

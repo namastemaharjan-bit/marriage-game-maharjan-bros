@@ -509,8 +509,8 @@ func _on_card_reordered(from_index: int, to_index: int) -> void:
 	_refresh()
 
 
-## Dragging a card onto the discard pile throws it; anywhere else on the
-## table keeps it where it was dropped.
+## Dragging a card onto the discard pile throws it; anywhere else puts it
+## back in its hand row.
 func _on_card_dropped_outside(view: CardView, at: Vector2) -> void:
 	if view.card == null or game.is_over():
 		return
@@ -519,7 +519,8 @@ func _on_card_dropped_outside(view: CardView, at: Vector2) -> void:
 		_selected_card = view.card
 		_on_discard()
 	else:
-		hand_view.place_free(view, view.position)
+		hand_view.clear_free_positions()
+		hand_view.layout_cards()
 
 
 func _on_draw() -> void:
