@@ -6,7 +6,7 @@ var game: Game
 var player_count := 4
 
 var opponents_layer: SeatLayer
-var stake_label: Label
+var stake_label: RichTextLabel
 var tiplu_view: CardView
 var tiplu_label: Label
 var maal_info_label: Label
@@ -75,9 +75,23 @@ func _build_ui() -> void:
 		Audio.play("tap")
 		get_tree().change_scene_to_file("res://scenes/main.tscn"))
 	header.add_child(menu_button)
-	stake_label = _make_label("", 22)
+	# RichText so coin amounts can show a big coin image, not a tiny glyph.
+	stake_label = RichTextLabel.new()
+	stake_label.bbcode_enabled = true
+	stake_label.fit_content = true
+	stake_label.scroll_active = false
+	stake_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	stake_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	stake_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	stake_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stake_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	stake_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stake_label.add_theme_font_size_override("normal_font_size", 22)
+	stake_label.add_theme_font_size_override("bold_font_size", 22)
+	stake_label.add_theme_color_override("default_color", Color(0.98, 0.94, 0.88))
+	stake_label.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.02, 0.9))
+	stake_label.add_theme_constant_override("outline_size", 6)
+	stake_label.add_theme_constant_override("line_separation", 0)
 	header.add_child(stake_label)
 	root_box.add_child(header)
 
@@ -303,7 +317,8 @@ func _refresh() -> void:
 	var rate_text := tr("table.practice") if Session.coins_per_maal <= 0 \
 		else tr("table.stake_line") % Session.coins_per_maal
 	var balance := Accounts.get_coins(Session.username) if Session.username != "" else 0
-	stake_label.text = "%s · %s" % [rate_text, tr("table.your_coins") % balance]
+	var stake_text := "%s · %s" % [rate_text, tr("table.your_coins") % balance]
+	stake_label.text = stake_text.replace("●", "[img=30x30]res://assets/coin.png[/img]")
 	if game.discard.is_empty():
 		discard_view.set_face_down(true)
 	else:

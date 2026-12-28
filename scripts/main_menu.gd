@@ -61,6 +61,7 @@ func _ready() -> void:
 	stake.add_item(tr("menu.stake_practice"), 0)
 	for rate in [2, 5, 10]:
 		stake.add_item(tr("menu.stake_rate") % rate, rate)
+		stake.set_item_icon(stake.item_count - 1, _coin_texture(28))
 	var rate_ids := [0, 2, 5, 10]
 	stake.select(maxi(0, rate_ids.find(Session.coins_per_maal)))
 	stake.custom_minimum_size = Vector2(320, 56)
@@ -103,6 +104,7 @@ func _ready() -> void:
 	var coins_row := HBoxContainer.new()
 	coins_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	coins_row.add_theme_constant_override("separation", 12)
+	coins_row.add_child(_coin_icon(34))
 	var coins_label := Label.new()
 	coins_label.text = tr("menu.coins") % Accounts.get_coins(Session.username)
 	coins_label.add_theme_font_size_override("font_size", 24)
@@ -131,8 +133,11 @@ func _ready() -> void:
 
 	var credit := Label.new()
 	credit.text = tr("menu.developed_by")
-	credit.add_theme_font_size_override("font_size", 20)
-	credit.add_theme_color_override("font_color", Color(0.85, 0.8, 0.65))
+	credit.add_theme_font_size_override("font_size", 24)
+	credit.add_theme_color_override("font_color", Color(1.0, 0.9, 0.6))
+	credit.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	credit.add_theme_constant_override("shadow_offset_x", 2)
+	credit.add_theme_constant_override("shadow_offset_y", 2)
 	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(credit)
 
@@ -142,6 +147,29 @@ func _ready() -> void:
 	version.add_theme_color_override("font_color", Color(0.7, 0.75, 0.7))
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(version)
+
+
+## Coin texture resized for Button/OptionButton icons. Goes through the
+## imported texture (not a filesystem path) so it works in the exported APK.
+func _coin_texture(px: int) -> Texture2D:
+	var tex: Texture2D = load("res://assets/coin.png")
+	if tex == null:
+		return null
+	var img := tex.get_image()
+	if img == null:
+		return tex
+	img.resize(px, px, Image.INTERPOLATE_LANCZOS)
+	return ImageTexture.create_from_image(img)
+
+
+func _coin_icon(px: int) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = load("res://assets/coin.png")
+	t.custom_minimum_size = Vector2(px, px)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
 
 
 func _button(text: String, font_size: int) -> Button:
@@ -159,12 +187,17 @@ func _open_shop() -> void:
 	dialog.title = tr("menu.shop")
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
+	var balance_row := HBoxContainer.new()
+	balance_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	balance_row.add_theme_constant_override("separation", 10)
+	balance_row.add_child(_coin_icon(30))
 	var balance := Label.new()
 	balance.text = tr("menu.coins") % Accounts.get_coins(Session.username)
-	balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(balance)
+	balance_row.add_child(balance)
+	v.add_child(balance_row)
 	for amount in [5000, 10000, 15000]:
 		var pack := Button.new()
+		pack.icon = _coin_texture(36)
 		pack.text = tr("menu.coin_pack") % amount
 		pack.custom_minimum_size = Vector2(0, 56)
 		pack.disabled = true

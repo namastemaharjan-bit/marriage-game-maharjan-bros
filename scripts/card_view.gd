@@ -11,6 +11,8 @@ signal drag_moved(view: CardView, relative: Vector2)
 signal drag_ended(view: CardView)
 
 const CARD_SIZE := Vector2(110, 160)
+## Opponent throw cards by the seats: big enough to read at a glance.
+const MINI_SIZE := Vector2(72, 105)
 const SUIT_CODES := ["S", "H", "D", "C"]
 const DRAG_THRESHOLD := 12.0
 
@@ -28,7 +30,7 @@ var _drag_distance := 0.0
 ## A small, non-interactive card for lists and seat displays.
 static func mini(p_card: Card, p_face_down := false) -> CardView:
 	var v := CardView.new(p_card, p_face_down)
-	v.custom_minimum_size = Vector2(50, 73)
+	v.custom_minimum_size = MINI_SIZE
 	v.size = v.custom_minimum_size
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.compact = true

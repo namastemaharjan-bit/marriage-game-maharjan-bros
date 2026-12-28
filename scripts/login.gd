@@ -202,8 +202,11 @@ func _ready() -> void:
 
 	var credit := Label.new()
 	credit.text = tr("menu.developed_by")
-	credit.add_theme_font_size_override("font_size", 14)
-	credit.add_theme_color_override("font_color", Color(0.4, 0.45, 0.4, 0.6))
+	credit.add_theme_font_size_override("font_size", 22)
+	credit.add_theme_color_override("font_color", Color(0.95, 0.85, 0.55))
+	credit.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	credit.add_theme_constant_override("shadow_offset_x", 2)
+	credit.add_theme_constant_override("shadow_offset_y", 2)
 	bottom.add_child(credit)
 
 	for field: LineEdit in [username_edit, password_edit, email_edit, confirm_edit, activation_edit]:
