@@ -225,7 +225,7 @@ func _build_ui() -> void:
 func _make_label(text: String, font_size: int) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_font_size_override("font_size", font_size + 3)
 	# Outline so text stays readable on the carpet.
 	l.add_theme_constant_override("outline_size", 6)
 	l.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.02, 0.9))
@@ -235,7 +235,7 @@ func _make_label(text: String, font_size: int) -> Label:
 func _make_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 56)
+	b.custom_minimum_size = Vector2(0, 64)
 	return b
 
 

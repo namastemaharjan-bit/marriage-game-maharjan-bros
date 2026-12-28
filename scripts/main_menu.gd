@@ -38,7 +38,7 @@ func _ready() -> void:
 
 	var sub := Label.new()
 	sub.text = tr("menu.subtitle")
-	sub.add_theme_font_size_override("font_size", 30)
+	sub.add_theme_font_size_override("font_size", 33)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 
@@ -46,7 +46,7 @@ func _ready() -> void:
 	for n in range(2, 6):
 		players.add_item(tr("menu.players") % n, n)
 	players.select(clampi(Session.player_count - 2, 0, 3))
-	players.custom_minimum_size = Vector2(320, 56)
+	players.custom_minimum_size = Vector2(320, 62)
 	v.add_child(players)
 
 	var difficulty := OptionButton.new()
@@ -54,7 +54,7 @@ func _ready() -> void:
 	difficulty.add_item(tr("menu.diff_normal"), BotAI.Difficulty.NORMAL)
 	difficulty.add_item(tr("menu.diff_hard"), BotAI.Difficulty.HARD)
 	difficulty.select(clampi(Session.bot_difficulty, 0, 2))
-	difficulty.custom_minimum_size = Vector2(320, 56)
+	difficulty.custom_minimum_size = Vector2(320, 62)
 	v.add_child(difficulty)
 
 	var stake := OptionButton.new()
@@ -64,7 +64,7 @@ func _ready() -> void:
 		stake.set_item_icon(stake.item_count - 1, _coin_texture(28))
 	var rate_ids := [0, 2, 5, 10]
 	stake.select(maxi(0, rate_ids.find(Session.coins_per_maal)))
-	stake.custom_minimum_size = Vector2(320, 56)
+	stake.custom_minimum_size = Vector2(320, 62)
 	v.add_child(stake)
 
 	var play := _button(tr("menu.offline"), 30)
@@ -85,7 +85,7 @@ func _ready() -> void:
 	var nepali_cards := CheckButton.new()
 	nepali_cards.text = tr("menu.nepali_cards")
 	nepali_cards.button_pressed = Session.nepali_ranks
-	nepali_cards.custom_minimum_size = Vector2(320, 48)
+	nepali_cards.custom_minimum_size = Vector2(320, 54)
 	nepali_cards.toggled.connect(func(on: bool) -> void: Session.nepali_ranks = on)
 	v.add_child(nepali_cards)
 
@@ -107,10 +107,10 @@ func _ready() -> void:
 	coins_row.add_child(_coin_icon(34))
 	var coins_label := Label.new()
 	coins_label.text = tr("menu.coins") % Accounts.get_coins(Session.username)
-	coins_label.add_theme_font_size_override("font_size", 24)
+	coins_label.add_theme_font_size_override("font_size", 27)
 	coins_row.add_child(coins_label)
 	var shop := _button(tr("menu.shop"), 20)
-	shop.custom_minimum_size = Vector2(160, 48)
+	shop.custom_minimum_size = Vector2(160, 54)
 	shop.pressed.connect(_open_shop)
 	coins_row.add_child(shop)
 	v.add_child(coins_row)
@@ -120,10 +120,10 @@ func _ready() -> void:
 	account_row.add_theme_constant_override("separation", 14)
 	var user_label := Label.new()
 	user_label.text = tr("auth.logged_in_as") % (Session.username if Session.username != "" else "-")
-	user_label.add_theme_font_size_override("font_size", 22)
+	user_label.add_theme_font_size_override("font_size", 25)
 	account_row.add_child(user_label)
 	var logout := _button(tr("auth.logout"), 20)
-	logout.custom_minimum_size = Vector2(160, 48)
+	logout.custom_minimum_size = Vector2(160, 54)
 	logout.pressed.connect(func() -> void:
 		Accounts.forget()
 		Session.username = ""
@@ -143,7 +143,7 @@ func _ready() -> void:
 
 	var version := Label.new()
 	version.text = VERSION
-	version.add_theme_font_size_override("font_size", 16)
+	version.add_theme_font_size_override("font_size", 19)
 	version.add_theme_color_override("font_color", Color(0.7, 0.75, 0.7))
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(version)
@@ -175,8 +175,8 @@ func _coin_icon(px: int) -> TextureRect:
 func _button(text: String, font_size: int) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(320, 60)
-	b.add_theme_font_size_override("font_size", font_size)
+	b.custom_minimum_size = Vector2(320, 68)
+	b.add_theme_font_size_override("font_size", font_size + 3)
 	return b
 
 

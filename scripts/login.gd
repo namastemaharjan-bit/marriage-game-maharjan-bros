@@ -90,7 +90,7 @@ func _ready() -> void:
 	for s in ["♠", "♥", "♦", "♣"]:
 		var sl := Label.new()
 		sl.text = s
-		sl.add_theme_font_size_override("font_size", 28)
+		sl.add_theme_font_size_override("font_size", 31)
 		if s == "♥" or s == "♦":
 			sl.add_theme_color_override("font_color", Color(0.9, 0.35, 0.35, 0.7))
 		else:
@@ -106,7 +106,7 @@ func _ready() -> void:
 
 	var tagline := Label.new()
 	tagline.text = "Nepali Rummy Card Game"
-	tagline.add_theme_font_size_override("font_size", 18)
+	tagline.add_theme_font_size_override("font_size", 21)
 	tagline.add_theme_color_override("font_color", Color(0.6, 0.65, 0.6, 0.8))
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hero.add_child(tagline)
@@ -134,7 +134,7 @@ func _ready() -> void:
 	glass.add_child(v)
 
 	title_label = Label.new()
-	title_label.add_theme_font_size_override("font_size", 26)
+	title_label.add_theme_font_size_override("font_size", 29)
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_label.add_theme_color_override("font_color", Color(0.85, 0.82, 0.75))
 	v.add_child(title_label)
@@ -165,13 +165,13 @@ func _ready() -> void:
 	v.add_child(remember_check)
 
 	primary_button = Button.new()
-	primary_button.custom_minimum_size = Vector2(0, 64)
-	primary_button.add_theme_font_size_override("font_size", 28)
+	primary_button.custom_minimum_size = Vector2(0, 68)
+	primary_button.add_theme_font_size_override("font_size", 31)
 	primary_button.pressed.connect(_on_primary)
 	v.add_child(primary_button)
 
 	switch_button = Button.new()
-	switch_button.custom_minimum_size = Vector2(0, 48)
+	switch_button.custom_minimum_size = Vector2(0, 54)
 	switch_button.flat = true
 	switch_button.add_theme_color_override("font_color", Color(0.78, 0.64, 0.32))
 	switch_button.pressed.connect(_on_switch)
@@ -181,7 +181,7 @@ func _ready() -> void:
 	error_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	error_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	error_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35))
-	error_label.add_theme_font_size_override("font_size", 20)
+	error_label.add_theme_font_size_override("font_size", 23)
 	v.add_child(error_label)
 
 	# --- Bottom bar ---
@@ -192,7 +192,7 @@ func _ready() -> void:
 
 	var language := Button.new()
 	language.text = tr("menu.language")
-	language.custom_minimum_size = Vector2(0, 44)
+	language.custom_minimum_size = Vector2(0, 50)
 	language.flat = true
 	language.add_theme_color_override("font_color", Color(0.5, 0.55, 0.5, 0.7))
 	language.pressed.connect(func() -> void:
@@ -210,7 +210,7 @@ func _ready() -> void:
 	bottom.add_child(credit)
 
 	for field: LineEdit in [username_edit, password_edit, email_edit, confirm_edit, activation_edit]:
-		field.add_theme_font_size_override("font_size", 26)
+		field.add_theme_font_size_override("font_size", 29)
 	password_edit.text_submitted.connect(func(_t: String) -> void: _on_primary())
 	confirm_edit.text_submitted.connect(func(_t: String) -> void: _on_primary())
 	_apply_mode()

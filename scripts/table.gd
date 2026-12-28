@@ -70,7 +70,7 @@ func _build_ui() -> void:
 	var header := HBoxContainer.new()
 	var menu_button := Button.new()
 	menu_button.text = "‹ " + tr("table.menu")
-	menu_button.custom_minimum_size = Vector2(140, 44)
+	menu_button.custom_minimum_size = Vector2(160, 52)
 	menu_button.pressed.connect(func() -> void:
 		Audio.play("tap")
 		get_tree().change_scene_to_file("res://scenes/main.tscn"))
@@ -86,8 +86,8 @@ func _build_ui() -> void:
 	stake_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stake_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	stake_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stake_label.add_theme_font_size_override("normal_font_size", 22)
-	stake_label.add_theme_font_size_override("bold_font_size", 22)
+	stake_label.add_theme_font_size_override("normal_font_size", 25)
+	stake_label.add_theme_font_size_override("bold_font_size", 25)
 	stake_label.add_theme_color_override("default_color", Color(0.98, 0.94, 0.88))
 	stake_label.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.02, 0.9))
 	stake_label.add_theme_constant_override("outline_size", 6)
@@ -234,7 +234,7 @@ func _build_ui() -> void:
 func _make_label(text: String, font_size: int) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_font_size_override("font_size", font_size + 3)
 	# Outline so text stays readable on the carpet.
 	l.add_theme_constant_override("outline_size", 6)
 	l.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.02, 0.9))
@@ -244,7 +244,7 @@ func _make_label(text: String, font_size: int) -> Label:
 func _make_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 56)
+	b.custom_minimum_size = Vector2(0, 64)
 	return b
 
 
@@ -318,7 +318,7 @@ func _refresh() -> void:
 		else tr("table.stake_line") % Session.coins_per_maal
 	var balance := Accounts.get_coins(Session.username) if Session.username != "" else 0
 	var stake_text := "%s · %s" % [rate_text, tr("table.your_coins") % balance]
-	stake_label.text = stake_text.replace("●", "[img=30x30]res://assets/coin.png[/img]")
+	stake_label.text = stake_text.replace("●", "[img=34x34]res://assets/coin.png[/img]")
 	if game.discard.is_empty():
 		discard_view.set_face_down(true)
 	else:
