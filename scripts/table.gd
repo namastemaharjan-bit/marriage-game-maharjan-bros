@@ -113,10 +113,13 @@ func _build_ui() -> void:
 	pile_layer.add_child(pile_column)
 	pile_column.anchor_left = 0.5
 	pile_column.anchor_right = 0.5
-	pile_column.anchor_top = 0.33
-	pile_column.anchor_bottom = 0.33
+	# Anchored by the top (grow END): the pile cards stay put when the
+	# maal details appear below them, instead of the whole pile shifting
+	# up into the top opponent's panel.
+	pile_column.anchor_top = 0.21
+	pile_column.anchor_bottom = 0.21
 	pile_column.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	pile_column.grow_vertical = Control.GROW_DIRECTION_BOTH
+	pile_column.grow_vertical = Control.GROW_DIRECTION_END
 
 	var middle := HBoxContainer.new()
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -163,8 +166,8 @@ func _build_ui() -> void:
 	pile_layer.add_child(message_label)
 	message_label.anchor_left = 0.02
 	message_label.anchor_right = 0.98
-	message_label.anchor_top = 0.49
-	message_label.anchor_bottom = 0.49
+	message_label.anchor_top = 0.53
+	message_label.anchor_bottom = 0.53
 	message_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	message_label.grow_vertical = Control.GROW_DIRECTION_END
 
