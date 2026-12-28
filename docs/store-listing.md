@@ -78,8 +78,8 @@ play; auto-update checks.
 
 ## TODO before production submission
 
-1. Replace `REPLACE_WITH_SUPPORT_EMAIL` in `docs/privacy.html` with a real
-   monitored support email, and re-check the hosted page URL.
+1. Support email is set in `docs/privacy.html`: Namastemaharjan@gmail.com
+   (also use it as the developer contact email in Play Console).
 2. Online default servers are private LAN/Tailscale addresses. For public
    online play, deploy the server at a public address (VPS or tunnel) and
    rebuild with that `ws://` address before advertising online play.
