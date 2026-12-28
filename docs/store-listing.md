@@ -83,9 +83,14 @@ play; auto-update checks.
 2. Online default servers are private LAN/Tailscale addresses. For public
    online play, deploy the server at a public address (VPS or tunnel) and
    rebuild with that `ws://` address before advertising online play.
-3. Coin shop is a demo (grants free coins, no real payment). Before selling
-   coin packs for real money, implement Google Play Billing; otherwise
-   keep the shop clearly labelled as demo.
+3. Coin shop: real Google Play Billing is planned **after** the Play
+   account exists (decided 29 Dec 2026). Planned consumable products:
+   `coins_5000`, `coins_10000`, `coins_15000`, matching the demo packs.
+   Until Billing is integrated and tested with license testers, the demo
+   shop (free instant coins) is for internal testing only — before any
+   production submission, either ship with Billing ready or disable the
+   shop button in the Play build (demo taps can be farmed for unlimited
+   coins).
 4. Every new upload needs a higher version code than 72 (bump in
    `scripts/version.gd` + export preset together). Promoting an existing
    internal/closed release to production does not need a new upload.
