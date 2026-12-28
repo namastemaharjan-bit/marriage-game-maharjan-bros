@@ -38,7 +38,7 @@ func _ready() -> void:
 	var text := Label.new()
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.add_theme_font_size_override("font_size", 31)
+	text.add_theme_font_size_override("font_size", 34)
 	var paragraphs: Array[String] = []
 	for i in range(1, 11):
 		var key := "rules.%d" % i
@@ -50,8 +50,8 @@ func _ready() -> void:
 
 	var back := Button.new()
 	back.text = tr("rules.back")
-	back.custom_minimum_size = Vector2(0, 64)
-	back.add_theme_font_size_override("font_size", 27)
+	back.custom_minimum_size = Vector2(0, 72)
+	back.add_theme_font_size_override("font_size", 30)
 	back.pressed.connect(func() -> void:
 		Audio.play("tap")
 		get_tree().change_scene_to_file("res://scenes/main.tscn"))

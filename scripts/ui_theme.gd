@@ -12,7 +12,7 @@ static func setup(control: Control) -> void:
 	latin.fallbacks = [devanagari]
 	var theme := Theme.new()
 	theme.default_font = latin
-	theme.default_font_size = 32
+	theme.default_font_size = 36
 
 	# Buttons: dark green card-table look with a gold edge.
 	var normal := _button_style(Color(0.05, 0.16, 0.09, 0.96), Color(0.78, 0.64, 0.32, 0.85))
@@ -25,7 +25,7 @@ static func setup(control: Control) -> void:
 	theme.set_stylebox("pressed", "Button", pressed)
 	theme.set_stylebox("disabled", "Button", disabled)
 	theme.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-	theme.set_font_size("font_size", "Button", 32)
+	theme.set_font_size("font_size", "Button", 36)
 	theme.set_color("font_color", "Button", Color(1, 1, 1))
 	theme.set_color("font_hover_color", "Button", Color(1.0, 0.96, 0.82))
 	theme.set_color("font_pressed_color", "Button", Color(0.9, 0.86, 0.7))
@@ -34,7 +34,7 @@ static func setup(control: Control) -> void:
 	# Dropdowns match the buttons.
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		theme.set_stylebox(state, "OptionButton", theme.get_stylebox(state, "Button"))
-	theme.set_font_size("font_size", "OptionButton", 30)
+	theme.set_font_size("font_size", "OptionButton", 34)
 	theme.set_color("font_color", "OptionButton", Color(1, 1, 1))
 
 	# Text fields.
@@ -49,11 +49,11 @@ static func setup(control: Control) -> void:
 	field.content_margin_bottom = 10
 	theme.set_stylebox("normal", "LineEdit", field)
 	theme.set_stylebox("focus", "LineEdit", StyleBoxEmpty.new())
-	theme.set_font_size("font_size", "LineEdit", 30)
+	theme.set_font_size("font_size", "LineEdit", 34)
 	theme.set_color("font_color", "LineEdit", Color(1, 1, 1, 0.95))
 	theme.set_color("font_placeholder_color", "LineEdit", Color(1, 1, 1, 0.4))
 
-	theme.set_font_size("font_size", "CheckButton", 28)
+	theme.set_font_size("font_size", "CheckButton", 31)
 	theme.set_color("font_color", "CheckButton", Color(1, 1, 1, 0.9))
 
 	control.theme = theme

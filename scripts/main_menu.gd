@@ -6,6 +6,8 @@ const TABLE_SCENE := "res://scenes/table.tscn"
 ## Shown at the bottom of the menu so the installed build is identifiable.
 const VERSION := "v7.2"
 
+var _coins_label: Label
+
 
 func _ready() -> void:
 	# This screen is portrait; only the game tables go landscape.
@@ -38,7 +40,7 @@ func _ready() -> void:
 
 	var sub := Label.new()
 	sub.text = tr("menu.subtitle")
-	sub.add_theme_font_size_override("font_size", 33)
+	sub.add_theme_font_size_override("font_size", 36)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 
@@ -46,7 +48,7 @@ func _ready() -> void:
 	for n in range(2, 6):
 		players.add_item(tr("menu.players") % n, n)
 	players.select(clampi(Session.player_count - 2, 0, 3))
-	players.custom_minimum_size = Vector2(320, 62)
+	players.custom_minimum_size = Vector2(320, 68)
 	v.add_child(players)
 
 	var difficulty := OptionButton.new()
@@ -54,7 +56,7 @@ func _ready() -> void:
 	difficulty.add_item(tr("menu.diff_normal"), BotAI.Difficulty.NORMAL)
 	difficulty.add_item(tr("menu.diff_hard"), BotAI.Difficulty.HARD)
 	difficulty.select(clampi(Session.bot_difficulty, 0, 2))
-	difficulty.custom_minimum_size = Vector2(320, 62)
+	difficulty.custom_minimum_size = Vector2(320, 68)
 	v.add_child(difficulty)
 
 	var stake := OptionButton.new()
@@ -64,7 +66,7 @@ func _ready() -> void:
 		stake.set_item_icon(stake.item_count - 1, _coin_texture(28))
 	var rate_ids := [0, 2, 5, 10]
 	stake.select(maxi(0, rate_ids.find(Session.coins_per_maal)))
-	stake.custom_minimum_size = Vector2(320, 62)
+	stake.custom_minimum_size = Vector2(320, 68)
 	v.add_child(stake)
 
 	var play := _button(tr("menu.offline"), 30)
@@ -85,7 +87,7 @@ func _ready() -> void:
 	var nepali_cards := CheckButton.new()
 	nepali_cards.text = tr("menu.nepali_cards")
 	nepali_cards.button_pressed = Session.nepali_ranks
-	nepali_cards.custom_minimum_size = Vector2(320, 54)
+	nepali_cards.custom_minimum_size = Vector2(320, 60)
 	nepali_cards.toggled.connect(func(on: bool) -> void: Session.nepali_ranks = on)
 	v.add_child(nepali_cards)
 
@@ -106,11 +108,12 @@ func _ready() -> void:
 	coins_row.add_theme_constant_override("separation", 12)
 	coins_row.add_child(_coin_icon(34))
 	var coins_label := Label.new()
+	_coins_label = coins_label
 	coins_label.text = tr("menu.coins") % Accounts.get_coins(Session.username)
-	coins_label.add_theme_font_size_override("font_size", 27)
+	coins_label.add_theme_font_size_override("font_size", 30)
 	coins_row.add_child(coins_label)
 	var shop := _button(tr("menu.shop"), 20)
-	shop.custom_minimum_size = Vector2(160, 54)
+	shop.custom_minimum_size = Vector2(170, 60)
 	shop.pressed.connect(_open_shop)
 	coins_row.add_child(shop)
 	v.add_child(coins_row)
@@ -120,10 +123,10 @@ func _ready() -> void:
 	account_row.add_theme_constant_override("separation", 14)
 	var user_label := Label.new()
 	user_label.text = tr("auth.logged_in_as") % (Session.username if Session.username != "" else "-")
-	user_label.add_theme_font_size_override("font_size", 25)
+	user_label.add_theme_font_size_override("font_size", 28)
 	account_row.add_child(user_label)
 	var logout := _button(tr("auth.logout"), 20)
-	logout.custom_minimum_size = Vector2(160, 54)
+	logout.custom_minimum_size = Vector2(170, 60)
 	logout.pressed.connect(func() -> void:
 		Accounts.forget()
 		Session.username = ""
@@ -143,7 +146,7 @@ func _ready() -> void:
 
 	var version := Label.new()
 	version.text = VERSION
-	version.add_theme_font_size_override("font_size", 19)
+	version.add_theme_font_size_override("font_size", 22)
 	version.add_theme_color_override("font_color", Color(0.7, 0.75, 0.7))
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(version)
@@ -175,38 +178,56 @@ func _coin_icon(px: int) -> TextureRect:
 func _button(text: String, font_size: int) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(320, 68)
-	b.add_theme_font_size_override("font_size", font_size + 3)
+	b.custom_minimum_size = Vector2(320, 76)
+	b.add_theme_font_size_override("font_size", font_size + 6)
 	return b
 
 
-## Coin packs. Real purchases arrive with the Google Play release
-## (Play Billing); for now the shop shows what will be on offer.
+## Coin packs. Demo shop until Play Billing lands: tapping a pack adds
+## its coins to the account instantly and updates the shown balance.
 func _open_shop() -> void:
 	var dialog := AcceptDialog.new()
 	dialog.title = tr("menu.shop")
+	dialog.min_size = Vector2i(560, 380)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 12)
 	var balance_row := HBoxContainer.new()
 	balance_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	balance_row.add_theme_constant_override("separation", 10)
-	balance_row.add_child(_coin_icon(30))
+	balance_row.add_theme_constant_override("separation", 12)
+	balance_row.add_child(_coin_icon(34))
 	var balance := Label.new()
 	balance.text = tr("menu.coins") % Accounts.get_coins(Session.username)
+	balance.add_theme_font_size_override("font_size", 30)
 	balance_row.add_child(balance)
 	v.add_child(balance_row)
 	for amount in [5000, 10000, 15000]:
+		var amt: int = amount
 		var pack := Button.new()
-		pack.icon = _coin_texture(36)
-		pack.text = tr("menu.coin_pack") % amount
-		pack.custom_minimum_size = Vector2(0, 56)
-		pack.disabled = true
+		pack.icon = _coin_texture(40)
+		pack.text = tr("menu.coin_pack") % amt
+		pack.custom_minimum_size = Vector2(460, 68)
+		pack.add_theme_font_size_override("font_size", 30)
+		pack.pressed.connect(func() -> void:
+			Audio.play("tap")
+			if Session.username != "":
+				Accounts.add_coins(Session.username, amt)
+				balance.text = tr("menu.coins") % Accounts.get_coins(Session.username))
 		v.add_child(pack)
 	var note := Label.new()
 	note.text = tr("menu.shop_note")
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.custom_minimum_size = Vector2(460, 0)
+	note.add_theme_font_size_override("font_size", 24)
 	v.add_child(note)
 	dialog.add_child(v)
 	add_child(dialog)
+	# Refresh the menu balance when the shop closes (coins may have changed).
+	dialog.confirmed.connect(_refresh_coins_label)
+	dialog.canceled.connect(_refresh_coins_label)
 	dialog.popup_centered()
+
+
+func _refresh_coins_label() -> void:
+	if _coins_label != null and is_instance_valid(_coins_label):
+		_coins_label.text = tr("menu.coins") % Accounts.get_coins(Session.username)

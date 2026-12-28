@@ -31,13 +31,13 @@ func _draw() -> void:
 		var offset := Vector2(i * 6, 14 - i * 6)
 		draw_texture_rect(_back, Rect2(offset, CARD_SIZE), false)
 	var centre := Vector2(102, 24)
-	draw_circle(centre, 22, Color(0.04, 0.04, 0.05, 0.88))
-	draw_arc(centre, 22, 0.0, TAU, 40, Color(1.0, 0.85, 0.35), 2.0)
+	draw_circle(centre, 24, Color(0.04, 0.04, 0.05, 0.88))
+	draw_arc(centre, 24, 0.0, TAU, 40, Color(1.0, 0.85, 0.35), 2.0)
 	var font := ThemeDB.fallback_font
 	var text := str(count)
-	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 27)
-	draw_string(font, centre + Vector2(-text_size.x / 2.0, 10), text,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color.WHITE)
+	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
+	draw_string(font, centre + Vector2(-text_size.x / 2.0, 11), text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
 
 
 func _gui_input(event: InputEvent) -> void:

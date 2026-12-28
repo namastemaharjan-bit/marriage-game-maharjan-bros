@@ -115,8 +115,8 @@ func _build_ui() -> void:
 	pile_layer.add_child(pile_column)
 	pile_column.anchor_left = 0.5
 	pile_column.anchor_right = 0.5
-	pile_column.anchor_top = 0.33
-	pile_column.anchor_bottom = 0.33
+	pile_column.anchor_top = 0.37
+	pile_column.anchor_bottom = 0.37
 	pile_column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	pile_column.grow_vertical = Control.GROW_DIRECTION_BOTH
 
@@ -225,7 +225,7 @@ func _build_ui() -> void:
 func _make_label(text: String, font_size: int) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", font_size + 3)
+	l.add_theme_font_size_override("font_size", font_size + 6)
 	# Outline so text stays readable on the carpet.
 	l.add_theme_constant_override("outline_size", 6)
 	l.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.02, 0.9))
@@ -235,7 +235,7 @@ func _make_label(text: String, font_size: int) -> Label:
 func _make_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 64)
+	b.custom_minimum_size = Vector2(0, 72)
 	return b
 
 
@@ -286,7 +286,7 @@ func _apply_state(v: Dictionary) -> void:
 		if i == seat:
 			continue
 		var panel_index := panels.size()
-		var top_seat := panel_index > 0 and panel_index < opponent_count - 1
+		var top_seat := opponent_count == 1 or (panel_index > 0 and panel_index < opponent_count - 1)
 		panels.append(_opponent_panel(players[i], i == int(v.get("turn", -1)), top_seat))
 	opponents_layer.set_panels(panels)
 

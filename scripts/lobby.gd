@@ -59,7 +59,7 @@ func _build_ui() -> void:
 	var quick_button := Button.new()
 	quick_button.text = tr("lobby.quick")
 	quick_button.custom_minimum_size = Vector2(0, 80)
-	quick_button.add_theme_font_size_override("font_size", 37)
+	quick_button.add_theme_font_size_override("font_size", 40)
 	quick_button.pressed.connect(func() -> void:
 		Session.clear_token()
 		_connect_then({"t": "quick"}))
@@ -68,7 +68,7 @@ func _build_ui() -> void:
 	name_edit = LineEdit.new()
 	name_edit.placeholder_text = tr("lobby.name")
 	name_edit.text = Session.player_name
-	name_edit.custom_minimum_size = Vector2(0, 60)
+	name_edit.custom_minimum_size = Vector2(0, 66)
 	v.add_child(name_edit)
 
 	server_edit = LineEdit.new()
@@ -77,13 +77,13 @@ func _build_ui() -> void:
 	var prefs := ConfigFile.new()
 	if prefs.load("user://prefs.cfg") == OK:
 		server_edit.text = str(prefs.get_value("net", "server", server_edit.text))
-	server_edit.custom_minimum_size = Vector2(0, 60)
+	server_edit.custom_minimum_size = Vector2(0, 66)
 	v.add_child(server_edit)
 
 	if Session.load_token() != "":
 		var reconnect_button := Button.new()
 		reconnect_button.text = tr("lobby.reconnect")
-		reconnect_button.custom_minimum_size = Vector2(0, 64)
+		reconnect_button.custom_minimum_size = Vector2(0, 72)
 		reconnect_button.pressed.connect(func() -> void: _connect_then({}))
 		v.add_child(reconnect_button)
 
@@ -93,11 +93,11 @@ func _build_ui() -> void:
 	for n in range(2, 6):
 		players_option.add_item(tr("menu.players") % n, n)
 	players_option.select(clampi(Session.player_count - 2, 0, 3))
-	players_option.custom_minimum_size = Vector2(220, 66)
+	players_option.custom_minimum_size = Vector2(220, 72)
 	create_row.add_child(players_option)
 	var create_button := Button.new()
 	create_button.text = tr("lobby.create")
-	create_button.custom_minimum_size = Vector2(0, 66)
+	create_button.custom_minimum_size = Vector2(0, 72)
 	create_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	create_button.pressed.connect(_on_create)
 	create_row.add_child(create_button)
@@ -107,11 +107,11 @@ func _build_ui() -> void:
 	join_row.add_theme_constant_override("separation", 10)
 	code_edit = LineEdit.new()
 	code_edit.placeholder_text = tr("lobby.code")
-	code_edit.custom_minimum_size = Vector2(220, 60)
+	code_edit.custom_minimum_size = Vector2(220, 66)
 	join_row.add_child(code_edit)
 	var join_button := Button.new()
 	join_button.text = tr("lobby.join")
-	join_button.custom_minimum_size = Vector2(0, 66)
+	join_button.custom_minimum_size = Vector2(0, 72)
 	join_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	join_button.pressed.connect(_on_join)
 	join_row.add_child(join_button)
@@ -135,7 +135,7 @@ func _build_ui() -> void:
 
 	seats_label = Label.new()
 	seats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	seats_label.add_theme_font_size_override("font_size", 29)
+	seats_label.add_theme_font_size_override("font_size", 32)
 	room_box.add_child(seats_label)
 
 	qr_view = QRView.new()
@@ -152,7 +152,7 @@ func _build_ui() -> void:
 	invite_label = Label.new()
 	invite_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	invite_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	invite_label.add_theme_font_size_override("font_size", 23)
+	invite_label.add_theme_font_size_override("font_size", 26)
 	room_box.add_child(invite_label)
 
 	var share_row := HBoxContainer.new()
@@ -162,19 +162,19 @@ func _build_ui() -> void:
 	for spec in [["lobby.copy", "_on_copy_invite"], ["lobby.email", "_on_email_invite"], ["lobby.phone", "_on_phone_invite"]]:
 		var share_button := Button.new()
 		share_button.text = tr(spec[0])
-		share_button.custom_minimum_size = Vector2(170, 60)
+		share_button.custom_minimum_size = Vector2(180, 66)
 		share_button.pressed.connect(Callable(self, spec[1]))
 		share_row.add_child(share_button)
 
 	start_button = Button.new()
 	start_button.text = tr("lobby.start")
-	start_button.custom_minimum_size = Vector2(0, 70)
+	start_button.custom_minimum_size = Vector2(0, 76)
 	start_button.pressed.connect(func() -> void: net.send({"t": "start"}))
 	room_box.add_child(start_button)
 
 	var back := Button.new()
 	back.text = tr("lobby.back")
-	back.custom_minimum_size = Vector2(0, 64)
+	back.custom_minimum_size = Vector2(0, 72)
 	back.pressed.connect(func() -> void:
 		if net != null:
 			net.close()
