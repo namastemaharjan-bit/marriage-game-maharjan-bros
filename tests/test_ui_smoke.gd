@@ -6,6 +6,8 @@ extends SceneTree
 var checks := 0
 var failures := 0
 var _ran := false
+var _finishing := false
+var _finish_at_msec := 0
 
 
 func check(cond: bool, label: String) -> void:
@@ -21,6 +23,16 @@ func c(rank: int, suit: int, copy := 0) -> Card:
 
 ## Runs on the first frame, when the tree is live and _ready has fired.
 func _process(_delta: float) -> bool:
+	if _finishing:
+		# Let queued frees and short sound effects finish before quitting,
+		# so exit doesn't report leaked audio playbacks/resources.
+		if Time.get_ticks_msec() >= _finish_at_msec:
+			var audio := root.get_node_or_null("Audio")
+			if audio != null:
+				audio.call("stop_all")
+			quit(1 if failures > 0 else 0)
+			return true
+		return false
 	if _ran:
 		return true
 	_ran = true
@@ -223,4 +235,6 @@ func _process(_delta: float) -> bool:
 			"dropping a card on the discard pile throws it")
 
 	print("%d checks, %d failures" % [checks, failures])
-	return true
+	_finishing = true
+	_finish_at_msec = Time.get_ticks_msec() + 1500
+	return false

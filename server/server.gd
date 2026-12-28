@@ -5,9 +5,7 @@ extends SceneTree
 
 const DEFAULT_PORT := 9080
 const HTTP_DEFAULT_PORT := 9081
-const APP_VERSION_CODE := 72
-const APP_VERSION_NAME := "7.2"
-const APP_APK_NAME := "marriage-7.2.apk"
+## Version/APK name come from AppVersion (single source of truth).
 const HTTP_CHUNK := 1 << 18  # bytes sent per frame
 const DOWNLOAD_EXTS := ["apk", "idsig", "png"]
 
@@ -45,6 +43,18 @@ func _initialize() -> void:
 		print("Download page: http://%s:%d/" % [_local_ip(), http_port])
 	else:
 		printerr("Could not start the download page on port %d: %s" % [http_port, error_string(http_err)])
+
+
+func _apk_name() -> String:
+	return "marriage-%s.apk" % AppVersion.VERSION_NAME
+
+
+func _host_from_header(header_text: String) -> String:
+	for line: String in header_text.split("\r\n"):
+		var idx := line.find(":")
+		if idx > 0 and line.substr(0, idx).strip_edges().to_lower() == "host":
+			return line.substr(idx + 1).strip_edges()
+	return ""
 
 
 func _local_ip() -> String:
@@ -140,17 +150,22 @@ func _prepare_http_response(d: Dictionary, header_text: String) -> void:
 		status = "405 Method Not Allowed"
 		body = "<h1>405 Method Not Allowed</h1>".to_utf8_buffer()
 	elif path == "/version" or path == "/version.json":
+		# Build the download URL from the Host the client actually used,
+		# so LAN and Tailscale clients both get a reachable address.
+		var host := _host_from_header(header_text)
+		if host == "":
+			host = "%s:%d" % [_local_ip(), http_port]
 		var info := {
-			"version_code": APP_VERSION_CODE,
-			"version_name": APP_VERSION_NAME,
-			"apk_name": APP_APK_NAME,
-			"download_url": "http://%s:%d/%s" % [_local_ip(), http_port, APP_APK_NAME],
+			"version_code": AppVersion.VERSION_CODE,
+			"version_name": AppVersion.VERSION_NAME,
+			"apk_name": _apk_name(),
+			"download_url": "http://%s/%s" % [host, _apk_name()],
 			"changelog": "Login redesign + bug fixes",
 		}
 		body = JSON.stringify(info).to_utf8_buffer()
 		content_type = "application/json"
 	elif path == "/" or path == "/index.html":
-		body = _index_html().to_utf8_buffer()
+		body = _index_html(_host_from_header(header_text)).to_utf8_buffer()
 	else:
 		var file := _safe_download(path)
 		if file == "":
@@ -205,7 +220,8 @@ func _human_size(bytes: int) -> String:
 	return "%d B" % bytes
 
 
-func _index_html() -> String:
+func _index_html(host_header: String) -> String:
+	var ws_host := host_header.split(":")[0] if host_header != "" else _local_ip()
 	var build_dir := ProjectSettings.globalize_path("res://build")
 	var names := PackedStringArray()
 	var dir := DirAccess.open(build_dir)
@@ -237,8 +253,8 @@ li { margin: 10px 0; }
 .size { color: #9aa; }
 </style></head>
 <body><h1>Marriage</h1><h2>Downloads</h2><ul>""" + items + """</ul>
-<p class="size">Install the APK on your Android phone. Online play: ws://""" + _local_ip() + """:%d</p>
-</body></html>""" % http_port
+<p class="size">Install the APK on your Android phone. Online play: ws://""" + ws_host + """:%d</p>
+</body></html>""" % port
 
 
 func _send(id: int, msg: Dictionary) -> void:

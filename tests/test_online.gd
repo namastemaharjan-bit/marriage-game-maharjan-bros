@@ -128,9 +128,12 @@ func _process(_delta: float) -> bool:
 		b.send({"t": "join", "code": code})
 	if done:
 		print("%d checks, %d failures" % [checks, failures])
+		quit(1 if failures > 0 else 0)
 		return true
 	if frames > 1200:  # ~20 seconds
+		failures += 1
 		printerr("TIMEOUT: online flow did not finish (code=%s started=%s a_states=%d)" % [code, started, a_states])
 		print("%d checks, %d failures" % [checks, failures])
+		quit(1)
 		return true
 	return false

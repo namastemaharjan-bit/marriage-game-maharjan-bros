@@ -38,8 +38,10 @@ func _process(_delta: float) -> bool:
 	c.poll()
 	if got_state:
 		print("quick play started a game in room " + code)
+		quit(0)
 		return true
 	if frames > 900:  # ~15 seconds
 		printerr("TIMEOUT quick play: room=%s started=%s" % [code, got_state])
+		quit(1)
 		return true
 	return false
