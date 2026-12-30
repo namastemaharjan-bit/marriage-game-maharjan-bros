@@ -525,7 +525,8 @@ func _show_results(v: Dictionary) -> void:
 	var winner := int(v.get("winner", 0))
 	var players: Array = v.get("players", [])
 	var scores: Array = v.get("hand_scores", [])
-	var text := tr("table.went_out") % players[winner]["name"] + "\n\n"
+	var won_key := "table.won_named" if winner == int(v.get("seat", 0)) and Session.username != "" else "table.went_out"
+	var text := tr(won_key) % players[winner]["name"] + "\n\n"
 	var breakdown: Array = v.get("breakdown", [])
 	var unseen := 0
 	for i in players.size():

@@ -161,6 +161,9 @@ func _ready() -> void:
 	activation_edit.custom_minimum_size = Vector2(0, 66)
 	v.add_child(activation_edit)
 
+	for field: LineEdit in [username_edit, password_edit, email_edit, confirm_edit, activation_edit]:
+		UiTheme.blink_caret(field)
+
 	remember_check = CheckButton.new()
 	v.add_child(remember_check)
 

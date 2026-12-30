@@ -48,15 +48,28 @@ static func setup(control: Control) -> void:
 	field.content_margin_top = 10
 	field.content_margin_bottom = 10
 	theme.set_stylebox("normal", "LineEdit", field)
-	theme.set_stylebox("focus", "LineEdit", StyleBoxEmpty.new())
+	var focused := field.duplicate() as StyleBoxFlat
+	focused.bg_color = Color(0.05, 0.14, 0.08, 0.98)
+	focused.set_border_width_all(2)
+	focused.border_color = Color(0.95, 0.8, 0.42)
+	focused.shadow_color = Color(0.95, 0.8, 0.42, 0.35)
+	focused.shadow_size = 8
+	theme.set_stylebox("focus", "LineEdit", focused)
 	theme.set_font_size("font_size", "LineEdit", 34)
 	theme.set_color("font_color", "LineEdit", Color(1, 1, 1, 0.95))
 	theme.set_color("font_placeholder_color", "LineEdit", Color(1, 1, 1, 0.4))
+	theme.set_color("caret_color", "LineEdit", Color(0.98, 0.86, 0.5))
+	theme.set_color("selection_color", "LineEdit", Color(0.78, 0.64, 0.32, 0.4))
 
 	theme.set_font_size("font_size", "CheckButton", 31)
 	theme.set_color("font_color", "CheckButton", Color(1, 1, 1, 0.9))
 
 	control.theme = theme
+
+
+static func blink_caret(edit: LineEdit) -> void:
+	edit.caret_blink = true
+	edit.caret_blink_interval = 0.5
 
 
 static func _button_style(bg: Color, border: Color) -> StyleBoxFlat:

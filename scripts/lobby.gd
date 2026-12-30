@@ -68,6 +68,7 @@ func _build_ui() -> void:
 	name_edit = LineEdit.new()
 	name_edit.placeholder_text = tr("lobby.name")
 	name_edit.text = Session.player_name
+	UiTheme.blink_caret(name_edit)
 	name_edit.custom_minimum_size = Vector2(0, 66)
 	v.add_child(name_edit)
 
@@ -107,6 +108,7 @@ func _build_ui() -> void:
 	join_row.add_theme_constant_override("separation", 10)
 	code_edit = LineEdit.new()
 	code_edit.placeholder_text = tr("lobby.code")
+	UiTheme.blink_caret(code_edit)
 	code_edit.custom_minimum_size = Vector2(220, 66)
 	join_row.add_child(code_edit)
 	var join_button := Button.new()

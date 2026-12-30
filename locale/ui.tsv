@@ -29,6 +29,7 @@ table.seen_melds	हेरेको · %d समूह	SEEN · %d melds
 table.not_seen	हेरेको छैन	not seen
 table.cannot_take	हेर्नुअघि फालिएको कार्ड तब मात्र लिन सकिन्छ जब त्यसले शुद्ध समूह पूरा गर्छ।	Before seeing, you can only take the discard if it completes a pure meld.
 table.went_out	%s ले खेल सक्यो!	%s went out!
+table.won_named	%s ले जित्यो!	%s won!
 table.score_line	%s: यो हात %+d, जम्मा %d	%s: %+d this hand, %d total
 table.new_hand	नयाँ हात	New hand
 lobby.title	अनलाइन खेल	Online multiplayer

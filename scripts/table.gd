@@ -253,6 +253,8 @@ func _make_button(text: String) -> Button:
 
 func _start_game() -> void:
 	game = Game.new(player_count)
+	if Session.username != "" and Session.player_name != "":
+		game.players[0].name = Session.player_name
 	for i in range(1, player_count):
 		game.players[i].is_bot = true
 	_selected_card = null
@@ -655,7 +657,8 @@ func _run_bots() -> void:
 
 func _show_results() -> void:
 	_results_shown = true
-	var text := tr("table.went_out") % game.players[game.winner].name + "\n\n"
+	var won_key := "table.won_named" if game.winner == 0 and Session.username != "" else "table.went_out"
+	var text := tr(won_key) % game.players[game.winner].name + "\n\n"
 	if game.winner == 0 and Session.username != "" and Session.coins_per_maal > 0:
 		var maal_total := int(game.maal_breakdown(game.players[0])["total"]) + game.players[0].bonus_points
 		var reward := Game.win_coins(maal_total, Session.coins_per_maal)
